@@ -21,6 +21,12 @@ export async function handleEvmTransaction({
 }) {
     const { connector } = primaryWallet;
     const chainId = blockchainToChainId(chain as EVMBlockchainIncludingTestnet);
+    // A chain the SDK no longer supports (e.g. a deprecated one the checkout still offers) has no chain ID.
+    if (chainId == null) {
+        console.error(`[CryptoWalletConnectionHandler] no chain ID for ${chain}`);
+        iframeClient.send("crypto:send-transaction:failed", { error: `Chain ${chain} is not supported` });
+        return;
+    }
 
     try {
         await connector.switchNetwork({ networkChainId: chainId });

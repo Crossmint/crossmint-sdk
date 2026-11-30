@@ -11,15 +11,11 @@ import {
 } from "viem/chains";
 import type { Chain } from "viem";
 
-import { story } from "./definitions/story";
-import { storyTestnet } from "./definitions/story-testnet";
-
 const SmartWalletTestnet = {
     BASE_SEPOLIA: Blockchain.BASE_SEPOLIA,
     POLYGON_AMOY: Blockchain.POLYGON_AMOY,
     OPTIMISM_SEPOLIA: Blockchain.OPTIMISM_SEPOLIA,
     ARBITRUM_SEPOLIA: Blockchain.ARBITRUM_SEPOLIA,
-    STORY_TESTNET: Blockchain.STORY_TESTNET,
 } as const;
 type SmartWalletTestnet = ObjectValues<typeof SmartWalletTestnet>;
 const SMART_WALLET_TESTNETS: readonly SmartWalletChain[] = objectValues(SmartWalletTestnet);
@@ -29,7 +25,6 @@ const SmartWalletMainnet = {
     POLYGON: Blockchain.POLYGON,
     OPTIMISM: Blockchain.OPTIMISM,
     ARBITRUM: Blockchain.ARBITRUM,
-    STORY: Blockchain.STORY,
 } as const;
 type SmartWalletMainnet = ObjectValues<typeof SmartWalletMainnet>;
 const SMART_WALLET_MAINNETS: readonly SmartWalletChain[] = objectValues(SmartWalletMainnet);
@@ -58,6 +53,4 @@ export const viemNetworks: Record<SmartWalletChain, Chain> = {
     [Blockchain.OPTIMISM_SEPOLIA]: optimismSepolia,
     [Blockchain.ARBITRUM]: arbitrum,
     [Blockchain.ARBITRUM_SEPOLIA]: arbitrumSepolia,
-    [Blockchain.STORY_TESTNET]: storyTestnet,
-    [Blockchain.STORY]: story,
 };

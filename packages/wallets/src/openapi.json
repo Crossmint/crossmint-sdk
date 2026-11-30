@@ -261,11 +261,8 @@
                                 "polygon-amoy",
                                 "crossmint-private-testnet-ethereum",
                                 "crossmint-private-testnet-polygon",
-                                "scroll-sepolia",
                                 "shape-sepolia",
                                 "skale-nebula-testnet",
-                                "space-testnet",
-                                "story-testnet",
                                 "verify-testnet",
                                 "zora-sepolia",
                                 "abstract-testnet",
@@ -287,9 +284,6 @@
                                 "chiliz",
                                 "avalanche",
                                 "shape",
-                                "scroll",
-                                "space",
-                                "story",
                                 "abstract",
                                 "flow",
                                 "tempo",
@@ -443,11 +437,8 @@
                                 "polygon-amoy",
                                 "crossmint-private-testnet-ethereum",
                                 "crossmint-private-testnet-polygon",
-                                "scroll-sepolia",
                                 "shape-sepolia",
                                 "skale-nebula-testnet",
-                                "space-testnet",
-                                "story-testnet",
                                 "verify-testnet",
                                 "zora-sepolia",
                                 "abstract-testnet",
@@ -469,9 +460,6 @@
                                 "chiliz",
                                 "avalanche",
                                 "shape",
-                                "scroll",
-                                "space",
-                                "story",
                                 "abstract",
                                 "flow",
                                 "tempo",
@@ -1201,9 +1189,7 @@
                                 "mantle",
                                 "optimism",
                                 "polygon",
-                                "scroll",
                                 "shape",
-                                "story",
                                 "tempo",
                                 "zora",
                                 "ethereum",
@@ -1217,8 +1203,6 @@
                                 "mantle-sepolia",
                                 "optimism-sepolia",
                                 "polygon-amoy",
-                                "scroll-sepolia",
-                                "story-testnet",
                                 "zora-sepolia",
                                 "arc-testnet",
                                 "tempo-testnet"
@@ -2417,9 +2401,7 @@
                                 "mantle",
                                 "optimism",
                                 "polygon",
-                                "scroll",
                                 "shape",
-                                "story",
                                 "tempo",
                                 "zora",
                                 "ethereum",
@@ -2433,8 +2415,6 @@
                                 "mantle-sepolia",
                                 "optimism-sepolia",
                                 "polygon-amoy",
-                                "scroll-sepolia",
-                                "story-testnet",
                                 "zora-sepolia",
                                 "arc-testnet",
                                 "tempo-testnet"
@@ -2700,11 +2680,7 @@
                                 "polygon-amoy",
                                 "robinhood-chain",
                                 "robinhood-chain-testnet",
-                                "scroll",
-                                "scroll-sepolia",
                                 "shape",
-                                "story",
-                                "story-testnet",
                                 "tempo",
                                 "tempo-testnet",
                                 "world-chain",
@@ -2887,11 +2863,7 @@
                                 "polygon-amoy",
                                 "robinhood-chain",
                                 "robinhood-chain-testnet",
-                                "scroll",
-                                "scroll-sepolia",
                                 "shape",
-                                "story",
-                                "story-testnet",
                                 "tempo",
                                 "tempo-testnet",
                                 "world-chain",
@@ -6033,11 +6005,8 @@
                                                                                         "polygon-amoy",
                                                                                         "crossmint-private-testnet-ethereum",
                                                                                         "crossmint-private-testnet-polygon",
-                                                                                        "scroll-sepolia",
                                                                                         "shape-sepolia",
                                                                                         "skale-nebula-testnet",
-                                                                                        "space-testnet",
-                                                                                        "story-testnet",
                                                                                         "verify-testnet",
                                                                                         "zora-sepolia",
                                                                                         "abstract-testnet",
@@ -6059,9 +6028,6 @@
                                                                                         "chiliz",
                                                                                         "avalanche",
                                                                                         "shape",
-                                                                                        "scroll",
-                                                                                        "space",
-                                                                                        "story",
                                                                                         "abstract",
                                                                                         "flow",
                                                                                         "tempo",
@@ -16154,11 +16120,8 @@
                                                                             "polygon-amoy",
                                                                             "crossmint-private-testnet-ethereum",
                                                                             "crossmint-private-testnet-polygon",
-                                                                            "scroll-sepolia",
                                                                             "shape-sepolia",
                                                                             "skale-nebula-testnet",
-                                                                            "space-testnet",
-                                                                            "story-testnet",
                                                                             "verify-testnet",
                                                                             "zora-sepolia",
                                                                             "abstract-testnet",
@@ -16180,9 +16143,6 @@
                                                                             "chiliz",
                                                                             "avalanche",
                                                                             "shape",
-                                                                            "scroll",
-                                                                            "space",
-                                                                            "story",
                                                                             "abstract",
                                                                             "flow",
                                                                             "tempo",
@@ -24443,29 +24403,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["scroll-sepolia"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["shape-sepolia"]
                                             },
                                             "currency": {
@@ -24490,52 +24427,6 @@
                                             "method": {
                                                 "type": "string",
                                                 "enum": ["skale-nebula-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["space-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["story-testnet"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -25019,75 +24910,6 @@
                                             "method": {
                                                 "type": "string",
                                                 "enum": ["shape"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["scroll"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["space"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["story"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -25966,29 +25788,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["scroll-sepolia"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["shape-sepolia"]
                                             },
                                             "currency": {
@@ -26013,52 +25812,6 @@
                                             "method": {
                                                 "type": "string",
                                                 "enum": ["skale-nebula-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["space-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["story-testnet"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -26564,75 +26317,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["scroll"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["space"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["story"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["abstract"]
                                             },
                                             "currency": {
@@ -27081,11 +26765,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -27107,9 +26788,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -27208,11 +26886,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -27234,9 +26909,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -27674,9 +27346,7 @@
                                     "mantle",
                                     "optimism",
                                     "polygon",
-                                    "scroll",
                                     "shape",
-                                    "story",
                                     "tempo",
                                     "zora",
                                     "ethereum",
@@ -27690,8 +27360,6 @@
                                     "mantle-sepolia",
                                     "optimism-sepolia",
                                     "polygon-amoy",
-                                    "scroll-sepolia",
-                                    "story-testnet",
                                     "zora-sepolia",
                                     "arc-testnet",
                                     "tempo-testnet"
@@ -28788,11 +28456,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -28814,9 +28479,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -41636,11 +41298,8 @@
                                                     "polygon-amoy",
                                                     "crossmint-private-testnet-ethereum",
                                                     "crossmint-private-testnet-polygon",
-                                                    "scroll-sepolia",
                                                     "shape-sepolia",
                                                     "skale-nebula-testnet",
-                                                    "space-testnet",
-                                                    "story-testnet",
                                                     "verify-testnet",
                                                     "zora-sepolia",
                                                     "abstract-testnet",
@@ -41662,9 +41321,6 @@
                                                     "chiliz",
                                                     "avalanche",
                                                     "shape",
-                                                    "scroll",
-                                                    "space",
-                                                    "story",
                                                     "abstract",
                                                     "flow",
                                                     "tempo",
@@ -51215,11 +50871,8 @@
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
                                                         "crossmint-private-testnet-polygon",
-                                                        "scroll-sepolia",
                                                         "shape-sepolia",
                                                         "skale-nebula-testnet",
-                                                        "space-testnet",
-                                                        "story-testnet",
                                                         "verify-testnet",
                                                         "zora-sepolia",
                                                         "abstract-testnet",
@@ -51241,9 +50894,6 @@
                                                         "chiliz",
                                                         "avalanche",
                                                         "shape",
-                                                        "scroll",
-                                                        "space",
-                                                        "story",
                                                         "abstract",
                                                         "flow",
                                                         "tempo",
@@ -51305,11 +50955,8 @@
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
                                                         "crossmint-private-testnet-polygon",
-                                                        "scroll-sepolia",
                                                         "shape-sepolia",
                                                         "skale-nebula-testnet",
-                                                        "space-testnet",
-                                                        "story-testnet",
                                                         "verify-testnet",
                                                         "zora-sepolia",
                                                         "abstract-testnet",
@@ -51331,9 +50978,6 @@
                                                         "chiliz",
                                                         "avalanche",
                                                         "shape",
-                                                        "scroll",
-                                                        "space",
-                                                        "story",
                                                         "abstract",
                                                         "flow",
                                                         "tempo",
@@ -51422,11 +51066,8 @@
                                                                 "polygon-amoy",
                                                                 "crossmint-private-testnet-ethereum",
                                                                 "crossmint-private-testnet-polygon",
-                                                                "scroll-sepolia",
                                                                 "shape-sepolia",
                                                                 "skale-nebula-testnet",
-                                                                "space-testnet",
-                                                                "story-testnet",
                                                                 "verify-testnet",
                                                                 "zora-sepolia",
                                                                 "abstract-testnet",
@@ -51448,9 +51089,6 @@
                                                                 "chiliz",
                                                                 "avalanche",
                                                                 "shape",
-                                                                "scroll",
-                                                                "space",
-                                                                "story",
                                                                 "abstract",
                                                                 "flow",
                                                                 "tempo",
@@ -51711,11 +51349,8 @@
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
                                                         "crossmint-private-testnet-polygon",
-                                                        "scroll-sepolia",
                                                         "shape-sepolia",
                                                         "skale-nebula-testnet",
-                                                        "space-testnet",
-                                                        "story-testnet",
                                                         "verify-testnet",
                                                         "zora-sepolia",
                                                         "abstract-testnet",
@@ -51737,9 +51372,6 @@
                                                         "chiliz",
                                                         "avalanche",
                                                         "shape",
-                                                        "scroll",
-                                                        "space",
-                                                        "story",
                                                         "abstract",
                                                         "flow",
                                                         "tempo",
@@ -51801,11 +51433,8 @@
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
                                                         "crossmint-private-testnet-polygon",
-                                                        "scroll-sepolia",
                                                         "shape-sepolia",
                                                         "skale-nebula-testnet",
-                                                        "space-testnet",
-                                                        "story-testnet",
                                                         "verify-testnet",
                                                         "zora-sepolia",
                                                         "abstract-testnet",
@@ -51827,9 +51456,6 @@
                                                         "chiliz",
                                                         "avalanche",
                                                         "shape",
-                                                        "scroll",
-                                                        "space",
-                                                        "story",
                                                         "abstract",
                                                         "flow",
                                                         "tempo",
@@ -51918,11 +51544,8 @@
                                                                 "polygon-amoy",
                                                                 "crossmint-private-testnet-ethereum",
                                                                 "crossmint-private-testnet-polygon",
-                                                                "scroll-sepolia",
                                                                 "shape-sepolia",
                                                                 "skale-nebula-testnet",
-                                                                "space-testnet",
-                                                                "story-testnet",
                                                                 "verify-testnet",
                                                                 "zora-sepolia",
                                                                 "abstract-testnet",
@@ -51944,9 +51567,6 @@
                                                                 "chiliz",
                                                                 "avalanche",
                                                                 "shape",
-                                                                "scroll",
-                                                                "space",
-                                                                "story",
                                                                 "abstract",
                                                                 "flow",
                                                                 "tempo",
@@ -52454,11 +52074,8 @@
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
                                                         "crossmint-private-testnet-polygon",
-                                                        "scroll-sepolia",
                                                         "shape-sepolia",
                                                         "skale-nebula-testnet",
-                                                        "space-testnet",
-                                                        "story-testnet",
                                                         "verify-testnet",
                                                         "zora-sepolia",
                                                         "abstract-testnet",
@@ -52480,9 +52097,6 @@
                                                         "chiliz",
                                                         "avalanche",
                                                         "shape",
-                                                        "scroll",
-                                                        "space",
-                                                        "story",
                                                         "abstract",
                                                         "flow",
                                                         "tempo",
@@ -52575,11 +52189,8 @@
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
                                                         "crossmint-private-testnet-polygon",
-                                                        "scroll-sepolia",
                                                         "shape-sepolia",
                                                         "skale-nebula-testnet",
-                                                        "space-testnet",
-                                                        "story-testnet",
                                                         "verify-testnet",
                                                         "zora-sepolia",
                                                         "abstract-testnet",
@@ -52601,9 +52212,6 @@
                                                         "chiliz",
                                                         "avalanche",
                                                         "shape",
-                                                        "scroll",
-                                                        "space",
-                                                        "story",
                                                         "abstract",
                                                         "flow",
                                                         "tempo",
@@ -56278,11 +55886,8 @@
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
                                                         "crossmint-private-testnet-polygon",
-                                                        "scroll-sepolia",
                                                         "shape-sepolia",
                                                         "skale-nebula-testnet",
-                                                        "space-testnet",
-                                                        "story-testnet",
                                                         "verify-testnet",
                                                         "zora-sepolia",
                                                         "abstract-testnet",
@@ -56304,9 +55909,6 @@
                                                         "chiliz",
                                                         "avalanche",
                                                         "shape",
-                                                        "scroll",
-                                                        "space",
-                                                        "story",
                                                         "abstract",
                                                         "flow",
                                                         "tempo",
@@ -63756,11 +63358,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -63782,9 +63381,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -63872,11 +63468,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -63898,9 +63491,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -67381,11 +66971,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -67407,9 +66994,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -75283,11 +74867,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -75309,9 +74890,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -77232,11 +76810,8 @@
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
                                             "crossmint-private-testnet-polygon",
-                                            "scroll-sepolia",
                                             "shape-sepolia",
                                             "skale-nebula-testnet",
-                                            "space-testnet",
-                                            "story-testnet",
                                             "verify-testnet",
                                             "zora-sepolia",
                                             "abstract-testnet",
@@ -77258,9 +76833,6 @@
                                             "chiliz",
                                             "avalanche",
                                             "shape",
-                                            "scroll",
-                                            "space",
-                                            "story",
                                             "abstract",
                                             "flow",
                                             "tempo",
@@ -85576,11 +85148,7 @@
                                     "polygon-amoy",
                                     "robinhood-chain",
                                     "robinhood-chain-testnet",
-                                    "scroll",
-                                    "scroll-sepolia",
                                     "shape",
-                                    "story",
-                                    "story-testnet",
                                     "tempo",
                                     "tempo-testnet",
                                     "world-chain",
@@ -88698,18 +88266,12 @@
                                                     "rari-testnet",
                                                     "robinhood-chain",
                                                     "robinhood-chain-testnet",
-                                                    "scroll",
-                                                    "scroll-sepolia",
                                                     "shape",
                                                     "shape-sepolia",
                                                     "skale-nebula",
                                                     "skale-nebula-testnet",
                                                     "soneium",
                                                     "soneium-minato-testnet",
-                                                    "space",
-                                                    "space-testnet",
-                                                    "story",
-                                                    "story-testnet",
                                                     "tempo",
                                                     "tempo-testnet",
                                                     "u2u-nebulas",
@@ -90530,11 +90092,7 @@
                                                     "polygon-amoy",
                                                     "robinhood-chain",
                                                     "robinhood-chain-testnet",
-                                                    "scroll",
-                                                    "scroll-sepolia",
                                                     "shape",
-                                                    "story",
-                                                    "story-testnet",
                                                     "tempo",
                                                     "tempo-testnet",
                                                     "world-chain",

@@ -30,8 +30,6 @@ import { arcTestnet } from "./definitions/arcTestnet";
 import { celoSepolia } from "./definitions/celoSepolia";
 import { robinhoodChain } from "./definitions/robinhoodChain";
 import { robinhoodChainTestnet } from "./definitions/robinhoodChainTestnet";
-import { story } from "./definitions/story";
-import { storyTestnet } from "./definitions/storyTestnet";
 import { tempo } from "./definitions/tempo";
 import { tempoTestnet } from "./definitions/tempoTestnet";
 
@@ -47,8 +45,6 @@ const TESTNET_AA_CHAINS = [
     Blockchain.OPTIMISM_SEPOLIA,
     Blockchain.POLYGON_AMOY,
     Blockchain.ROBINHOOD_CHAIN_TESTNET,
-    Blockchain.SCROLL_SEPOLIA,
-    Blockchain.STORY_TESTNET,
     Blockchain.ZORA_SEPOLIA,
     Blockchain.ARC_TESTNET,
     Blockchain.TEMPO_TESTNET,
@@ -69,9 +65,7 @@ const PRODUCTION_AA_CHAINS = [
     Blockchain.OPTIMISM,
     Blockchain.POLYGON,
     Blockchain.ROBINHOOD_CHAIN,
-    Blockchain.SCROLL,
     Blockchain.SHAPE,
-    Blockchain.STORY,
     Blockchain.TEMPO,
     Blockchain.ZORA,
 ] as const;
@@ -112,10 +106,6 @@ export function toViemChain(chain: EVMSmartWalletChain): ViemChain {
             return robinhoodChain;
         case Blockchain.ROBINHOOD_CHAIN_TESTNET:
             return robinhoodChainTestnet;
-        case Blockchain.STORY_TESTNET:
-            return storyTestnet;
-        case Blockchain.STORY:
-            return story;
         case Blockchain.BSC:
             return bsc;
         case Blockchain.SHAPE:
@@ -143,8 +133,6 @@ export function toViemChain(chain: EVMSmartWalletChain): ViemChain {
         case Blockchain.APECHAIN:
         case Blockchain.MANTLE:
         case Blockchain.MANTLE_SEPOLIA:
-        case Blockchain.SCROLL:
-        case Blockchain.SCROLL_SEPOLIA:
         case Blockchain.CURTIS:
             throw new Error(
                 `Chain ${chain} is not yet supported in toViemChain function. Please add the appropriate viem chain definition.`
@@ -180,8 +168,6 @@ const MAINNET_TO_TESTNET_MAP: Partial<Record<EVMSmartWalletMainnet, EVMSmartWall
     [Blockchain.OPTIMISM]: Blockchain.OPTIMISM_SEPOLIA,
     [Blockchain.POLYGON]: Blockchain.POLYGON_AMOY,
     [Blockchain.ROBINHOOD_CHAIN]: Blockchain.ROBINHOOD_CHAIN_TESTNET,
-    [Blockchain.SCROLL]: Blockchain.SCROLL_SEPOLIA,
-    [Blockchain.STORY]: Blockchain.STORY_TESTNET,
     [Blockchain.ZORA]: Blockchain.ZORA_SEPOLIA,
     [Blockchain.TEMPO]: Blockchain.TEMPO_TESTNET,
     [Blockchain.ARC]: Blockchain.ARC_TESTNET,
