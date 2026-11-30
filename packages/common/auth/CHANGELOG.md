@@ -1,5 +1,12 @@
 # @crossmint/common-sdk-auth
 
+## 1.1.41
+
+### Patch Changes
+
+- Updated dependencies [61b5f6b]
+  - @crossmint/client-sdk-base@5.3.1
+
 ## 1.1.40
 
 ### Patch Changes

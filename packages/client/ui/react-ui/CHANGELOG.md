@@ -1,5 +1,16 @@
 # @crossmint/client-sdk-react-ui
 
+## 5.5.1
+
+### Patch Changes
+
+- 61b5f6b: CrossmintPaymentMethodManagement: the billing address suggestions open below the address field in their own iframe, over the page, instead of being squeezed inside the form.
+- Updated dependencies [61b5f6b]
+  - @crossmint/client-sdk-base@5.3.1
+  - @crossmint/client-sdk-react-base@2.6.4
+  - @crossmint/common-sdk-auth@1.1.41
+  - @crossmint/wallets-sdk@1.25.1
+
 ## 5.5.0
 
 ### Minor Changes
