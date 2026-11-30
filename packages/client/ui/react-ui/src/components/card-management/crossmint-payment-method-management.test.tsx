@@ -471,4 +471,20 @@ describe("CrossmintPaymentMethodManagement ref", () => {
         expect(frame.style.height).toBe("0px");
         expect(frame.inert).toBe(true);
     });
+
+    // The reloaded form sends a layout only once its own suggestions frame answers, so the host closes the old list.
+    test("closes an open suggestions iframe when the form reloads in place", () => {
+        const listener = (event: string) => mocks.on.mock.calls.filter(([name]) => name === event).at(-1)?.[1];
+        mount();
+        act(() => listener("ui:suggestions.mount")?.({ channel: "channel-1" }));
+        act(() => listener("ui:suggestions.layout")?.({ open: true, top: 120, left: -4, width: 408, height: 260 }));
+        const frame = screen.getByTitle("Address suggestions") as HTMLIFrameElement;
+        expect(frame.style.height).toBe("260px");
+
+        fireEvent.load(screen.getByRole("crossmint-payment-method-management.iframe"));
+
+        expect(frame.style.height).toBe("0px");
+        expect(frame.style.pointerEvents).toBe("none");
+        expect(frame.inert).toBe(true);
+    });
 });
