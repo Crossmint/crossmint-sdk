@@ -59,7 +59,7 @@ jobs:
                   persist-credentials: false
 
             - name: Run zizmor
-              uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+              uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
               with:
                   advanced-security: "true"
                   # TODO(SECUR-153): the repo still carries a long tail of medium/low findings this
@@ -84,7 +84,7 @@ jobs:
                   persist-credentials: false
 
             - name: Run TruffleHog
-              uses: trufflesecurity/trufflehog@ea68ca03c865c5f324e86e849ced20ed3cf9dbbb # v3.99.8
+              uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
               with:
                   extra_args: --results=verified,unknown
 
@@ -93,7 +93,7 @@ jobs:
             # Runs even if the step above found something. Exceptions: see .github/trufflehog/crossmint-detectors.yaml
             - name: Run TruffleHog (Crossmint API keys)
               if: ${{ !cancelled() }}
-              uses: trufflesecurity/trufflehog@ea68ca03c865c5f324e86e849ced20ed3cf9dbbb # v3.99.8
+              uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
               with:
                   extra_args: >-
                       --config=.github/trufflehog/crossmint-detectors.yaml
