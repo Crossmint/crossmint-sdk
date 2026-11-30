@@ -46,10 +46,23 @@ const SAVED = { status: "saved", paymentMethod: CARD } as const;
 const SKELETON = "crossmint-payment-method-management.skeleton";
 const SAVED_SKELETON = "crossmint-payment-method-management.saved-methods-skeleton";
 
-function mount({ load = true, onSelected }: { load?: boolean; onSelected?: (method: unknown) => void } = {}) {
+function mount({
+    load = true,
+    onSelected,
+    fields,
+}: {
+    load?: boolean;
+    onSelected?: (method: unknown) => void;
+    fields?: CrossmintPaymentMethodManagementProps["fields"];
+} = {}) {
     const ref = createRef<CrossmintPaymentMethodManagementRef>();
     const view = render(
-        <CrossmintPaymentMethodManagement ref={ref} jwt="buyer-jwt" onPaymentMethodSelected={onSelected} />
+        <CrossmintPaymentMethodManagement
+            ref={ref}
+            jwt="buyer-jwt"
+            onPaymentMethodSelected={onSelected}
+            fields={fields}
+        />
     );
     if (load) {
         fireEvent.load(screen.getByRole("crossmint-payment-method-management.iframe"));
@@ -89,19 +102,22 @@ describe("CrossmintPaymentMethodManagement ref", () => {
         vi.clearAllMocks();
     });
 
-    test("submit sends the billing address the host collected with the request", async () => {
-        mocks.sendAction.mockImplementationOnce(async ({ data }: { data: { requestId: string } }) => ({
-            requestId: data.requestId,
-            result: SAVED,
-        }));
-        const { component } = mount();
-        const address = { country: "GB", line1: "1 Poultry", city: "London", postalCode: "EC2R 8EJ" };
+    describe("when the host collects the billing address", () => {
+        test("submit sends that address with the request", async () => {
+            mocks.sendAction.mockImplementationOnce(async ({ data }: { data: { requestId: string } }) => ({
+                requestId: data.requestId,
+                result: SAVED,
+            }));
+            const { component } = mount({ fields: { billingDetails: { address: false } } });
+            const address = { country: "GB", line1: "1 Poultry", city: "London", postalCode: "EC2R 8EJ" };
 
-        await expect(component.submit({ billingDetails: { address } })).resolves.toEqual(SAVED);
+            await expect(component.submit({ billingDetails: { address } })).resolves.toEqual(SAVED);
 
-        expect(mocks.sendAction.mock.calls[0][0].data).toEqual({
-            requestId: expect.any(String),
-            billingDetails: { address },
+            expect(mocks.getUrl.mock.calls[0][0].fields).toEqual({ billingDetails: { address: false } });
+            expect(mocks.sendAction.mock.calls[0][0].data).toEqual({
+                requestId: expect.any(String),
+                billingDetails: { address },
+            });
         });
     });
 
