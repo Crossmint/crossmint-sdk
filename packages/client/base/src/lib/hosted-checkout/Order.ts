@@ -42,8 +42,6 @@ declare const orderSchema: z.ZodObject<
                         readonly CHILIZ: "chiliz";
                         readonly AVALANCHE: "avalanche";
                         readonly SHAPE: "shape";
-                        readonly SCROLL: "scroll";
-                        readonly SPACE: "space";
                         readonly ARBITRUM_SEPOLIA: "arbitrum-sepolia";
                         readonly AVALANCHE_FUJI: "avalanche-fuji";
                         readonly CURTIS: "curtis";
@@ -57,11 +55,8 @@ declare const orderSchema: z.ZodObject<
                         readonly POLYGON_AMOY: "polygon-amoy";
                         readonly PRIVATE_TESTNET_ETHEREUM: "crossmint-private-testnet-ethereum";
                         readonly PRIVATE_TESTNET_POLYGON: "crossmint-private-testnet-polygon";
-                        readonly SCROLL_SEPOLIA: "scroll-sepolia";
                         readonly SHAPE_SEPOLIA: "shape-sepolia";
                         readonly SKALE_NEBULA_TESTNET: "skale-nebula-testnet";
-                        readonly SPACE_TESTNET: "space-testnet";
-                        readonly STORY_TESTNET: "story-testnet";
                         readonly VERIFY_TESTNET: "verify-testnet";
                         readonly ZORA_SEPOLIA: "zora-sepolia";
                         readonly SOLANA: "solana";
@@ -1418,8 +1413,6 @@ declare const orderSchema: z.ZodObject<
                         | "chiliz"
                         | "avalanche"
                         | "shape"
-                        | "scroll"
-                        | "space"
                         | "arbitrum-sepolia"
                         | "avalanche-fuji"
                         | "curtis"
@@ -1433,11 +1426,8 @@ declare const orderSchema: z.ZodObject<
                         | "polygon-amoy"
                         | "crossmint-private-testnet-ethereum"
                         | "crossmint-private-testnet-polygon"
-                        | "scroll-sepolia"
                         | "shape-sepolia"
                         | "skale-nebula-testnet"
-                        | "space-testnet"
-                        | "story-testnet"
                         | "verify-testnet"
                         | "zora-sepolia"
                         | "solana"
@@ -1664,8 +1654,6 @@ declare const orderSchema: z.ZodObject<
                         | "chiliz"
                         | "avalanche"
                         | "shape"
-                        | "scroll"
-                        | "space"
                         | "arbitrum-sepolia"
                         | "avalanche-fuji"
                         | "curtis"
@@ -1679,11 +1667,8 @@ declare const orderSchema: z.ZodObject<
                         | "polygon-amoy"
                         | "crossmint-private-testnet-ethereum"
                         | "crossmint-private-testnet-polygon"
-                        | "scroll-sepolia"
                         | "shape-sepolia"
                         | "skale-nebula-testnet"
-                        | "space-testnet"
-                        | "story-testnet"
                         | "verify-testnet"
                         | "zora-sepolia"
                         | "solana"
@@ -2166,8 +2151,6 @@ declare const orderSchema: z.ZodObject<
                     readonly CHILIZ: "chiliz";
                     readonly AVALANCHE: "avalanche";
                     readonly SHAPE: "shape";
-                    readonly SCROLL: "scroll";
-                    readonly SPACE: "space";
                     readonly ARBITRUM_SEPOLIA: "arbitrum-sepolia";
                     readonly AVALANCHE_FUJI: "avalanche-fuji";
                     readonly CURTIS: "curtis";
@@ -2181,11 +2164,8 @@ declare const orderSchema: z.ZodObject<
                     readonly POLYGON_AMOY: "polygon-amoy";
                     readonly PRIVATE_TESTNET_ETHEREUM: "crossmint-private-testnet-ethereum";
                     readonly PRIVATE_TESTNET_POLYGON: "crossmint-private-testnet-polygon";
-                    readonly SCROLL_SEPOLIA: "scroll-sepolia";
                     readonly SHAPE_SEPOLIA: "shape-sepolia";
                     readonly SKALE_NEBULA_TESTNET: "skale-nebula-testnet";
-                    readonly SPACE_TESTNET: "space-testnet";
-                    readonly STORY_TESTNET: "story-testnet";
                     readonly VERIFY_TESTNET: "verify-testnet";
                     readonly ZORA_SEPOLIA: "zora-sepolia";
                     readonly SOLANA: "solana";
@@ -2245,8 +2225,6 @@ declare const orderSchema: z.ZodObject<
                                             readonly CHILIZ: "chiliz";
                                             readonly AVALANCHE: "avalanche";
                                             readonly SHAPE: "shape";
-                                            readonly SCROLL: "scroll";
-                                            readonly SPACE: "space";
                                             readonly ARBITRUM_SEPOLIA: "arbitrum-sepolia";
                                             readonly AVALANCHE_FUJI: "avalanche-fuji";
                                             readonly CURTIS: "curtis";
@@ -2260,11 +2238,8 @@ declare const orderSchema: z.ZodObject<
                                             readonly POLYGON_AMOY: "polygon-amoy";
                                             readonly PRIVATE_TESTNET_ETHEREUM: "crossmint-private-testnet-ethereum";
                                             readonly PRIVATE_TESTNET_POLYGON: "crossmint-private-testnet-polygon";
-                                            readonly SCROLL_SEPOLIA: "scroll-sepolia";
                                             readonly SHAPE_SEPOLIA: "shape-sepolia";
                                             readonly SKALE_NEBULA_TESTNET: "skale-nebula-testnet";
-                                            readonly SPACE_TESTNET: "space-testnet";
-                                            readonly STORY_TESTNET: "story-testnet";
                                             readonly VERIFY_TESTNET: "verify-testnet";
                                             readonly ZORA_SEPOLIA: "zora-sepolia";
                                             readonly SOLANA: "solana";
@@ -2293,8 +2268,6 @@ declare const orderSchema: z.ZodObject<
                                         | "chiliz"
                                         | "avalanche"
                                         | "shape"
-                                        | "scroll"
-                                        | "space"
                                         | "arbitrum-sepolia"
                                         | "avalanche-fuji"
                                         | "curtis"
@@ -2308,11 +2281,8 @@ declare const orderSchema: z.ZodObject<
                                         | "polygon-amoy"
                                         | "crossmint-private-testnet-ethereum"
                                         | "crossmint-private-testnet-polygon"
-                                        | "scroll-sepolia"
                                         | "shape-sepolia"
                                         | "skale-nebula-testnet"
-                                        | "space-testnet"
-                                        | "story-testnet"
                                         | "verify-testnet"
                                         | "zora-sepolia"
                                         | "solana"
@@ -2338,8 +2308,6 @@ declare const orderSchema: z.ZodObject<
                                         | "chiliz"
                                         | "avalanche"
                                         | "shape"
-                                        | "scroll"
-                                        | "space"
                                         | "arbitrum-sepolia"
                                         | "avalanche-fuji"
                                         | "curtis"
@@ -2353,11 +2321,8 @@ declare const orderSchema: z.ZodObject<
                                         | "polygon-amoy"
                                         | "crossmint-private-testnet-ethereum"
                                         | "crossmint-private-testnet-polygon"
-                                        | "scroll-sepolia"
                                         | "shape-sepolia"
                                         | "skale-nebula-testnet"
-                                        | "space-testnet"
-                                        | "story-testnet"
                                         | "verify-testnet"
                                         | "zora-sepolia"
                                         | "solana"
@@ -2448,8 +2413,6 @@ declare const orderSchema: z.ZodObject<
                                         readonly CHILIZ: "chiliz";
                                         readonly AVALANCHE: "avalanche";
                                         readonly SHAPE: "shape";
-                                        readonly SCROLL: "scroll";
-                                        readonly SPACE: "space";
                                         readonly ARBITRUM_SEPOLIA: "arbitrum-sepolia";
                                         readonly AVALANCHE_FUJI: "avalanche-fuji";
                                         readonly CURTIS: "curtis";
@@ -2463,11 +2426,8 @@ declare const orderSchema: z.ZodObject<
                                         readonly POLYGON_AMOY: "polygon-amoy";
                                         readonly PRIVATE_TESTNET_ETHEREUM: "crossmint-private-testnet-ethereum";
                                         readonly PRIVATE_TESTNET_POLYGON: "crossmint-private-testnet-polygon";
-                                        readonly SCROLL_SEPOLIA: "scroll-sepolia";
                                         readonly SHAPE_SEPOLIA: "shape-sepolia";
                                         readonly SKALE_NEBULA_TESTNET: "skale-nebula-testnet";
-                                        readonly SPACE_TESTNET: "space-testnet";
-                                        readonly STORY_TESTNET: "story-testnet";
                                         readonly VERIFY_TESTNET: "verify-testnet";
                                         readonly ZORA_SEPOLIA: "zora-sepolia";
                                         readonly SOLANA: "solana";
@@ -2521,8 +2481,6 @@ declare const orderSchema: z.ZodObject<
                                         | "chiliz"
                                         | "avalanche"
                                         | "shape"
-                                        | "scroll"
-                                        | "space"
                                         | "arbitrum-sepolia"
                                         | "avalanche-fuji"
                                         | "curtis"
@@ -2536,11 +2494,8 @@ declare const orderSchema: z.ZodObject<
                                         | "polygon-amoy"
                                         | "crossmint-private-testnet-ethereum"
                                         | "crossmint-private-testnet-polygon"
-                                        | "scroll-sepolia"
                                         | "shape-sepolia"
                                         | "skale-nebula-testnet"
-                                        | "space-testnet"
-                                        | "story-testnet"
                                         | "verify-testnet"
                                         | "zora-sepolia"
                                         | "solana"
@@ -2591,8 +2546,6 @@ declare const orderSchema: z.ZodObject<
                                         | "chiliz"
                                         | "avalanche"
                                         | "shape"
-                                        | "scroll"
-                                        | "space"
                                         | "arbitrum-sepolia"
                                         | "avalanche-fuji"
                                         | "curtis"
@@ -2606,11 +2559,8 @@ declare const orderSchema: z.ZodObject<
                                         | "polygon-amoy"
                                         | "crossmint-private-testnet-ethereum"
                                         | "crossmint-private-testnet-polygon"
-                                        | "scroll-sepolia"
                                         | "shape-sepolia"
                                         | "skale-nebula-testnet"
-                                        | "space-testnet"
-                                        | "story-testnet"
                                         | "verify-testnet"
                                         | "zora-sepolia"
                                         | "solana"
@@ -2774,8 +2724,6 @@ declare const orderSchema: z.ZodObject<
                                         readonly CHILIZ: "chiliz";
                                         readonly AVALANCHE: "avalanche";
                                         readonly SHAPE: "shape";
-                                        readonly SCROLL: "scroll";
-                                        readonly SPACE: "space";
                                         readonly ARBITRUM_SEPOLIA: "arbitrum-sepolia";
                                         readonly AVALANCHE_FUJI: "avalanche-fuji";
                                         readonly CURTIS: "curtis";
@@ -2789,11 +2737,8 @@ declare const orderSchema: z.ZodObject<
                                         readonly POLYGON_AMOY: "polygon-amoy";
                                         readonly PRIVATE_TESTNET_ETHEREUM: "crossmint-private-testnet-ethereum";
                                         readonly PRIVATE_TESTNET_POLYGON: "crossmint-private-testnet-polygon";
-                                        readonly SCROLL_SEPOLIA: "scroll-sepolia";
                                         readonly SHAPE_SEPOLIA: "shape-sepolia";
                                         readonly SKALE_NEBULA_TESTNET: "skale-nebula-testnet";
-                                        readonly SPACE_TESTNET: "space-testnet";
-                                        readonly STORY_TESTNET: "story-testnet";
                                         readonly VERIFY_TESTNET: "verify-testnet";
                                         readonly ZORA_SEPOLIA: "zora-sepolia";
                                         readonly SOLANA: "solana";
@@ -2847,8 +2792,6 @@ declare const orderSchema: z.ZodObject<
                                         | "chiliz"
                                         | "avalanche"
                                         | "shape"
-                                        | "scroll"
-                                        | "space"
                                         | "arbitrum-sepolia"
                                         | "avalanche-fuji"
                                         | "curtis"
@@ -2862,11 +2805,8 @@ declare const orderSchema: z.ZodObject<
                                         | "polygon-amoy"
                                         | "crossmint-private-testnet-ethereum"
                                         | "crossmint-private-testnet-polygon"
-                                        | "scroll-sepolia"
                                         | "shape-sepolia"
                                         | "skale-nebula-testnet"
-                                        | "space-testnet"
-                                        | "story-testnet"
                                         | "verify-testnet"
                                         | "zora-sepolia"
                                         | "solana"
@@ -2917,8 +2857,6 @@ declare const orderSchema: z.ZodObject<
                                         | "chiliz"
                                         | "avalanche"
                                         | "shape"
-                                        | "scroll"
-                                        | "space"
                                         | "arbitrum-sepolia"
                                         | "avalanche-fuji"
                                         | "curtis"
@@ -2932,11 +2870,8 @@ declare const orderSchema: z.ZodObject<
                                         | "polygon-amoy"
                                         | "crossmint-private-testnet-ethereum"
                                         | "crossmint-private-testnet-polygon"
-                                        | "scroll-sepolia"
                                         | "shape-sepolia"
                                         | "skale-nebula-testnet"
-                                        | "space-testnet"
-                                        | "story-testnet"
                                         | "verify-testnet"
                                         | "zora-sepolia"
                                         | "solana"
@@ -3073,8 +3008,6 @@ declare const orderSchema: z.ZodObject<
                     | "chiliz"
                     | "avalanche"
                     | "shape"
-                    | "scroll"
-                    | "space"
                     | "arbitrum-sepolia"
                     | "avalanche-fuji"
                     | "curtis"
@@ -3088,11 +3021,8 @@ declare const orderSchema: z.ZodObject<
                     | "polygon-amoy"
                     | "crossmint-private-testnet-ethereum"
                     | "crossmint-private-testnet-polygon"
-                    | "scroll-sepolia"
                     | "shape-sepolia"
                     | "skale-nebula-testnet"
-                    | "space-testnet"
-                    | "story-testnet"
                     | "verify-testnet"
                     | "zora-sepolia"
                     | "solana"
@@ -3150,8 +3080,6 @@ declare const orderSchema: z.ZodObject<
                               | "chiliz"
                               | "avalanche"
                               | "shape"
-                              | "scroll"
-                              | "space"
                               | "arbitrum-sepolia"
                               | "avalanche-fuji"
                               | "curtis"
@@ -3165,11 +3093,8 @@ declare const orderSchema: z.ZodObject<
                               | "polygon-amoy"
                               | "crossmint-private-testnet-ethereum"
                               | "crossmint-private-testnet-polygon"
-                              | "scroll-sepolia"
                               | "shape-sepolia"
                               | "skale-nebula-testnet"
-                              | "space-testnet"
-                              | "story-testnet"
                               | "verify-testnet"
                               | "zora-sepolia"
                               | "solana"
@@ -3260,8 +3185,6 @@ declare const orderSchema: z.ZodObject<
                               | "chiliz"
                               | "avalanche"
                               | "shape"
-                              | "scroll"
-                              | "space"
                               | "arbitrum-sepolia"
                               | "avalanche-fuji"
                               | "curtis"
@@ -3275,11 +3198,8 @@ declare const orderSchema: z.ZodObject<
                               | "polygon-amoy"
                               | "crossmint-private-testnet-ethereum"
                               | "crossmint-private-testnet-polygon"
-                              | "scroll-sepolia"
                               | "shape-sepolia"
                               | "skale-nebula-testnet"
-                              | "space-testnet"
-                              | "story-testnet"
                               | "verify-testnet"
                               | "zora-sepolia"
                               | "solana"
@@ -3361,8 +3281,6 @@ declare const orderSchema: z.ZodObject<
                               | "chiliz"
                               | "avalanche"
                               | "shape"
-                              | "scroll"
-                              | "space"
                               | "arbitrum-sepolia"
                               | "avalanche-fuji"
                               | "curtis"
@@ -3376,11 +3294,8 @@ declare const orderSchema: z.ZodObject<
                               | "polygon-amoy"
                               | "crossmint-private-testnet-ethereum"
                               | "crossmint-private-testnet-polygon"
-                              | "scroll-sepolia"
                               | "shape-sepolia"
                               | "skale-nebula-testnet"
-                              | "space-testnet"
-                              | "story-testnet"
                               | "verify-testnet"
                               | "zora-sepolia"
                               | "solana"
@@ -3414,8 +3329,6 @@ declare const orderSchema: z.ZodObject<
                     | "chiliz"
                     | "avalanche"
                     | "shape"
-                    | "scroll"
-                    | "space"
                     | "arbitrum-sepolia"
                     | "avalanche-fuji"
                     | "curtis"
@@ -3429,11 +3342,8 @@ declare const orderSchema: z.ZodObject<
                     | "polygon-amoy"
                     | "crossmint-private-testnet-ethereum"
                     | "crossmint-private-testnet-polygon"
-                    | "scroll-sepolia"
                     | "shape-sepolia"
                     | "skale-nebula-testnet"
-                    | "space-testnet"
-                    | "story-testnet"
                     | "verify-testnet"
                     | "zora-sepolia"
                     | "solana"
@@ -3491,8 +3401,6 @@ declare const orderSchema: z.ZodObject<
                               | "chiliz"
                               | "avalanche"
                               | "shape"
-                              | "scroll"
-                              | "space"
                               | "arbitrum-sepolia"
                               | "avalanche-fuji"
                               | "curtis"
@@ -3506,11 +3414,8 @@ declare const orderSchema: z.ZodObject<
                               | "polygon-amoy"
                               | "crossmint-private-testnet-ethereum"
                               | "crossmint-private-testnet-polygon"
-                              | "scroll-sepolia"
                               | "shape-sepolia"
                               | "skale-nebula-testnet"
-                              | "space-testnet"
-                              | "story-testnet"
                               | "verify-testnet"
                               | "zora-sepolia"
                               | "solana"
@@ -3601,8 +3506,6 @@ declare const orderSchema: z.ZodObject<
                               | "chiliz"
                               | "avalanche"
                               | "shape"
-                              | "scroll"
-                              | "space"
                               | "arbitrum-sepolia"
                               | "avalanche-fuji"
                               | "curtis"
@@ -3616,11 +3519,8 @@ declare const orderSchema: z.ZodObject<
                               | "polygon-amoy"
                               | "crossmint-private-testnet-ethereum"
                               | "crossmint-private-testnet-polygon"
-                              | "scroll-sepolia"
                               | "shape-sepolia"
                               | "skale-nebula-testnet"
-                              | "space-testnet"
-                              | "story-testnet"
                               | "verify-testnet"
                               | "zora-sepolia"
                               | "solana"
@@ -3702,8 +3602,6 @@ declare const orderSchema: z.ZodObject<
                               | "chiliz"
                               | "avalanche"
                               | "shape"
-                              | "scroll"
-                              | "space"
                               | "arbitrum-sepolia"
                               | "avalanche-fuji"
                               | "curtis"
@@ -3717,11 +3615,8 @@ declare const orderSchema: z.ZodObject<
                               | "polygon-amoy"
                               | "crossmint-private-testnet-ethereum"
                               | "crossmint-private-testnet-polygon"
-                              | "scroll-sepolia"
                               | "shape-sepolia"
                               | "skale-nebula-testnet"
-                              | "space-testnet"
-                              | "story-testnet"
                               | "verify-testnet"
                               | "zora-sepolia"
                               | "solana"
@@ -3801,8 +3696,6 @@ declare const orderSchema: z.ZodObject<
                 | "chiliz"
                 | "avalanche"
                 | "shape"
-                | "scroll"
-                | "space"
                 | "arbitrum-sepolia"
                 | "avalanche-fuji"
                 | "curtis"
@@ -3816,11 +3709,8 @@ declare const orderSchema: z.ZodObject<
                 | "polygon-amoy"
                 | "crossmint-private-testnet-ethereum"
                 | "crossmint-private-testnet-polygon"
-                | "scroll-sepolia"
                 | "shape-sepolia"
                 | "skale-nebula-testnet"
-                | "space-testnet"
-                | "story-testnet"
                 | "verify-testnet"
                 | "zora-sepolia"
                 | "solana"
@@ -3878,8 +3768,6 @@ declare const orderSchema: z.ZodObject<
                           | "chiliz"
                           | "avalanche"
                           | "shape"
-                          | "scroll"
-                          | "space"
                           | "arbitrum-sepolia"
                           | "avalanche-fuji"
                           | "curtis"
@@ -3893,11 +3781,8 @@ declare const orderSchema: z.ZodObject<
                           | "polygon-amoy"
                           | "crossmint-private-testnet-ethereum"
                           | "crossmint-private-testnet-polygon"
-                          | "scroll-sepolia"
                           | "shape-sepolia"
                           | "skale-nebula-testnet"
-                          | "space-testnet"
-                          | "story-testnet"
                           | "verify-testnet"
                           | "zora-sepolia"
                           | "solana"
@@ -3988,8 +3873,6 @@ declare const orderSchema: z.ZodObject<
                           | "chiliz"
                           | "avalanche"
                           | "shape"
-                          | "scroll"
-                          | "space"
                           | "arbitrum-sepolia"
                           | "avalanche-fuji"
                           | "curtis"
@@ -4003,11 +3886,8 @@ declare const orderSchema: z.ZodObject<
                           | "polygon-amoy"
                           | "crossmint-private-testnet-ethereum"
                           | "crossmint-private-testnet-polygon"
-                          | "scroll-sepolia"
                           | "shape-sepolia"
                           | "skale-nebula-testnet"
-                          | "space-testnet"
-                          | "story-testnet"
                           | "verify-testnet"
                           | "zora-sepolia"
                           | "solana"
@@ -4089,8 +3969,6 @@ declare const orderSchema: z.ZodObject<
                           | "chiliz"
                           | "avalanche"
                           | "shape"
-                          | "scroll"
-                          | "space"
                           | "arbitrum-sepolia"
                           | "avalanche-fuji"
                           | "curtis"
@@ -4104,11 +3982,8 @@ declare const orderSchema: z.ZodObject<
                           | "polygon-amoy"
                           | "crossmint-private-testnet-ethereum"
                           | "crossmint-private-testnet-polygon"
-                          | "scroll-sepolia"
                           | "shape-sepolia"
                           | "skale-nebula-testnet"
-                          | "space-testnet"
-                          | "story-testnet"
                           | "verify-testnet"
                           | "zora-sepolia"
                           | "solana"
@@ -4154,8 +4029,6 @@ declare const orderSchema: z.ZodObject<
                 | "chiliz"
                 | "avalanche"
                 | "shape"
-                | "scroll"
-                | "space"
                 | "arbitrum-sepolia"
                 | "avalanche-fuji"
                 | "curtis"
@@ -4169,11 +4042,8 @@ declare const orderSchema: z.ZodObject<
                 | "polygon-amoy"
                 | "crossmint-private-testnet-ethereum"
                 | "crossmint-private-testnet-polygon"
-                | "scroll-sepolia"
                 | "shape-sepolia"
                 | "skale-nebula-testnet"
-                | "space-testnet"
-                | "story-testnet"
                 | "verify-testnet"
                 | "zora-sepolia"
                 | "solana"
@@ -4451,8 +4321,6 @@ declare const orderSchema: z.ZodObject<
                 | "chiliz"
                 | "avalanche"
                 | "shape"
-                | "scroll"
-                | "space"
                 | "arbitrum-sepolia"
                 | "avalanche-fuji"
                 | "curtis"
@@ -4466,11 +4334,8 @@ declare const orderSchema: z.ZodObject<
                 | "polygon-amoy"
                 | "crossmint-private-testnet-ethereum"
                 | "crossmint-private-testnet-polygon"
-                | "scroll-sepolia"
                 | "shape-sepolia"
                 | "skale-nebula-testnet"
-                | "space-testnet"
-                | "story-testnet"
                 | "verify-testnet"
                 | "zora-sepolia"
                 | "solana"
@@ -4528,8 +4393,6 @@ declare const orderSchema: z.ZodObject<
                           | "chiliz"
                           | "avalanche"
                           | "shape"
-                          | "scroll"
-                          | "space"
                           | "arbitrum-sepolia"
                           | "avalanche-fuji"
                           | "curtis"
@@ -4543,11 +4406,8 @@ declare const orderSchema: z.ZodObject<
                           | "polygon-amoy"
                           | "crossmint-private-testnet-ethereum"
                           | "crossmint-private-testnet-polygon"
-                          | "scroll-sepolia"
                           | "shape-sepolia"
                           | "skale-nebula-testnet"
-                          | "space-testnet"
-                          | "story-testnet"
                           | "verify-testnet"
                           | "zora-sepolia"
                           | "solana"
@@ -4638,8 +4498,6 @@ declare const orderSchema: z.ZodObject<
                           | "chiliz"
                           | "avalanche"
                           | "shape"
-                          | "scroll"
-                          | "space"
                           | "arbitrum-sepolia"
                           | "avalanche-fuji"
                           | "curtis"
@@ -4653,11 +4511,8 @@ declare const orderSchema: z.ZodObject<
                           | "polygon-amoy"
                           | "crossmint-private-testnet-ethereum"
                           | "crossmint-private-testnet-polygon"
-                          | "scroll-sepolia"
                           | "shape-sepolia"
                           | "skale-nebula-testnet"
-                          | "space-testnet"
-                          | "story-testnet"
                           | "verify-testnet"
                           | "zora-sepolia"
                           | "solana"
@@ -4739,8 +4594,6 @@ declare const orderSchema: z.ZodObject<
                           | "chiliz"
                           | "avalanche"
                           | "shape"
-                          | "scroll"
-                          | "space"
                           | "arbitrum-sepolia"
                           | "avalanche-fuji"
                           | "curtis"
@@ -4754,11 +4607,8 @@ declare const orderSchema: z.ZodObject<
                           | "polygon-amoy"
                           | "crossmint-private-testnet-ethereum"
                           | "crossmint-private-testnet-polygon"
-                          | "scroll-sepolia"
                           | "shape-sepolia"
                           | "skale-nebula-testnet"
-                          | "space-testnet"
-                          | "story-testnet"
                           | "verify-testnet"
                           | "zora-sepolia"
                           | "solana"
@@ -4804,8 +4654,6 @@ declare const orderSchema: z.ZodObject<
                 | "chiliz"
                 | "avalanche"
                 | "shape"
-                | "scroll"
-                | "space"
                 | "arbitrum-sepolia"
                 | "avalanche-fuji"
                 | "curtis"
@@ -4819,11 +4667,8 @@ declare const orderSchema: z.ZodObject<
                 | "polygon-amoy"
                 | "crossmint-private-testnet-ethereum"
                 | "crossmint-private-testnet-polygon"
-                | "scroll-sepolia"
                 | "shape-sepolia"
                 | "skale-nebula-testnet"
-                | "space-testnet"
-                | "story-testnet"
                 | "verify-testnet"
                 | "zora-sepolia"
                 | "solana"
