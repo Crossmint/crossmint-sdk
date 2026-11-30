@@ -6,6 +6,20 @@ export const paymentMethodManagementOutgoingEvents = {
     // the same requestId.
     "payment-method:submit": z.object({
         requestId: z.string().min(1),
+        billingDetails: z
+            .object({
+                address: z
+                    .object({
+                        country: z.string(),
+                        line1: z.string(),
+                        line2: z.string().optional(),
+                        city: z.string(),
+                        stateOrRegion: z.string().optional(),
+                        postalCode: z.string(),
+                    })
+                    .nullish(),
+            })
+            .nullish(),
     }),
 };
 export type PaymentMethodManagementOutgoingEventMap = typeof paymentMethodManagementOutgoingEvents;

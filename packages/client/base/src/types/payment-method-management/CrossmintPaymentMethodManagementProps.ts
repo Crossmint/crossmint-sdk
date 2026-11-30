@@ -156,14 +156,30 @@ export type PaymentMethodSubmitResult =
     | { status: "unavailable"; code: PaymentMethodSubmitUnavailableCode; message: string }
     | { status: "superseded"; message: string };
 
+export type PaymentMethodSubmitOptions = {
+    billingDetails?: {
+        /**
+         * The billing address of a new card, collected by your own UI (for example, a choice of
+         * the buyer's saved addresses). Only with `fields.billingDetails.address: false`: when the
+         * form collects the address, passing one resolves `invalid` with
+         * `invalid_billing_address`. An incomplete address resolves the same way. Saved methods
+         * and bank accounts ignore it.
+         */
+        address?: CrossmintPaymentMethodBillingAddress | null;
+    } | null;
+};
+
 export interface CrossmintPaymentMethodManagementRef {
     /**
      * Submits what the component shows: the selected saved method, or the add-new form. A call
      * while one is in flight returns the same promise. Calling it again on an unchanged saved
      * form returns that method again; nothing is saved twice. A change of buyer, configuration,
      * or iframe connection supersedes any pending submit.
+     *
+     * Pass `billingDetails.address` to save a new card with an address your UI collected; it is
+     * read on each call, so the buyer can change it without reloading the component.
      */
-    submit(): Promise<PaymentMethodSubmitResult>;
+    submit(options?: PaymentMethodSubmitOptions): Promise<PaymentMethodSubmitResult>;
 }
 
 /**

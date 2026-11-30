@@ -89,6 +89,22 @@ describe("CrossmintPaymentMethodManagement ref", () => {
         vi.clearAllMocks();
     });
 
+    test("submit sends the billing address the host collected with the request", async () => {
+        mocks.sendAction.mockImplementationOnce(async ({ data }: { data: { requestId: string } }) => ({
+            requestId: data.requestId,
+            result: SAVED,
+        }));
+        const { component } = mount();
+        const address = { country: "GB", line1: "1 Poultry", city: "London", postalCode: "EC2R 8EJ" };
+
+        await expect(component.submit({ billingDetails: { address } })).resolves.toEqual(SAVED);
+
+        expect(mocks.sendAction.mock.calls[0][0].data).toEqual({
+            requestId: expect.any(String),
+            billingDetails: { address },
+        });
+    });
+
     test("submit asks the iframe and resolves with its result for the same request", async () => {
         mocks.sendAction.mockImplementationOnce(async ({ data }: { data: { requestId: string } }) => ({
             requestId: data.requestId,

@@ -273,7 +273,7 @@ const PaymentMethodConnection = forwardRef<
     }, [iframeService, reloads]);
 
     useImperativeHandle(ref, () => ({
-        submit() {
+        submit(options) {
             const active = connection.current;
             if (active == null) {
                 return Promise.resolve(unavailable("not_ready", "The payment method component has not loaded yet."));
@@ -304,7 +304,7 @@ const PaymentMethodConnection = forwardRef<
                     const requestId = generateRandomString();
                     const { result } = await active.client.sendAction({
                         event: "payment-method:submit",
-                        data: { requestId },
+                        data: { requestId, billingDetails: options?.billingDetails },
                         responseEvent: "payment-method:result",
                         options: {
                             timeoutMs: SUBMIT_TIMEOUT_MS,
