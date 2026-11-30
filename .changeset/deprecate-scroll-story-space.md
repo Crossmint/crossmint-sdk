@@ -16,4 +16,4 @@ and they are gone from the wallets OpenAPI spec and the hosted checkout order ty
 Migration: use a supported chain. Code that passes one of these names no longer compiles. At runtime,
 wallet-chain validation throws an `InvalidChainError`, and common display-name and chain-ID lookups return `undefined`.
 
-Embedded checkout: if the checkout still offers a crypto payment on one of these chains, the payment now fails with `Chain <chain> is not supported` instead of asking the wallet to switch to an undefined network.
+Embedded checkout: when the checkout connects the buyer's wallet itself and still offers a crypto payment on one of these chains, the payment now fails with `Chain <chain> is not supported` instead of asking the wallet to switch to an undefined network. With a custom `payer`, the chain still goes to `payer.handleChainSwitch` unchanged.
