@@ -1,5 +1,11 @@
 # @crossmint/client-sdk-base
 
+## 5.3.1
+
+### Patch Changes
+
+- 61b5f6b: CrossmintPaymentMethodManagement: the billing address suggestions open below the address field in their own iframe, over the page, instead of being squeezed inside the form.
+
 ## 5.3.0
 
 ### Minor Changes

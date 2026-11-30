@@ -1,5 +1,13 @@
 # @crossmint/wallets-playground-react
 
+## 0.0.54
+
+### Patch Changes
+
+- Updated dependencies [61b5f6b]
+  - @crossmint/client-sdk-react-ui@5.5.1
+  - @crossmint/wallets-sdk@1.25.1
+
 ## 0.0.53
 
 ### Patch Changes

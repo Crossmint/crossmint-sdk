@@ -1,5 +1,11 @@
 # @crossmint/wallets-sdk
 
+## 1.25.1
+
+### Patch Changes
+
+- @crossmint/common-sdk-auth@1.1.41
+
 ## 1.25.0
 
 ### Minor Changes
