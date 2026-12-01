@@ -1,6 +1,6 @@
 {
     "name": "@crossmint/wallets-quickstart-devkit",
-    "version": "0.2.91",
+    "version": "0.2.92",
     "private": true,
     "scripts": {
         "dev": "next dev --turbopack",
