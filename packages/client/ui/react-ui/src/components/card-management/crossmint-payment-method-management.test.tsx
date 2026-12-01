@@ -132,6 +132,22 @@ describe("CrossmintPaymentMethodManagement ref", () => {
             ).resolves.toMatchObject({ status: "invalid", code: "invalid_billing_address" });
             expect(mocks.sendAction).not.toHaveBeenCalled();
         });
+
+        test("a submit with an invalid address while one is in flight shares that submit", async () => {
+            const reply = deferred<{ result: typeof SAVED }>();
+            mocks.sendAction.mockImplementationOnce(() => reply.promise);
+            const { component } = mount({ fields: { billingDetails: { address: false } } });
+            const address = { country: "US", line1: "1 Main St", city: "Miami", postalCode: 33130 };
+
+            const first = component.submit();
+            const second = component.submit({
+                billingDetails: { address: address as unknown as PaymentMethodSubmitBillingAddress },
+            });
+            reply.resolve({ result: SAVED });
+
+            await expect(second).resolves.toEqual(SAVED);
+            await expect(first).resolves.toEqual(SAVED);
+        });
     });
 
     test("submit asks the iframe and resolves with its result for the same request", async () => {

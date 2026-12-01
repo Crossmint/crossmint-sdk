@@ -283,18 +283,18 @@ const PaymentMethodConnection = forwardRef<
 
     useImperativeHandle(ref, () => ({
         submit(options) {
-            // Parsing copies the address: a later change by the host does not reach the request, and a
-            // proxy that postMessage cannot clone goes out as a plain object.
-            const billingDetails = SUBMIT_BILLING_DETAILS_SCHEMA.safeParse(options?.billingDetails);
-            if (!billingDetails.success) {
-                return Promise.resolve(INVALID_BILLING_ADDRESS);
-            }
             const active = connection.current;
             if (active == null) {
                 return Promise.resolve(unavailable("not_ready", "The payment method component has not loaded yet."));
             }
             if (pending.current?.client === active.client) {
                 return pending.current.promise;
+            }
+            // Parsing copies the address: a later change by the host does not reach the request, and a
+            // proxy that postMessage cannot clone goes out as a plain object.
+            const billingDetails = SUBMIT_BILLING_DETAILS_SCHEMA.safeParse(options?.billingDetails);
+            if (!billingDetails.success) {
+                return Promise.resolve(INVALID_BILLING_ADDRESS);
             }
             const controller = new AbortController();
             let cancel = () => controller.abort();
