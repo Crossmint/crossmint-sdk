@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type {
     CrossmintPaymentMethodManagementProps,
     CrossmintPaymentMethodManagementRef,
+    PaymentMethodSubmitBillingAddress,
 } from "@crossmint/client-sdk-base";
 import { CrossmintPaymentMethodManagement } from "./CrossmintPaymentMethodManagement";
 
@@ -46,10 +47,23 @@ const SAVED = { status: "saved", paymentMethod: CARD } as const;
 const SKELETON = "crossmint-payment-method-management.skeleton";
 const SAVED_SKELETON = "crossmint-payment-method-management.saved-methods-skeleton";
 
-function mount({ load = true, onSelected }: { load?: boolean; onSelected?: (method: unknown) => void } = {}) {
+function mount({
+    load = true,
+    onSelected,
+    fields,
+}: {
+    load?: boolean;
+    onSelected?: (method: unknown) => void;
+    fields?: CrossmintPaymentMethodManagementProps["fields"];
+} = {}) {
     const ref = createRef<CrossmintPaymentMethodManagementRef>();
     const view = render(
-        <CrossmintPaymentMethodManagement ref={ref} jwt="buyer-jwt" onPaymentMethodSelected={onSelected} />
+        <CrossmintPaymentMethodManagement
+            ref={ref}
+            jwt="buyer-jwt"
+            onPaymentMethodSelected={onSelected}
+            fields={fields}
+        />
     );
     if (load) {
         fireEvent.load(screen.getByRole("crossmint-payment-method-management.iframe"));
@@ -87,6 +101,53 @@ describe("CrossmintPaymentMethodManagement ref", () => {
     afterEach(() => {
         cleanup();
         vi.clearAllMocks();
+    });
+
+    describe("when the host collects the billing address", () => {
+        test("submit sends the address as it was when the host called it", async () => {
+            mocks.sendAction.mockImplementationOnce(async ({ data }: { data: { requestId: string } }) => ({
+                requestId: data.requestId,
+                result: SAVED,
+            }));
+            const { component } = mount({ fields: { billingDetails: { address: false } } });
+            const address = { country: "GB", line1: "1 Poultry", city: "London", postalCode: "EC2R 8EJ" };
+
+            const submitted = component.submit({ billingDetails: { address } });
+            address.city = "Paris";
+
+            await expect(submitted).resolves.toEqual(SAVED);
+            expect(mocks.sendAction.mock.calls[0][0].data.billingDetails).toEqual({
+                address: { country: "GB", line1: "1 Poultry", city: "London", postalCode: "EC2R 8EJ" },
+            });
+        });
+
+        test("submit resolves invalid without asking the iframe when the address does not match its type", async () => {
+            const { component } = mount({ fields: { billingDetails: { address: false } } });
+            const address = { country: "US", line1: "1 Main St", city: "Miami", postalCode: 33130 };
+
+            await expect(
+                component.submit({
+                    billingDetails: { address: address as unknown as PaymentMethodSubmitBillingAddress },
+                })
+            ).resolves.toMatchObject({ status: "invalid", code: "invalid_billing_address" });
+            expect(mocks.sendAction).not.toHaveBeenCalled();
+        });
+
+        test("a submit with an invalid address while one is in flight shares that submit", async () => {
+            const reply = deferred<{ result: typeof SAVED }>();
+            mocks.sendAction.mockImplementationOnce(() => reply.promise);
+            const { component } = mount({ fields: { billingDetails: { address: false } } });
+            const address = { country: "US", line1: "1 Main St", city: "Miami", postalCode: 33130 };
+
+            const first = component.submit();
+            const second = component.submit({
+                billingDetails: { address: address as unknown as PaymentMethodSubmitBillingAddress },
+            });
+            reply.resolve({ result: SAVED });
+
+            await expect(second).resolves.toEqual(SAVED);
+            await expect(first).resolves.toEqual(SAVED);
+        });
     });
 
     test("submit asks the iframe and resolves with its result for the same request", async () => {

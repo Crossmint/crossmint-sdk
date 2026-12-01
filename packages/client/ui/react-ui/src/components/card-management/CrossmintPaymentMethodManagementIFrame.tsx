@@ -6,6 +6,7 @@ import {
     type PaymentMethodManagementIFrameEmitter,
     type PaymentMethodSubmitResult,
     createPaymentMethodManagementService,
+    paymentMethodManagementOutgoingEvents,
 } from "@crossmint/client-sdk-base";
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
 import { generateRandomString } from "@crossmint/client-sdk-window";
@@ -29,6 +30,14 @@ const unavailable = (code: "not_ready" | "timeout", message: string): PaymentMet
     code,
     message,
 });
+// send() drops a message that fails its schema, which the host would only see as a timeout.
+const SUBMIT_BILLING_DETAILS_SCHEMA =
+    paymentMethodManagementOutgoingEvents["payment-method:submit"].shape.billingDetails;
+const INVALID_BILLING_ADDRESS: PaymentMethodSubmitResult = {
+    status: "invalid",
+    code: "invalid_billing_address",
+    message: "Check the billing address and try again.",
+};
 const superseded = (): PaymentMethodSubmitResult => ({
     status: "superseded",
     message: "The payment method component changed. Please submit again.",
@@ -273,13 +282,19 @@ const PaymentMethodConnection = forwardRef<
     }, [iframeService, reloads]);
 
     useImperativeHandle(ref, () => ({
-        submit() {
+        submit(options) {
             const active = connection.current;
             if (active == null) {
                 return Promise.resolve(unavailable("not_ready", "The payment method component has not loaded yet."));
             }
             if (pending.current?.client === active.client) {
                 return pending.current.promise;
+            }
+            // Parsing copies the address: a later change by the host does not reach the request, and a
+            // proxy that postMessage cannot clone goes out as a plain object.
+            const billingDetails = SUBMIT_BILLING_DETAILS_SCHEMA.safeParse(options?.billingDetails);
+            if (!billingDetails.success) {
+                return Promise.resolve(INVALID_BILLING_ADDRESS);
             }
             const controller = new AbortController();
             let cancel = () => controller.abort();
@@ -304,7 +319,7 @@ const PaymentMethodConnection = forwardRef<
                     const requestId = generateRandomString();
                     const { result } = await active.client.sendAction({
                         event: "payment-method:submit",
-                        data: { requestId },
+                        data: { requestId, billingDetails: billingDetails.data },
                         responseEvent: "payment-method:result",
                         options: {
                             timeoutMs: SUBMIT_TIMEOUT_MS,

@@ -24,6 +24,8 @@ export {
     type CrossmintPaymentMethodManagementProps,
     type CrossmintPaymentMethodManagementRef,
     type CrossmintPaymentMethod,
+    type PaymentMethodSubmitBillingAddress,
+    type PaymentMethodSubmitOptions,
     type PaymentMethodSubmitResult,
     type PaymentMethodManagementChangeEvent,
     type PaymentMethodSubmitInvalidCode,
