@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type {
     CrossmintPaymentMethodManagementProps,
     CrossmintPaymentMethodManagementRef,
+    PaymentMethodSubmitBillingAddress,
 } from "@crossmint/client-sdk-base";
 import { CrossmintPaymentMethodManagement } from "./CrossmintPaymentMethodManagement";
 
@@ -103,7 +104,7 @@ describe("CrossmintPaymentMethodManagement ref", () => {
     });
 
     describe("when the host collects the billing address", () => {
-        test("submit sends that address with the request", async () => {
+        test("submit sends the address as it was when the host called it", async () => {
             mocks.sendAction.mockImplementationOnce(async ({ data }: { data: { requestId: string } }) => ({
                 requestId: data.requestId,
                 result: SAVED,
@@ -111,13 +112,25 @@ describe("CrossmintPaymentMethodManagement ref", () => {
             const { component } = mount({ fields: { billingDetails: { address: false } } });
             const address = { country: "GB", line1: "1 Poultry", city: "London", postalCode: "EC2R 8EJ" };
 
-            await expect(component.submit({ billingDetails: { address } })).resolves.toEqual(SAVED);
+            const submitted = component.submit({ billingDetails: { address } });
+            address.city = "Paris";
 
-            expect(mocks.getUrl.mock.calls[0][0].fields).toEqual({ billingDetails: { address: false } });
-            expect(mocks.sendAction.mock.calls[0][0].data).toEqual({
-                requestId: expect.any(String),
-                billingDetails: { address },
+            await expect(submitted).resolves.toEqual(SAVED);
+            expect(mocks.sendAction.mock.calls[0][0].data.billingDetails).toEqual({
+                address: { country: "GB", line1: "1 Poultry", city: "London", postalCode: "EC2R 8EJ" },
             });
+        });
+
+        test("submit resolves invalid without asking the iframe when the address does not match its type", async () => {
+            const { component } = mount({ fields: { billingDetails: { address: false } } });
+            const address = { country: "US", line1: "1 Main St", city: "Miami", postalCode: 33130 };
+
+            await expect(
+                component.submit({
+                    billingDetails: { address: address as unknown as PaymentMethodSubmitBillingAddress },
+                })
+            ).resolves.toMatchObject({ status: "invalid", code: "invalid_billing_address" });
+            expect(mocks.sendAction).not.toHaveBeenCalled();
         });
     });
 

@@ -65,8 +65,8 @@ export interface CrossmintPaymentMethodManagementProps {
      * billing address: the card form validates it before saving — for built-in and
      * `ref.submit()` submissions alike — and it comes back on `card.billing.address`
      * of the emitted method. Applies to cards only; other method types ignore it.
-     * Pass `address: false` to save cards without a billing address; issuers decline
-     * more cards that have none.
+     * Pass `address: false` to save cards without a billing address, unless `ref.submit()`
+     * passes `billingDetails.address`; issuers decline more cards that have none.
      *
      * An object collects it too and configures the fields the payment-methods API
      * leaves optional: `{ line2: "optional" | "required" | "hidden" }`.
@@ -156,6 +156,18 @@ export type PaymentMethodSubmitResult =
     | { status: "unavailable"; code: PaymentMethodSubmitUnavailableCode; message: string }
     | { status: "superseded"; message: string };
 
+/** A billing address collected by the host. `null` in an optional field means it is empty, so database rows can pass as they are. */
+export type PaymentMethodSubmitBillingAddress = {
+    /** 2-letter ISO country code. */
+    country: string;
+    line1: string;
+    line2?: string | null;
+    city: string;
+    stateOrRegion?: string | null;
+    /** May be empty for countries whose address format has no postal code. */
+    postalCode: string;
+};
+
 export type PaymentMethodSubmitOptions = {
     billingDetails?: {
         /**
@@ -165,19 +177,22 @@ export type PaymentMethodSubmitOptions = {
          * `invalid_billing_address`. An incomplete address resolves the same way. Saved methods
          * and bank accounts ignore it.
          */
-        address?: CrossmintPaymentMethodBillingAddress | null;
+        address?: PaymentMethodSubmitBillingAddress | null;
     } | null;
 };
 
 export interface CrossmintPaymentMethodManagementRef {
     /**
      * Submits what the component shows: the selected saved method, or the add-new form. A call
-     * while one is in flight returns the same promise. Calling it again on an unchanged saved
-     * form returns that method again; nothing is saved twice. A change of buyer, configuration,
-     * or iframe connection supersedes any pending submit.
+     * while one is in flight returns the same promise, even with another billing address. Calling
+     * it again on an unchanged saved form returns that method again; nothing is saved twice. A
+     * change of buyer, configuration, or iframe connection supersedes any pending submit.
      *
-     * Pass `billingDetails.address` to save a new card with an address your UI collected; it is
-     * read on each call, so the buyer can change it without reloading the component.
+     * Pass `billingDetails.address` to save a new card with an address your UI collected. The
+     * buyer can change it without reloading the component until the card is saved; after that, a
+     * submit with another address returns the saved card with its first address until the buyer
+     * edits the card. An address that does not match this type resolves `invalid` with
+     * `invalid_billing_address` without reaching the component.
      */
     submit(options?: PaymentMethodSubmitOptions): Promise<PaymentMethodSubmitResult>;
 }
@@ -207,7 +222,7 @@ export type CrossmintCardPaymentMethod = {
         /**
          * Billing details the card was saved with. `address` is present when the card was
          * saved with a billing address (the SDK default) or the account has one on file. A card
-         * saved with `fields.billingDetails.address: false`, before this default, or outside
+         * saved with `fields.billingDetails.address: false` and no `ref.submit()` address, before this default, or outside
          * the SDK can lack it.
          */
         billing?: CrossmintPaymentMethodBillingDetails;
