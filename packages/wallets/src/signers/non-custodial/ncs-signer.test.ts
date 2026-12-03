@@ -476,10 +476,10 @@ describe("NonCustodialSigner with an onAuthRequired callback that runs the whole
     });
 
     it("fails with the wrong-code error when the callback returns after only wrong codes", async () => {
-        const signer = signerWith(() => ({ status: "error", error: "Invalid or expired OTP" }), [
-            "wrong-otp",
-            "also-wrong",
-        ]);
+        const signer = signerWith(
+            () => ({ status: "error", error: "Invalid or expired OTP" }),
+            ["wrong-otp", "also-wrong"]
+        );
 
         await expect(signer.ensureAuthenticated()).rejects.toThrow(new OtpValidationError("Invalid or expired OTP"));
     });
