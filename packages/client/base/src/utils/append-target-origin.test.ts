@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { appendTargetOrigin } from "./appendTargetOrigin";
 
+// A sandboxed page keeps its URL in `location`, so the stub sets both.
 function targetOriginFor(origin: string | undefined) {
-    vi.stubGlobal("window", { origin });
+    vi.stubGlobal("window", { origin, location: { origin: "https://app.example.com" } });
     const queryParams = new URLSearchParams();
     appendTargetOrigin(queryParams);
     return queryParams.get("targetOrigin");
