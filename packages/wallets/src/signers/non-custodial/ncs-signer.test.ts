@@ -481,7 +481,7 @@ describe("NonCustodialSigner with an onAuthRequired callback that runs the whole
         await expect(signer.signTransaction("0xdeadbeef")).resolves.toEqual({ signature: "0xsigned" });
     });
 
-    it("fails without retrying when the code is rejected because the session expired", async () => {
+    it("fails with the unauthorized error even when the next code is right", async () => {
         const signer = signerWith(
             (i) => (i === 0 ? { status: "error", error: "HTTP 401: " } : { status: "success" }),
             ["first-otp", "second-otp"]
