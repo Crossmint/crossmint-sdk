@@ -1,7 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 
 import type { EmailInternalSignerConfig, PhoneInternalSignerConfig } from "../types";
-import { OnboardingSessionExpiredError, OtpValidationError, SignerAuthenticationError } from "../types";
+import {
+    AuthRejectedError,
+    OnboardingSessionExpiredError,
+    OtpValidationError,
+    SignerAuthenticationError,
+} from "../types";
 import { EVMNonCustodialSigner } from "./ncs-evm-signer";
 import { JWT_REQUIRED_ERROR_CODE } from "./ncs-signer";
 
@@ -245,6 +250,7 @@ describe("NonCustodialSigner onboarding recovery", () => {
         const connection = makeScriptedConnection(completeOnboarding);
         let sendOtp: (() => Promise<void>) | undefined;
         let verifyOtp: ((otp: string) => Promise<void>) | undefined;
+        let rejectAuth: (() => void) | undefined;
         // Capture the OTP callbacks from the first (needsAuth) onAuthRequired invocation.
         const onAuthRequired = vi.fn(
             async (
@@ -252,18 +258,26 @@ describe("NonCustodialSigner onboarding recovery", () => {
                 _locator: string,
                 needsAuth: boolean,
                 send: () => Promise<void>,
-                verify: (otp: string) => Promise<void>
+                verify: (otp: string) => Promise<void>,
+                reject: () => void
             ) => {
                 if (needsAuth && sendOtp == null) {
                     sendOtp = send;
                     verifyOtp = verify;
+                    rejectAuth = reject;
                 }
             }
         );
         const signer = new EVMNonCustodialSigner(
             makeConfig({ clientTEEConnection: connection as never, onAuthRequired: onAuthRequired as never })
         );
-        return { signer, connection, getSendOtp: () => sendOtp, getVerifyOtp: () => verifyOtp };
+        return {
+            signer,
+            connection,
+            getSendOtp: () => sendOtp,
+            getVerifyOtp: () => verifyOtp,
+            getReject: () => rejectAuth,
+        };
     }
 
     const startCount = (connection: ReturnType<typeof makeScriptedConnection>) =>
@@ -303,23 +317,65 @@ describe("NonCustodialSigner onboarding recovery", () => {
         await expect(authSettled).resolves.toBe("resolved");
     });
 
-    it("rejects with OtpValidationError and does not re-issue when the OTP is simply wrong", async () => {
+    it("keeps the signature pending and does not re-issue when the OTP is simply wrong", async () => {
         const { signer, connection, getSendOtp, getVerifyOtp } = setup(() => ({
             status: "error",
             error: "invalid OTP",
         }));
 
-        const authSettled = signer.ensureAuthenticated().then(
-            () => "resolved",
-            () => "rejected"
+        let settled = false;
+        signer.ensureAuthenticated().then(
+            () => (settled = true),
+            () => (settled = true)
         );
         await flush();
 
         await getSendOtp()?.();
         // Frame was NOT reloaded (generation unchanged): a genuine wrong-OTP error.
         await expect(getVerifyOtp()?.("wrong-otp")).rejects.toBeInstanceOf(OtpValidationError);
+        await flush();
         expect(startCount(connection)).toBe(1); // no re-issue
-        await expect(authSettled).resolves.toBe("rejected");
+        expect(settled).toBe(false);
+    });
+
+    it("signs when the retry after a wrong code succeeds", async () => {
+        const { signer, getSendOtp, getVerifyOtp } = setup((i) =>
+            i === 0 ? { status: "error", error: "Invalid or expired OTP" } : { status: "success" }
+        );
+
+        const authSettled = signer.ensureAuthenticated();
+        await flush();
+
+        await getSendOtp()?.();
+        await expect(getVerifyOtp()?.("wrong-otp")).rejects.toBeInstanceOf(OtpValidationError);
+        await getVerifyOtp()?.("right-otp");
+        await expect(authSettled).resolves.toBeUndefined();
+    });
+
+    it("fails with the wrong-code error when the user gives up after a wrong code", async () => {
+        const { signer, getSendOtp, getVerifyOtp, getReject } = setup(() => ({
+            status: "error",
+            error: "Invalid or expired OTP",
+        }));
+
+        const authSettled = signer.ensureAuthenticated();
+        await flush();
+
+        await getSendOtp()?.();
+        await expect(getVerifyOtp()?.("wrong-otp")).rejects.toBeInstanceOf(OtpValidationError);
+        getReject()?.();
+        await expect(authSettled).rejects.toThrow(new OtpValidationError("Invalid or expired OTP"));
+    });
+
+    it("fails with AuthRejectedError when the user gives up before entering a code", async () => {
+        const { signer, getSendOtp, getReject } = setup(() => ({ status: "success" }));
+
+        const authSettled = signer.ensureAuthenticated();
+        await flush();
+
+        await getSendOtp()?.();
+        getReject()?.();
+        await expect(authSettled).rejects.toBeInstanceOf(AuthRejectedError);
     });
 
     it("resolves auth when the re-issued onboarding comes back ready after a reload (no second code)", async () => {
@@ -377,5 +433,54 @@ describe("NonCustodialSigner onboarding recovery", () => {
         // not throw "session expired" and leave the auth promise pending forever.
         await expect(verifyOtp?.("stale-otp")).resolves.toBeUndefined();
         await expect(authSettled).resolves.toBe("resolved");
+    });
+});
+
+describe("NonCustodialSigner with an onAuthRequired callback that runs the whole OTP flow", () => {
+    function signerWith(completeOnboarding: (callIndex: number) => CompleteOnboardingResult, codes: string[]) {
+        const connection = makeScriptedConnection(completeOnboarding);
+        const onAuthRequired = vi.fn(
+            async (
+                _type: string,
+                _locator: string,
+                needsAuth: boolean,
+                send: () => Promise<void>,
+                verify: (otp: string) => Promise<void>
+            ) => {
+                if (!needsAuth) {
+                    return;
+                }
+                await send();
+                for (const code of codes) {
+                    try {
+                        await verify(code);
+                        return;
+                    } catch {
+                        // The app shows "wrong code" and lets the user try the next one.
+                    }
+                }
+            }
+        );
+        return new EVMNonCustodialSigner(
+            makeConfig({ clientTEEConnection: connection as never, onAuthRequired: onAuthRequired as never })
+        );
+    }
+
+    it("signs when the second code is right", async () => {
+        const signer = signerWith(
+            (i) => (i === 0 ? { status: "error", error: "Invalid or expired OTP" } : { status: "success" }),
+            ["wrong-otp", "right-otp"]
+        );
+
+        await expect(signer.ensureAuthenticated()).resolves.toBeUndefined();
+    });
+
+    it("fails with the wrong-code error when the callback returns after only wrong codes", async () => {
+        const signer = signerWith(() => ({ status: "error", error: "Invalid or expired OTP" }), [
+            "wrong-otp",
+            "also-wrong",
+        ]);
+
+        await expect(signer.ensureAuthenticated()).rejects.toThrow(new OtpValidationError("Invalid or expired OTP"));
     });
 });
