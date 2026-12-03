@@ -238,6 +238,12 @@ function makeScriptedConnection(completeOnboarding: (callIndex: number) => Compl
                     return { status: "success", signerStatus: "new-device" };
                 case "request:complete-onboarding":
                     return completeOnboarding(completeCalls++);
+                case "request:sign":
+                    return {
+                        status: "success",
+                        signature: { bytes: "0xsigned" },
+                        publicKey: { encoding: "hex", keyType: "secp256k1", bytes: "0xpublic" },
+                    };
                 default:
                     return { status: "success" };
             }
@@ -472,7 +478,16 @@ describe("NonCustodialSigner with an onAuthRequired callback that runs the whole
             ["wrong-otp", "right-otp"]
         );
 
-        await expect(signer.ensureAuthenticated()).resolves.toBeUndefined();
+        await expect(signer.signTransaction("0xdeadbeef")).resolves.toEqual({ signature: "0xsigned" });
+    });
+
+    it("fails without retrying when the code is rejected because the session expired", async () => {
+        const signer = signerWith(
+            (i) => (i === 0 ? { status: "error", error: "HTTP 401: " } : { status: "success" }),
+            ["first-otp", "second-otp"]
+        );
+
+        await expect(signer.ensureAuthenticated()).rejects.toThrow(new OtpValidationError("HTTP 401: "));
     });
 
     it("fails with the wrong-code error when the callback returns after only wrong codes", async () => {

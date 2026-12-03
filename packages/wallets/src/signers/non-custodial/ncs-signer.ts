@@ -468,8 +468,9 @@ export abstract class NonCustodialSigner implements SignerAdapter {
             throw new OnboardingSessionExpiredError();
         }
 
-        if (error instanceof OtpValidationError && this._authPromise != null) {
-            this._authPromise.wrongOtpError = error;
+        const wrongOtp = error instanceof OtpValidationError && !isUnauthorizedResponse(error.message, error.code);
+        if (wrongOtp && this._authPromise != null) {
+            this._authPromise.wrongOtpError = error as OtpValidationError;
         } else {
             this._authPromise?.reject(error);
         }
