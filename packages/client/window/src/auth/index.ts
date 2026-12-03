@@ -39,7 +39,11 @@ export interface IframeAuthChannel {
  * until it next asks.
  */
 export function provideIframeAuth(channel: IframeAuthChannel, getAuth: () => IframeAuth): () => void {
-    const sendAuth = () => channel.send("auth:set", getAuth());
+    const sendAuth = () => {
+        const { jwt, clientSecret } = getAuth();
+        // An empty string means "no credential"; sending it would fail validation and leave the iframe waiting.
+        channel.send("auth:set", { jwt: jwt || undefined, clientSecret: clientSecret || undefined });
+    };
     const listenerId = channel.on("auth:required", sendAuth);
     sendAuth();
     return () => channel.off(listenerId);

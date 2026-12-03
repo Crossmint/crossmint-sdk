@@ -2,7 +2,7 @@ import { describe, expect, expectTypeOf, test, vi } from "vitest";
 import type { z } from "zod";
 
 import { EventEmitter } from "../EventEmitter";
-import type { Transport } from "../transport/Transport";
+import type { SimpleMessageEvent, Transport } from "../transport/Transport";
 import { IFRAME_AUTH_EVENTS, type IframeAuthChannel, iframeAuthSchema, provideIframeAuth } from ".";
 
 function fakeChannel() {
@@ -38,6 +38,14 @@ describe("provideIframeAuth", () => {
         expect(channel.send).toHaveBeenLastCalledWith("auth:set", { jwt: "jwt-2", clientSecret: "secret-1" });
     });
 
+    test("sends an empty credential as missing", () => {
+        const { channel } = fakeChannel();
+
+        provideIframeAuth(channel, () => ({ jwt: "", clientSecret: "secret-1" }));
+
+        expect(channel.send).toHaveBeenCalledWith("auth:set", { jwt: undefined, clientSecret: "secret-1" });
+    });
+
     test("stops answering after cleanup", () => {
         const { channel } = fakeChannel();
 
@@ -70,16 +78,31 @@ describe("iframeAuthSchema", () => {
 
 describe("auth events over an emitter", () => {
     test("deliver auth:set to the iframe side", () => {
-        const sent: unknown[] = [];
-        const transport: Transport<typeof IFRAME_AUTH_EVENTS.fromParent> = {
-            send: (message) => sent.push(message),
-            addMessageListener: () => "listener-1",
+        const childListeners: ((message: SimpleMessageEvent) => void)[] = [];
+        const toChild: Transport<typeof IFRAME_AUTH_EVENTS.fromParent> = {
+            send: (message) => {
+                for (const listener of childListeners) {
+                    listener({ type: "message", data: message as SimpleMessageEvent["data"] });
+                }
+            },
+            addMessageListener: () => "parent-listener",
             removeMessageListener: () => undefined,
         };
-        const parent = new EventEmitter(transport, IFRAME_AUTH_EVENTS.fromChild, IFRAME_AUTH_EVENTS.fromParent);
+        const toParent: Transport<typeof IFRAME_AUTH_EVENTS.fromChild> = {
+            send: () => undefined,
+            addMessageListener: (listener) => {
+                childListeners.push(listener as (message: SimpleMessageEvent) => void);
+                return "child-listener";
+            },
+            removeMessageListener: () => undefined,
+        };
+        const parent = new EventEmitter(toChild, IFRAME_AUTH_EVENTS.fromChild, IFRAME_AUTH_EVENTS.fromParent);
+        const child = new EventEmitter(toParent, IFRAME_AUTH_EVENTS.fromParent, IFRAME_AUTH_EVENTS.fromChild);
+        const received = vi.fn();
+        child.on("auth:set", received);
 
         provideIframeAuth(parent, () => ({ jwt: "jwt-1" }));
 
-        expect(sent).toEqual([{ event: "auth:set", data: { jwt: "jwt-1" } }]);
+        expect(received).toHaveBeenCalledExactlyOnceWith({ jwt: "jwt-1" });
     });
 });
