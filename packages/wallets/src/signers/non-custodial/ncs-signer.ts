@@ -25,9 +25,9 @@ type AuthPromise = {
     promise: Promise<void>;
     resolve: () => void;
     reject: (error: Error) => void;
-    // Set when a code is wrong: the signature stays pending so the user can retry, and this is the
-    // reason it fails with if they give up.
-    wrongOtpError?: OtpValidationError;
+    // Set when an attempt failed but another can still succeed (a wrong code): the signature stays
+    // pending so the user can retry, and this is the reason it fails with if they give up.
+    retryableError?: Error;
 };
 
 export abstract class NonCustodialSigner implements SignerAdapter {
@@ -215,12 +215,12 @@ export abstract class NonCustodialSigner implements SignerAdapter {
                                 () => this._authPromise?.reject(new AuthRejectedError())
                             );
                         }
-                        reject(authPromise.wrongOtpError ?? new AuthRejectedError());
+                        reject(authPromise.retryableError ?? new AuthRejectedError());
                     }
                 );
                 // The callback finished without a correct code after a wrong one: nothing will retry.
-                if (authPromise.wrongOtpError != null) {
-                    reject(authPromise.wrongOtpError);
+                if (authPromise.retryableError != null) {
+                    reject(authPromise.retryableError);
                 }
             } catch (error) {
                 walletsLogger.error("handleAuthRequired error", { error });
@@ -468,9 +468,9 @@ export abstract class NonCustodialSigner implements SignerAdapter {
             throw new OnboardingSessionExpiredError();
         }
 
-        const wrongOtp = error instanceof OtpValidationError && !isUnauthorizedResponse(error.message, error.code);
-        if (wrongOtp && this._authPromise != null) {
-            this._authPromise.wrongOtpError = error as OtpValidationError;
+        const retryable = error instanceof OtpValidationError && !isUnauthorizedResponse(error.message, error.code);
+        if (retryable && this._authPromise != null) {
+            this._authPromise.retryableError = error;
         } else {
             this._authPromise?.reject(error);
         }
