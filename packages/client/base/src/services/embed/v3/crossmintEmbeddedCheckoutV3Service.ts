@@ -1,6 +1,7 @@
 import type { CrossmintEmbeddedCheckoutV3Props } from "@/types/embed/v3/CrossmintEmbeddedCheckoutV3Props";
 import { embeddedCheckoutV3IncomingEvents, embeddedCheckoutV3OutgoingEvents } from "@/types/embed/v3/events";
 import { appendObjectToQueryParams } from "@/utils/appendObjectToQueryParams";
+import { appendTargetOrigin } from "@/utils/appendTargetOrigin";
 
 import { IFrameWindow } from "@crossmint/client-sdk-window";
 import type { CrossmintApiClient } from "@crossmint/common-sdk-base";
@@ -19,6 +20,7 @@ export function crossmintEmbeddedCheckoutV3Service({ apiClient }: CrossmintEmbed
 
         queryParams.append("apiKey", apiClient.crossmint.apiKey);
         queryParams.append("sdkMetadata", JSON.stringify(sdkMetadata));
+        appendTargetOrigin(queryParams);
 
         return `${urlWithPath}?${queryParams.toString()}`;
     }

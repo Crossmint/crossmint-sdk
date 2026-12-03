@@ -7,6 +7,7 @@ import {
     paymentMethodManagementOutgoingEvents,
 } from "@/types/payment-method-management/events";
 import { appendObjectToQueryParams } from "@/utils/appendObjectToQueryParams";
+import { appendTargetOrigin } from "@/utils/appendTargetOrigin";
 import { IFrameWindow } from "@crossmint/client-sdk-window";
 import type { CrossmintApiClient } from "@crossmint/common-sdk-base";
 
@@ -135,6 +136,7 @@ export function createPaymentMethodManagementService({ apiClient }: PaymentMetho
         queryParams.append("hostShowsSubmitErrors", "true");
         queryParams.append("apiKey", apiClient.crossmint.apiKey);
         queryParams.append("sdkMetadata", JSON.stringify(apiClient["internalConfig"].sdkMetadata));
+        appendTargetOrigin(queryParams);
 
         return `${urlWithPath}?${queryParams.toString()}`;
     }

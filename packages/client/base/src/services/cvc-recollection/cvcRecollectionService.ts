@@ -1,6 +1,7 @@
 import type { CrossmintCvcRecollectionProps } from "@/types/cvc-recollection/CrossmintCvcRecollectionProps";
 import { cvcRecollectionIncomingEvents, cvcRecollectionOutgoingEvents } from "@/types/cvc-recollection/events";
 import { appendObjectToQueryParams } from "@/utils/appendObjectToQueryParams";
+import { appendTargetOrigin } from "@/utils/appendTargetOrigin";
 import { IFrameWindow } from "@crossmint/client-sdk-window";
 import type { CrossmintApiClient } from "@crossmint/common-sdk-base";
 
@@ -19,6 +20,7 @@ export function createCvcRecollectionService({ apiClient }: CvcRecollectionServi
 
         queryParams.append("apiKey", apiClient.crossmint.apiKey);
         queryParams.append("sdkMetadata", JSON.stringify(apiClient["internalConfig"].sdkMetadata));
+        appendTargetOrigin(queryParams);
 
         return `${urlWithPath}?${queryParams.toString()}`;
     }

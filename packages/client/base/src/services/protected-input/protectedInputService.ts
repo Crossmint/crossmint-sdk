@@ -1,6 +1,7 @@
 import type { CrossmintProtectedInputProps } from "@/types/protected-input/CrossmintProtectedInputProps";
 import { protectedInputIncomingEvents, protectedInputOutgoingEvents } from "@/types/protected-input/events";
 import { appendObjectToQueryParams } from "@/utils/appendObjectToQueryParams";
+import { appendTargetOrigin } from "@/utils/appendTargetOrigin";
 import { IFrameWindow } from "@crossmint/client-sdk-window";
 import type { CrossmintApiClient } from "@crossmint/common-sdk-base";
 
@@ -15,9 +16,7 @@ export function createProtectedInputService({ apiClient }: ProtectedInputService
 
         // Authentication crosses the verified window channel, never the iframe URL.
         appendObjectToQueryParams(queryParams, { field: publicField(props.field), appearance: props.appearance });
-        if (typeof window !== "undefined") {
-            queryParams.set("targetOrigin", window.location.origin);
-        }
+        appendTargetOrigin(queryParams);
 
         return `${urlWithPath}?${queryParams.toString()}`;
     }
