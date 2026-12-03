@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { appendTargetOrigin } from "./appendTargetOrigin";
 
-function targetOriginFor(location: { origin: string } | undefined) {
-    vi.stubGlobal("window", { location });
+function targetOriginFor(origin: string | undefined) {
+    vi.stubGlobal("window", { origin });
     const queryParams = new URLSearchParams();
     appendTargetOrigin(queryParams);
     return queryParams.get("targetOrigin");
@@ -13,15 +13,16 @@ describe("appendTargetOrigin", () => {
         vi.unstubAllGlobals();
     });
 
-    test.each([
-        {
-            when: "a page origin exists",
-            location: { origin: "https://app.example.com" },
-            expected: "https://app.example.com",
-        },
-        { when: "the page has an opaque origin", location: { origin: "null" }, expected: null },
-        { when: "there is no location (React Native)", location: undefined, expected: null },
-    ])("adds $expected when $when", ({ location, expected }) => {
-        expect(targetOriginFor(location)).toBe(expected);
+    test("adds the page origin", () => {
+        expect(targetOriginFor("https://app.example.com")).toBe("https://app.example.com");
+    });
+
+    describe("when the page has no origin to post to", () => {
+        test.each([
+            { when: "it is sandboxed without allow-same-origin", origin: "null" },
+            { when: "it runs in React Native", origin: undefined },
+        ])("leaves targetOrigin out when $when", ({ origin }) => {
+            expect(targetOriginFor(origin)).toBeNull();
+        });
     });
 });

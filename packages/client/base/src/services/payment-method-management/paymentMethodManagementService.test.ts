@@ -77,7 +77,7 @@ describe("paymentMethodManagementService.getUrl", () => {
     it("tells the iframe to post only to this page's origin", () => {
         const url = makeService().iframe.getUrl({ jwt: "jwt-token" });
 
-        expect(new URL(url).searchParams.get("targetOrigin")).toBe(window.location.origin);
+        expect(new URL(url).searchParams.get("targetOrigin")).toBe(window.origin);
     });
 
     it("always hides the iframe submit button (the host submits via ref.submit())", () => {

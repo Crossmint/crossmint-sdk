@@ -32,7 +32,7 @@ describe("createCvcRecollectionService", () => {
         test("tells the iframe to post only to this page's origin", () => {
             const url = iframeUrl({ jwt: "jwt-1", paymentMethodId: "pm_1" });
 
-            expect(url.searchParams.get("targetOrigin")).toBe(window.location.origin);
+            expect(url.searchParams.get("targetOrigin")).toBe(window.origin);
         });
 
         test("appends the integrator apiKey and the sdkMetadata", () => {
