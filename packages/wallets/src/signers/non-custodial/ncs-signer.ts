@@ -21,14 +21,19 @@ import type { SignerInputEvent, SignerOutputEvent } from "@crossmint/client-sign
 import { walletsLogger } from "../../logger";
 import { normalizeEmail } from "../../utils/signer-validation";
 
+type AuthPromise = {
+    promise: Promise<void>;
+    resolve: () => void;
+    reject: (error: Error) => void;
+    // Set when an attempt failed but another can still succeed (a wrong code): the signature stays
+    // pending so the user can retry, and this is the reason it fails with if they give up.
+    retryableError?: Error;
+};
+
 export abstract class NonCustodialSigner implements SignerAdapter {
     public readonly type: "email" | "phone";
     private _needsAuth = true;
-    private _authPromise: {
-        promise: Promise<void>;
-        resolve: () => void;
-        reject: (error: Error) => void;
-    } | null = null;
+    private _authPromise: AuthPromise | null = null;
     private _initializationPromise: Promise<void> | null = null;
     private _onboardingConnectionGeneration: number | null = null;
     // Holds the session JWT and API key: `#` keeps them out of console.log and JSON.stringify output.
@@ -184,8 +189,9 @@ export abstract class NonCustodialSigner implements SignerAdapter {
 
         walletsLogger.info("Auth required, initiating OTP flow", { needsAuth: this._needsAuth });
 
-        const { promise, resolve, reject } = this.createAuthPromise();
-        this._authPromise = { promise, resolve, reject };
+        const authPromise: AuthPromise = this.createAuthPromise();
+        const { promise, reject } = authPromise;
+        this._authPromise = authPromise;
 
         if (this.config.onAuthRequired) {
             try {
@@ -209,9 +215,13 @@ export abstract class NonCustodialSigner implements SignerAdapter {
                                 () => this._authPromise?.reject(new AuthRejectedError())
                             );
                         }
-                        reject(new AuthRejectedError());
+                        reject(authPromise.retryableError ?? new AuthRejectedError());
                     }
                 );
+                // The callback finished without a correct code after a wrong one: nothing will retry.
+                if (authPromise.retryableError != null) {
+                    reject(authPromise.retryableError);
+                }
             } catch (error) {
                 walletsLogger.error("handleAuthRequired error", { error });
                 reject(error as Error);
@@ -458,7 +468,12 @@ export abstract class NonCustodialSigner implements SignerAdapter {
             throw new OnboardingSessionExpiredError();
         }
 
-        this._authPromise?.reject(error);
+        const retryable = error instanceof OtpValidationError && !isUnauthorizedResponse(error.message, error.code);
+        if (retryable && this._authPromise != null) {
+            this._authPromise.retryableError = error;
+        } else {
+            this._authPromise?.reject(error);
+        }
         throw error;
     }
 
