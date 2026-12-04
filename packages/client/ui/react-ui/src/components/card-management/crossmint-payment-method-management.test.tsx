@@ -88,9 +88,7 @@ beforeEach(() => {
     mocks.handshakeWithChild.mockResolvedValue(undefined);
     mocks.on.mockReturnValue("subscription");
     mocks.createClient.mockImplementation(() => ({ ...mocks }));
-    mocks.getUrl.mockImplementation(
-        (props) => `https://staging.crossmint.com/sdk/unstable/payment-method-management?jwt=${props.jwt}&hidden=true`
-    );
+    mocks.getUrl.mockReturnValue("https://staging.crossmint.com/sdk/unstable/payment-method-management?hidden=true");
     mocks.getSuggestionsUrl.mockImplementation(
         (_props, channel) =>
             `https://staging.crossmint.com/sdk/unstable/payment-method-management/suggestions?channel=${channel}`

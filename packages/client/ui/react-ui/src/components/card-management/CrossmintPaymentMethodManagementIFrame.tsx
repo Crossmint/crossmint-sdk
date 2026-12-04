@@ -64,19 +64,20 @@ export const CrossmintPaymentMethodManagementIFrame = forwardRef<
     const lastChange = useRef<PaymentMethodManagementChangeEvent | null>(null);
     const latestOnChange = useRef(props.onChange);
     latestOnChange.current = props.onChange;
-    const previousUrl = useRef(url);
+    const connectionKey = `${url}|${props.jwt}`;
+    const previousKey = useRef(connectionKey);
     useEffect(() => {
-        if (previousUrl.current === url) {
+        if (previousKey.current === connectionKey) {
             return;
         }
-        previousUrl.current = url;
+        previousKey.current = connectionKey;
         reportReload(lastChange, latestOnChange.current);
-    }, [url]);
+    }, [connectionKey]);
     // Form configuration lives in the URL and the JWT goes over `auth:set`. A committed change to either must
     // retire the old window too, so its events cannot reach the next buyer's callbacks.
     return (
         <PaymentMethodConnection
-            key={`${url}|${props.jwt}`}
+            key={connectionKey}
             ref={ref}
             url={url}
             service={service}
