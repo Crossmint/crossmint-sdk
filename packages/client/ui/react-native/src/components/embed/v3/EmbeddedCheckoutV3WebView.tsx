@@ -13,6 +13,7 @@ import { RNWebView, WebViewParent, type WebViewInstance } from "@crossmint/clien
 import { embeddedCheckoutV3IncomingEvents, embeddedCheckoutV3OutgoingEvents } from "@crossmint/client-sdk-base";
 
 import { createCrossmintApiClient } from "@/utils/createCrossmintApiClient";
+import { pageOrigin } from "@/utils/embed/pageOrigin";
 import { userAgent } from "@/utils/embed/userAgent";
 import { PayerConnectionHandler } from "./crypto/PayerConnectionHandler";
 import type { PayerSupportedBlockchains } from "@crossmint/common-sdk-base";
@@ -47,6 +48,11 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
     const latestAuth = useRef(getIframeAuth(props));
     latestAuth.current = getIframeAuth(props);
     const authRevision = useAuthRevision(latestAuth.current);
+    const checkoutUrl = withAuthRevision(embeddedCheckoutService.iframe.getUrl(memoizedProps.current), authRevision);
+    const checkoutOrigin = useRef(pageOrigin(checkoutUrl));
+    checkoutOrigin.current = pageOrigin(checkoutUrl);
+    // The WebView can navigate away from checkout, and the bridge injects into whatever page is loaded.
+    const loadedOrigin = useRef<string | null>(null);
 
     useEffect(() => {
         const webView = webViewRef.current;
@@ -68,7 +74,9 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
         if (webViewClient == null) {
             return;
         }
-        return provideIframeAuth(webViewClient, () => latestAuth.current);
+        return provideIframeAuth(webViewClient, () =>
+            loadedOrigin.current != null && loadedOrigin.current === checkoutOrigin.current ? latestAuth.current : {}
+        );
     }, [webViewClient]);
 
     useEffect(() => {
@@ -92,6 +100,7 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
     }, [webViewClient]);
 
     const handleMessage = (event: WebViewMessageEvent) => {
+        loadedOrigin.current = pageOrigin(event.nativeEvent.url);
         if (webViewClient) {
             webViewClient.handleMessage(event);
         }
@@ -103,7 +112,10 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
                 ref={webViewRef}
                 globals={crossmint.appId ? { crossmintAppId: crossmint.appId } : undefined}
                 source={{
-                    uri: withAuthRevision(embeddedCheckoutService.iframe.getUrl(memoizedProps.current), authRevision),
+                    uri: checkoutUrl,
+                }}
+                onLoadStart={(event) => {
+                    loadedOrigin.current = pageOrigin(event.nativeEvent.url);
                 }}
                 onMessage={handleMessage}
                 style={{
