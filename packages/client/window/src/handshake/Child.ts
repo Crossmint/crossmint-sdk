@@ -65,10 +65,10 @@ export class HandshakeChild<IncomingEvents extends EventMap, OutgoingEvents exte
     // Wrap EventEmitter methods, adding handshake event types
     private async _onAction<K extends keyof HandshakeParentEvents, R extends keyof HandshakeChildEvents>(
         args: OnActionArgs<HandshakeParentEvents, HandshakeChildEvents, K, R>
-    ): Promise<z.infer<IncomingEvents[K]>> {
-        return await super.onAction({
+    ): Promise<z.infer<HandshakeParentEvents[K]>> {
+        return (await super.onAction({
             ...args,
             options: args.options as OnActionOptions<EventMap, keyof EventMap>, // Fixes weird TS behavior when compiling
-        });
+        } as OnActionArgs<IncomingEvents, OutgoingEvents, K, R>)) as z.infer<HandshakeParentEvents[K]>;
     }
 }

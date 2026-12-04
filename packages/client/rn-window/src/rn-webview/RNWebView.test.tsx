@@ -103,7 +103,7 @@ describe("RNWebView Security", () => {
         // Type validation should only allow string primitives
         expect(() => {
             render(<RNWebView source={{ uri: "https://example.com" }} globals={objectInjectionAttack as any} />);
-        }).toThrow(/Expected string/);
+        }).toThrow(/expected string/i);
     });
 
     it("should safely escape all dangerous characters", () => {

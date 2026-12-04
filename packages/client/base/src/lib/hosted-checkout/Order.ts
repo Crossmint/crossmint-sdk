@@ -1,4 +1,4 @@
-import type z from "zod";
+import type z from "zod/v3";
 
 // Keep in sync with @crossmint/products-payments-headless-checkout/dist/schemas/order/Order.d.ts
 declare const orderSchema: z.ZodObject<

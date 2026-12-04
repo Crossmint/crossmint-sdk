@@ -142,7 +142,7 @@ const railIdentitySchema = z.object({
 // the whole response: the rail policy can only pick rails it understands anyway. Known rails
 // keep the position the server gave them. Each drop is logged (identity only, never the
 // whole payload) so "no rails" and "rails we could not read" stay distinguishable.
-function parseKnownRails<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, rails: unknown[], path: string): T[] {
+function parseKnownRails<T>(schema: z.ZodType<T, unknown>, rails: unknown[], path: string): T[] {
     const known: T[] = [];
     for (const rail of rails) {
         const result = schema.safeParse(rail);

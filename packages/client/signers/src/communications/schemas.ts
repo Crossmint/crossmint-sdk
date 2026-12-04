@@ -18,7 +18,7 @@ const SignatureSchema = z.object({
     encoding: EncodingSchema.describe("The encoding format of the signature payload"),
 });
 
-const PublicKeyMappingSchema = z.record(KeyTypeSchema, UserPublicKeySchema.omit({ keyType: true }));
+const PublicKeyMappingSchema = z.partialRecord(KeyTypeSchema, UserPublicKeySchema.omit({ keyType: true }));
 const ReadySignerResponseSchema = z.object({
     signerStatus: z.enum(["ready"]).describe("Current status of the signer"),
     publicKeys: PublicKeyMappingSchema.describe("The public keys of the created signer"),
