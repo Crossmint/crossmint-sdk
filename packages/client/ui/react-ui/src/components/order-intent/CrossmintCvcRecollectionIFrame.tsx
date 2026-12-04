@@ -7,7 +7,7 @@ import {
     createCvcRecollectionService,
 } from "@crossmint/client-sdk-base";
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
-import { generateRandomString } from "@crossmint/client-sdk-window";
+import { generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const useCommittedLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -34,11 +34,11 @@ export const CrossmintCvcRecollectionIFrame = forwardRef<CrossmintCvcRecollectio
         // The height survives a `key={url}` remount: the last reported height applies to the
         // new iframe until it reports its own.
         const [height, setHeight] = useState(0);
-        // Authentication and form configuration live in the URL. A committed change must
+        // Form configuration lives in the URL and the JWT goes over `auth:set`. A committed change to either must
         // retire the old window too, so its events cannot reach the next buyer's callbacks.
         return (
             <CvcConnection
-                key={url}
+                key={`${url}|${props.jwt}`}
                 ref={ref}
                 url={url}
                 service={service}
@@ -135,6 +135,7 @@ const CvcConnection = forwardRef<
                 onHeightChange(height);
             }
         });
+        const stopAuth = provideIframeAuth(client, () => ({ jwt: latestProps.current.jwt }));
         // cvc:complete carries an empty object; the callback deliberately receives nothing.
         const completeListener = client.on("cvc:complete", () => {
             if (connection.current === active) {
@@ -147,6 +148,7 @@ const CvcConnection = forwardRef<
             }
         });
         return () => {
+            stopAuth();
             client.off(heightListener);
             client.off(completeListener);
             client.off(errorListener);

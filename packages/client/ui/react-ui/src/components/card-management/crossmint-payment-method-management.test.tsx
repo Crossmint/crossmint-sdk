@@ -88,9 +88,7 @@ beforeEach(() => {
     mocks.handshakeWithChild.mockResolvedValue(undefined);
     mocks.on.mockReturnValue("subscription");
     mocks.createClient.mockImplementation(() => ({ ...mocks }));
-    mocks.getUrl.mockImplementation(
-        (props) => `https://staging.crossmint.com/sdk/unstable/payment-method-management?jwt=${props.jwt}&hidden=true`
-    );
+    mocks.getUrl.mockReturnValue("https://staging.crossmint.com/sdk/unstable/payment-method-management?hidden=true");
     mocks.getSuggestionsUrl.mockImplementation(
         (_props, channel) =>
             `https://staging.crossmint.com/sdk/unstable/payment-method-management/suggestions?channel=${channel}`
@@ -547,5 +545,27 @@ describe("CrossmintPaymentMethodManagement ref", () => {
         expect(frame.style.height).toBe("0px");
         expect(frame.style.pointerEvents).toBe("none");
         expect(frame.inert).toBe(true);
+    });
+});
+
+describe("CrossmintPaymentMethodManagement credentials", () => {
+    afterEach(() => {
+        cleanup();
+    });
+
+    test("sends the jwt over auth:set once the iframe client exists", () => {
+        render(<CrossmintPaymentMethodManagement jwt="buyer-jwt" />);
+
+        expect(mocks.send).toHaveBeenCalledWith("auth:set", { jwt: "buyer-jwt", clientSecret: undefined });
+    });
+
+    test("answers the iframe's auth:required with the jwt", () => {
+        render(<CrossmintPaymentMethodManagement jwt="buyer-jwt" />);
+        const [, answer] = mocks.on.mock.calls.find(([event]) => event === "auth:required") ?? [];
+        mocks.send.mockClear();
+
+        answer?.({});
+
+        expect(mocks.send).toHaveBeenCalledWith("auth:set", { jwt: "buyer-jwt", clientSecret: undefined });
     });
 });

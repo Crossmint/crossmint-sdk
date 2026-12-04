@@ -22,10 +22,11 @@ describe("createCvcRecollectionService", () => {
             expect(url.pathname).toBe("/sdk/unstable/cvc-recollection");
         });
 
-        test("carries the jwt and paymentMethodId the hosted page needs", () => {
+        test("carries the paymentMethodId and asks for the jwt over auth:set instead of the URL", () => {
             const url = iframeUrl({ jwt: "jwt-1", paymentMethodId: "pm_1" });
 
-            expect(url.searchParams.get("jwt")).toBe("jwt-1");
+            expect(url.searchParams.get("jwt")).toBeNull();
+            expect(url.searchParams.get("auth")).toBe("message");
             expect(url.searchParams.get("paymentMethodId")).toBe("pm_1");
         });
 

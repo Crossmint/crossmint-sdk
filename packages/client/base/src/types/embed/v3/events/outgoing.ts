@@ -1,6 +1,8 @@
+import { IFRAME_AUTH_EVENTS } from "@crossmint/client-sdk-window";
 import { z } from "zod";
 
 export const embeddedCheckoutV3OutgoingEvents = {
+    ...IFRAME_AUTH_EVENTS.fromParent,
     "crypto:load.success": z.object({}),
     "crypto:connect-wallet.failed": z.object({
         error: z.string(),

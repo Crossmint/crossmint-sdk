@@ -3,11 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import type { WebViewMessageEvent } from "react-native-webview";
 
-import { type CrossmintEmbeddedCheckoutV3Props, crossmintEmbeddedCheckoutV3Service } from "@crossmint/client-sdk-base";
+import {
+    type CrossmintEmbeddedCheckoutV3Props,
+    crossmintEmbeddedCheckoutV3Service,
+    getIframeAuth,
+    provideIframeAuth,
+} from "@crossmint/client-sdk-base";
 import { RNWebView, WebViewParent, type WebViewInstance } from "@crossmint/client-sdk-rn-window";
 import { embeddedCheckoutV3IncomingEvents, embeddedCheckoutV3OutgoingEvents } from "@crossmint/client-sdk-base";
 
 import { createCrossmintApiClient } from "@/utils/createCrossmintApiClient";
+import { pageOrigin } from "@/utils/embed/pageOrigin";
 import { userAgent } from "@/utils/embed/userAgent";
 import { PayerConnectionHandler } from "./crypto/PayerConnectionHandler";
 import type { PayerSupportedBlockchains } from "@crossmint/common-sdk-base";
@@ -39,6 +45,14 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
     const embeddedCheckoutService = crossmintEmbeddedCheckoutV3Service({ apiClient });
 
     const webViewRef = useRef<WebViewInstance>(null);
+    const latestAuth = useRef(getIframeAuth(props));
+    latestAuth.current = getIframeAuth(props);
+    const authRevision = useAuthRevision(latestAuth.current);
+    const checkoutUrl = withAuthRevision(embeddedCheckoutService.iframe.getUrl(memoizedProps.current), authRevision);
+    const checkoutOrigin = useRef(pageOrigin(checkoutUrl));
+    checkoutOrigin.current = pageOrigin(checkoutUrl);
+    // The WebView can navigate away from checkout, and the bridge injects into whatever page is loaded.
+    const loadedOrigin = useRef<string | null>(null);
 
     useEffect(() => {
         const webView = webViewRef.current;
@@ -55,6 +69,15 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
         );
         setWebViewClient(client);
     }, [webViewRef.current, webViewClient]);
+
+    useEffect(() => {
+        if (webViewClient == null) {
+            return;
+        }
+        return provideIframeAuth(webViewClient, () =>
+            loadedOrigin.current != null && loadedOrigin.current === checkoutOrigin.current ? latestAuth.current : {}
+        );
+    }, [webViewClient]);
 
     useEffect(() => {
         if (webViewClient == null) {
@@ -77,6 +100,7 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
     }, [webViewClient]);
 
     const handleMessage = (event: WebViewMessageEvent) => {
+        loadedOrigin.current = pageOrigin(event.nativeEvent.url);
         if (webViewClient) {
             webViewClient.handleMessage(event);
         }
@@ -87,7 +111,12 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
             <RNWebView
                 ref={webViewRef}
                 globals={crossmint.appId ? { crossmintAppId: crossmint.appId } : undefined}
-                source={{ uri: embeddedCheckoutService.iframe.getUrl(memoizedProps.current) }}
+                source={{
+                    uri: checkoutUrl,
+                }}
+                onLoadStart={(event) => {
+                    loadedOrigin.current = pageOrigin(event.nativeEvent.url);
+                }}
                 onMessage={handleMessage}
                 style={{
                     width: "100%",
@@ -129,6 +158,20 @@ export function EmbeddedCheckoutV3WebView(props: CrossmintEmbeddedCheckoutV3Prop
             ) : null}
         </View>
     );
+}
+
+/** Counts credential changes, so a new buyer reloads the checkout as it did when the credentials were in the URL. */
+function useAuthRevision(auth: { jwt?: string; clientSecret?: string }): number {
+    const key = `${auth.jwt ?? ""}|${auth.clientSecret ?? ""}`;
+    const revision = useRef({ key, count: 0 });
+    if (revision.current.key !== key) {
+        revision.current = { key, count: revision.current.count + 1 };
+    }
+    return revision.current.count;
+}
+
+function withAuthRevision(url: string, revision: number): string {
+    return revision === 0 ? url : `${url}&authRevision=${revision}`;
 }
 
 function havePropsChanged(

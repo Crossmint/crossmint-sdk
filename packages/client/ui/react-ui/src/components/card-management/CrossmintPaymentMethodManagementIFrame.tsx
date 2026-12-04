@@ -9,7 +9,7 @@ import {
     paymentMethodManagementOutgoingEvents,
 } from "@crossmint/client-sdk-base";
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
-import { generateRandomString } from "@crossmint/client-sdk-window";
+import { generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CardFormSkeleton, SavedMethodsSkeleton } from "./CardFormSkeleton";
 
@@ -64,19 +64,20 @@ export const CrossmintPaymentMethodManagementIFrame = forwardRef<
     const lastChange = useRef<PaymentMethodManagementChangeEvent | null>(null);
     const latestOnChange = useRef(props.onChange);
     latestOnChange.current = props.onChange;
-    const previousUrl = useRef(url);
+    const connectionKey = `${url}|${props.jwt}`;
+    const previousKey = useRef(connectionKey);
     useEffect(() => {
-        if (previousUrl.current === url) {
+        if (previousKey.current === connectionKey) {
             return;
         }
-        previousUrl.current = url;
+        previousKey.current = connectionKey;
         reportReload(lastChange, latestOnChange.current);
-    }, [url]);
-    // Authentication and form configuration live in the URL. A committed change must
+    }, [connectionKey]);
+    // Form configuration lives in the URL and the JWT goes over `auth:set`. A committed change to either must
     // retire the old window too, so its events cannot reach the next buyer's callbacks.
     return (
         <PaymentMethodConnection
-            key={url}
+            key={connectionKey}
             ref={ref}
             url={url}
             service={service}
@@ -257,6 +258,7 @@ const PaymentMethodConnection = forwardRef<
                 latestProps.current.onReady?.();
             }
         });
+        const stopAuth = provideIframeAuth(client, () => ({ jwt: latestProps.current.jwt }));
         const changeListener = client.on("payment-method:change", (event) => {
             if (connection.current === active) {
                 setOpenedOn((screen) => screen ?? openedScreen(event.mode, latestProps.current));
@@ -265,6 +267,7 @@ const PaymentMethodConnection = forwardRef<
             }
         });
         return () => {
+            stopAuth();
             client.off(heightListener);
             client.off(suggestionsMountListener);
             client.off(suggestionsLayoutListener);
