@@ -1,5 +1,19 @@
 # @crossmint/client-sdk-react-ui
 
+## 5.6.1
+
+### Patch Changes
+
+- 8abf100: Upgrade zod from 3.22.4 to 4.6.7 (GHSA-mrhx-c7xc-m3w5).
+- Updated dependencies [482db5a]
+- Updated dependencies [8abf100]
+  - @crossmint/wallets-sdk@1.25.3
+  - @crossmint/client-sdk-base@5.4.1
+  - @crossmint/client-sdk-window@1.2.1
+  - @crossmint/client-signers@0.3.2
+  - @crossmint/client-sdk-react-base@2.6.6
+  - @crossmint/common-sdk-auth@1.1.43
+
 ## 5.6.0
 
 ### Minor Changes
