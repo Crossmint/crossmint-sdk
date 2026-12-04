@@ -1,5 +1,13 @@
 # @crossmint/client-sdk-base
 
+## 5.4.1
+
+### Patch Changes
+
+- 8abf100: Upgrade zod from 3.22.4 to 4.6.7 (GHSA-mrhx-c7xc-m3w5).
+- Updated dependencies [8abf100]
+  - @crossmint/client-sdk-window@1.2.1
+
 ## 5.4.0
 
 ### Minor Changes

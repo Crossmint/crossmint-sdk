@@ -1,5 +1,11 @@
 # @crossmint/server-sdk
 
+## 1.2.107
+
+### Patch Changes
+
+- @crossmint/common-sdk-auth@1.1.43
+
 ## 1.2.106
 
 ### Patch Changes
