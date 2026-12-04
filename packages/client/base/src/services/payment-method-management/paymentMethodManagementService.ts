@@ -7,7 +7,7 @@ import {
     paymentMethodManagementOutgoingEvents,
 } from "@/types/payment-method-management/events";
 import { appendObjectToQueryParams } from "@/utils/appendObjectToQueryParams";
-import { appendAuthViaMessage, withoutIframeCredentials } from "@/utils/iframeCredentials";
+import { appendAuthViaMessage, assertNoIframeCredentials, withoutIframeCredentials } from "@/utils/iframeCredentials";
 import { IFrameWindow } from "@crossmint/client-sdk-window";
 import type { CrossmintApiClient } from "@crossmint/common-sdk-base";
 
@@ -129,6 +129,7 @@ export function createPaymentMethodManagementService({ apiClient }: PaymentMetho
 
         appendObjectToQueryParams(queryParams, withoutIframeCredentials(serializableProps));
         appendAuthViaMessage(queryParams);
+        assertNoIframeCredentials(queryParams);
 
         // The component never renders a submit button; the host submits via ref.submit().
         queryParams.append("hideSubmitButton", "true");

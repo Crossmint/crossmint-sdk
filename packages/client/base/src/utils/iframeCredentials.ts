@@ -28,3 +28,12 @@ export function getIframeAuth(props: Partial<Record<IframeCredentialKey, string>
 export function appendAuthViaMessage(queryParams: URLSearchParams): void {
     queryParams.set("auth", "message");
 }
+
+// A URL reaches CDN and proxy logs, browser history and the Referer header.
+export function assertNoIframeCredentials(queryParams: URLSearchParams): void {
+    for (const key of IFRAME_CREDENTIAL_KEYS) {
+        if (queryParams.get(key)) {
+            throw new Error(`[Crossmint] "${key}" must not go in an iframe URL; send it with auth:set.`);
+        }
+    }
+}

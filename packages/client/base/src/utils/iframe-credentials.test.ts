@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { appendAuthViaMessage, getIframeAuth, withoutIframeCredentials } from "./iframeCredentials";
+import {
+    appendAuthViaMessage,
+    assertNoIframeCredentials,
+    getIframeAuth,
+    withoutIframeCredentials,
+} from "./iframeCredentials";
 
 describe("iframeCredentials", () => {
     test("strips the credentials and keeps every other prop", () => {
@@ -22,5 +27,13 @@ describe("iframeCredentials", () => {
         appendAuthViaMessage(queryParams);
 
         expect(queryParams.get("auth")).toBe("message");
+    });
+
+    test.each(["jwt", "clientSecret"])("refuses an iframe URL that carries %s", (key) => {
+        expect(() => assertNoIframeCredentials(new URLSearchParams({ [key]: "secret-value" }))).toThrow(key);
+    });
+
+    test("accepts an iframe URL without credentials", () => {
+        expect(() => assertNoIframeCredentials(new URLSearchParams({ auth: "message" }))).not.toThrow();
     });
 });
