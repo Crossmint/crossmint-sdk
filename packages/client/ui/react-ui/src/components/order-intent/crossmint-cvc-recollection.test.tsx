@@ -9,6 +9,7 @@ import { CrossmintCvcRecollection } from "./CrossmintCvcRecollection";
 
 const listeners = new Map<string, (data: unknown) => void>();
 const mocks = vi.hoisted(() => ({
+    send: vi.fn(),
     sendAction: vi.fn(),
     handshakeWithChild: vi.fn().mockResolvedValue(undefined),
     createClient: vi.fn(),
@@ -81,6 +82,7 @@ beforeEach(() => {
             return `listener-id:${event}`;
         }),
         off: mocks.off,
+        send: mocks.send,
         sendAction: mocks.sendAction,
         handshakeWithChild: mocks.handshakeWithChild,
     }));
@@ -97,6 +99,19 @@ describe("<CrossmintCvcRecollection />", () => {
 
             const iframe = screen.getByTitle("CVC recollection");
             expect(iframe.getAttribute("src")).toContain("/sdk/unstable/cvc-recollection");
+        });
+    });
+
+    describe("when the iframe asks for credentials", () => {
+        test("sends the jwt over auth:set, and again on every auth:required", () => {
+            render(<CrossmintCvcRecollection {...PROPS} />);
+
+            emit("auth:required", {});
+
+            expect(mocks.send.mock.calls.filter(([event]) => event === "auth:set")).toEqual([
+                ["auth:set", { jwt: PROPS.jwt, clientSecret: undefined }],
+                ["auth:set", { jwt: PROPS.jwt, clientSecret: undefined }],
+            ]);
         });
     });
 
@@ -145,10 +160,10 @@ describe("<CrossmintCvcRecollection />", () => {
 
             unmount();
 
-            for (const event of ["ui:height.changed", "cvc:complete", "cvc:error"]) {
+            for (const event of ["ui:height.changed", "cvc:complete", "cvc:error", "auth:required"]) {
                 expect(mocks.off).toHaveBeenCalledWith(`listener-id:${event}`);
             }
-            expect(mocks.off).toHaveBeenCalledTimes(3);
+            expect(mocks.off).toHaveBeenCalledTimes(4);
         });
     });
 });

@@ -1,3 +1,4 @@
+import { IFRAME_AUTH_EVENTS } from "@crossmint/client-sdk-window";
 import { z } from "zod";
 
 // Every address field is optional: send() drops a message that fails this schema, so an incomplete address from an
@@ -12,6 +13,7 @@ const submitBillingAddressSchema = z.object({
 });
 
 export const paymentMethodManagementOutgoingEvents = {
+    ...IFRAME_AUTH_EVENTS.fromParent,
     // The host's own submit button: the component resolves what is on screen (the selected
     // saved method, or the add-new form) and answers with `payment-method:result` carrying
     // the same requestId.

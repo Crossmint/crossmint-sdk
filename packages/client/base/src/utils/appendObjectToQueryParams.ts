@@ -1,5 +1,11 @@
+import { isIframeCredentialKey } from "./iframeCredentials";
+
 export function appendObjectToQueryParams<T extends Record<string, any>>(queryParams: URLSearchParams, props: T): void {
     for (const [key, value] of Object.entries(props)) {
+        // A URL reaches CDN and proxy logs, browser history and the Referer header.
+        if (isIframeCredentialKey(key) && value) {
+            throw new Error(`[Crossmint] "${key}" must not go in an iframe URL; send it with auth:set.`);
+        }
         if (!value || typeof value === "function") {
             continue;
         }

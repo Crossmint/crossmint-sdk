@@ -1,3 +1,4 @@
+import { IFRAME_AUTH_EVENTS } from "@crossmint/client-sdk-window";
 import { z } from "zod";
 
 const cvcRecollectionErrorReasonSchema = z
@@ -45,6 +46,7 @@ const cvcRecollectionSubmitResultSchema = z.union([
 ]);
 
 export const cvcRecollectionIncomingEvents = {
+    ...IFRAME_AUTH_EVENTS.fromChild,
     "ui:height.changed": z.object({
         height: z.number(),
     }),

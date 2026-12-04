@@ -26,7 +26,8 @@ describe("paymentMethodManagementService.getUrl", () => {
         });
 
         const params = new URL(url).searchParams;
-        expect(params.get("jwt")).toBe("jwt-token");
+        expect(params.get("jwt")).toBeNull();
+        expect(params.get("auth")).toBe("message");
         expect(params.get("apiKey")).toBe("ck_staging_test");
         expect(JSON.parse(params.get("allowedModes") ?? "null")).toEqual(["new"]);
         // appendObjectToQueryParams JSON.stringifies arrays into a single param.

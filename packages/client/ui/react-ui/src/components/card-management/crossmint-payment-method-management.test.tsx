@@ -549,3 +549,25 @@ describe("CrossmintPaymentMethodManagement ref", () => {
         expect(frame.inert).toBe(true);
     });
 });
+
+describe("CrossmintPaymentMethodManagement credentials", () => {
+    afterEach(() => {
+        cleanup();
+    });
+
+    test("sends the jwt over auth:set once the iframe client exists", () => {
+        render(<CrossmintPaymentMethodManagement jwt="buyer-jwt" />);
+
+        expect(mocks.send).toHaveBeenCalledWith("auth:set", { jwt: "buyer-jwt", clientSecret: undefined });
+    });
+
+    test("answers the iframe's auth:required with the jwt", () => {
+        render(<CrossmintPaymentMethodManagement jwt="buyer-jwt" />);
+        const [, answer] = mocks.on.mock.calls.find(([event]) => event === "auth:required") ?? [];
+        mocks.send.mockClear();
+
+        answer?.({});
+
+        expect(mocks.send).toHaveBeenCalledWith("auth:set", { jwt: "buyer-jwt", clientSecret: undefined });
+    });
+});

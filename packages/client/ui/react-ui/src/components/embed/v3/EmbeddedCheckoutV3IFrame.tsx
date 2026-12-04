@@ -5,6 +5,8 @@ import {
     type CrossmintEmbeddedCheckoutV3Props,
     type EmbeddedCheckoutV3IFrameEmitter,
     crossmintEmbeddedCheckoutV3Service,
+    getIframeAuth,
+    provideIframeAuth,
 } from "@crossmint/client-sdk-base";
 
 import { createCrossmintApiClient } from "@/utils/createCrossmintApiClient";
@@ -43,6 +45,9 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
     const embeddedCheckoutService = crossmintEmbeddedCheckoutV3Service({ apiClient });
 
     const ref = useRef<HTMLIFrameElement>(null);
+    const latestAuth = useRef(getIframeAuth(props));
+    latestAuth.current = getIframeAuth(props);
+    const authRevision = useAuthRevision(latestAuth.current);
     const trustCheckoutWindow = useTrustCheckoutWindow();
 
     useEffect(() => {
@@ -60,6 +65,13 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
         }
         setIframeClient(embeddedCheckoutService.iframe.createClient(iframe));
     }, [ref.current, iframeClient]);
+
+    useEffect(() => {
+        if (iframeClient == null) {
+            return;
+        }
+        return provideIframeAuth(iframeClient, () => latestAuth.current);
+    }, [iframeClient]);
 
     useEffect(() => {
         if (iframeClient == null) {
@@ -90,7 +102,7 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
         <>
             <iframe
                 ref={ref}
-                src={embeddedCheckoutService.iframe.getUrl(memoizedProps.current)}
+                src={withAuthRevision(embeddedCheckoutService.iframe.getUrl(memoizedProps.current), authRevision)}
                 id="crossmint-embedded-checkout.iframe"
                 role="crossmint-embedded-checkout.iframe"
                 allow="payment *; microphone; camera"
@@ -126,6 +138,23 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
             <span id="crossmint-focus-target" tabIndex={-1} />
         </>
     );
+}
+
+/**
+ * Counts credential changes. The credentials are no longer in the URL, so a new value would not reload the checkout on
+ * its own; a reload keeps one buyer's checkout from carrying on with another buyer's session.
+ */
+export function useAuthRevision(auth: { jwt?: string; clientSecret?: string }): number {
+    const key = `${auth.jwt ?? ""}|${auth.clientSecret ?? ""}`;
+    const revision = useRef({ key, count: 0 });
+    if (revision.current.key !== key) {
+        revision.current = { key, count: revision.current.count + 1 };
+    }
+    return revision.current.count;
+}
+
+export function withAuthRevision(url: string, revision: number): string {
+    return revision === 0 ? url : `${url}&authRevision=${revision}`;
 }
 
 function havePropsChanged(

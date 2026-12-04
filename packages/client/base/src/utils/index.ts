@@ -2,6 +2,7 @@ export * from "./validate";
 export * from "./ui";
 export * from "./SDKLogger";
 export * from "./tasks";
+export { getIframeAuth, provideIframeAuth } from "./iframeCredentials";
 
 export function isClient() {
     return typeof window !== "undefined";
