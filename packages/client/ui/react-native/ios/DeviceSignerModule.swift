@@ -25,10 +25,14 @@ public class DeviceSignerModule: Module {
             true
         }
 
-        // Generates a new P-256 key and persists it.
-        AsyncFunction("generateKey") { (address: String?) async throws -> String in
+        // Generates a new P-256 key with the given biometric policy and persists it.
+        AsyncFunction("generateKey") {
+            (address: String?, biometricPolicy: String, biometricExpirationTime: Double?) async throws -> String in
+            let policy = try DeviceSignerModule.biometricPolicy(biometricPolicy, expirationTime: biometricExpirationTime)
             do {
-                return try await DeviceSignerModule.defaultStorage().generateKey(address: address)
+                return try await DeviceSignerModule.defaultStorage(biometricPolicy: policy).generateKey(address: address)
+            } catch let error as DeviceSignerError {
+                throw MessageException(name: error.code, message: error.message, code: error.code)
             } catch {
                 throw MessageException(name: "GenerateKeyFailed", message: "generateKey failed: \(error)")
             }
@@ -85,16 +89,41 @@ public class DeviceSignerModule: Module {
     // Backend selection reads only compile-time (`targetEnvironment`) and global
     // (`SecureEnclave.isAvailable`) state, so no per-instance context is needed —
     // behavior is identical to the previous instance method.
-    private static func defaultStorage() -> any DeviceSignerKeyStorage {
+    // Signing reads the policy each key was created with, so only key creation needs `biometricPolicy`.
+    private static func defaultStorage(biometricPolicy: BiometricPolicy = .none) -> any DeviceSignerKeyStorage {
         #if targetEnvironment(simulator)
-        return KeychainKeyStorage()
+        return KeychainKeyStorage(biometricPolicy: biometricPolicy)
         #else
         if SecureEnclave.isAvailable {
-            return SecureEnclaveKeyStorage()
+            return SecureEnclaveKeyStorage(biometricPolicy: biometricPolicy)
         } else {
-            return KeychainKeyStorage()
+            return KeychainKeyStorage(biometricPolicy: biometricPolicy)
         }
         #endif
+    }
+
+    private static func biometricPolicy(_ policy: String, expirationTime: Double?) throws -> BiometricPolicy {
+        switch policy {
+        case "none":
+            return .none
+        case "always":
+            return .always
+        case "session":
+            guard let expirationTime, expirationTime.isFinite, expirationTime > 0 else {
+                throw MessageException(
+                    name: "ERR_INVALID_BIOMETRIC_POLICY",
+                    message: "biometricExpirationTime must be a positive number of seconds",
+                    code: "ERR_INVALID_BIOMETRIC_POLICY"
+                )
+            }
+            return .session(duration: expirationTime)
+        default:
+            throw MessageException(
+                name: "ERR_INVALID_BIOMETRIC_POLICY",
+                message: "Unknown biometricPolicy: \(policy)",
+                code: "ERR_INVALID_BIOMETRIC_POLICY"
+            )
+        }
     }
 }
 
