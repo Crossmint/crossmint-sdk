@@ -17,7 +17,11 @@ interface CrossmintDeviceSignerModule {
     ): Promise<string>;
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void>;
     getKey(address: string): Promise<string | null>;
-    hasKey(publicKeyBase64: string): Promise<boolean>;
+    hasKey(
+        publicKeyBase64: string,
+        biometricPolicy: BiometricPolicy,
+        biometricExpirationTime: number | null
+    ): Promise<boolean>;
     signMessage(address: string, message: string): Promise<{ r: string; s: string }>;
     deleteKey(address: string): Promise<void>;
     deletePendingKey(publicKeyBase64: string): Promise<void>;
@@ -80,7 +84,12 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     }
 
     hasKey(publicKeyBase64: string): Promise<boolean> {
-        return getNativeModule().hasKey(publicKeyBase64);
+        // iOS only matches a pending key created with the same policy as this storage.
+        return getNativeModule().hasKey(
+            publicKeyBase64,
+            this.biometricOptions.biometricPolicy ?? "none",
+            this.biometricOptions.biometricExpirationTime ?? null
+        );
     }
 
     signMessage(address: string, message: string): Promise<{ r: string; s: string }> {

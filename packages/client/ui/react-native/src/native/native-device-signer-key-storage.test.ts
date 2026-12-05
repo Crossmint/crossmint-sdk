@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NativeDeviceSignerKeyStorage } from "./NativeDeviceSignerKeyStorage";
 
 const { nativeModule } = vi.hoisted(() => ({
-    nativeModule: { generateKey: vi.fn(async () => "PUBLIC_KEY") },
+    nativeModule: { generateKey: vi.fn(async () => "PUBLIC_KEY"), hasKey: vi.fn(async () => true) },
 }));
 
 vi.mock("expo", () => ({ requireNativeModule: () => nativeModule }));
@@ -15,6 +15,7 @@ const ADDRESS = "0x1234567890abcdef1234567890abcdef12345678";
 describe("NativeDeviceSignerKeyStorage", () => {
     beforeEach(() => {
         nativeModule.generateKey.mockClear();
+        nativeModule.hasKey.mockClear();
     });
 
     describe("generateKey", () => {
@@ -66,5 +67,15 @@ describe("NativeDeviceSignerKeyStorage", () => {
                 expect(nativeModule.generateKey).not.toHaveBeenCalled();
             }
         );
+    });
+
+    describe("hasKey", () => {
+        test("looks up pending keys under the storage's biometric policy", async () => {
+            const storage = new NativeDeviceSignerKeyStorage({ biometricPolicy: "always" });
+
+            await storage.hasKey("PUBLIC_KEY");
+
+            expect(nativeModule.hasKey).toHaveBeenCalledWith("PUBLIC_KEY", "always", null);
+        });
     });
 });

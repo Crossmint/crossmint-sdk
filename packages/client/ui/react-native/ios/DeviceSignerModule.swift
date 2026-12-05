@@ -53,8 +53,11 @@ public class DeviceSignerModule: Module {
         }
 
         // Returns true if the private key for the given public key is present on this device.
-        AsyncFunction("hasKey") { (publicKeyBase64: String) -> Bool in
-            DeviceSignerModule.defaultStorage().hasKey(publicKeyBase64: publicKeyBase64)
+        // A pending key only matches the policy it was created with, so pass the same policy as `generateKey`.
+        AsyncFunction("hasKey") {
+            (publicKeyBase64: String, biometricPolicy: String, biometricExpirationTime: Double?) throws -> Bool in
+            let policy = try DeviceSignerModule.biometricPolicy(biometricPolicy, expirationTime: biometricExpirationTime)
+            return DeviceSignerModule.defaultStorage(biometricPolicy: policy).hasKey(publicKeyBase64: publicKeyBase64)
         }
 
         // Signs a base64-encoded message; returns { r, s } hex strings.
@@ -89,7 +92,7 @@ public class DeviceSignerModule: Module {
     // Backend selection reads only compile-time (`targetEnvironment`) and global
     // (`SecureEnclave.isAvailable`) state, so no per-instance context is needed —
     // behavior is identical to the previous instance method.
-    // Signing reads the policy each key was created with, so only key creation needs `biometricPolicy`.
+    // Signing reads the policy each key was created with, so only key creation and pending-key lookups need `biometricPolicy`.
     private static func defaultStorage(biometricPolicy: BiometricPolicy = .none) -> any DeviceSignerKeyStorage {
         #if targetEnvironment(simulator)
         return KeychainKeyStorage(biometricPolicy: biometricPolicy)

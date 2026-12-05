@@ -5,6 +5,7 @@ import com.crossmint.kotlin.devicesigner.DeviceSignerBiometricPrompt
 import com.crossmint.kotlin.devicesigner.DeviceSignerError
 import com.crossmint.kotlin.devicesigner.DeviceSignerStorageFactory
 import expo.modules.kotlin.exception.CodedException
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.runBlocking
@@ -39,9 +40,9 @@ class DeviceSignerModule : Module() {
             runBlocking { storage.isAvailable() }
         }
 
-        AsyncFunction("generateKey") { address: String?, biometricPolicy: String, biometricExpirationTime: Double? ->
-            val policy = biometricPolicy(biometricPolicy, biometricExpirationTime)
-            runBlocking { storage.generateKey(address, policy).getOrThrowCoded() }
+        // Coroutine, not runBlocking: a biometric prompt must not hold Expo's shared module queue.
+        AsyncFunction("generateKey") Coroutine { address: String?, biometricPolicy: String, biometricExpirationTime: Double? ->
+            storage.generateKey(address, biometricPolicy(biometricPolicy, biometricExpirationTime)).getOrThrowCoded()
         }
 
         AsyncFunction("mapAddressToKey") { address: String, publicKeyBase64: String ->
@@ -52,12 +53,13 @@ class DeviceSignerModule : Module() {
             runBlocking { storage.getKey(address) }
         }
 
-        AsyncFunction("hasKey") { publicKeyBase64: String ->
+        // The policy arguments only matter on iOS: Android pending-key reuse already checks the key's policy.
+        AsyncFunction("hasKey") { publicKeyBase64: String, _: String, _: Double? ->
             runBlocking { storage.hasKey(publicKeyBase64) }
         }
 
-        AsyncFunction("signMessage") { address: String, message: String ->
-            val (r, s) = runBlocking { storage.signMessage(address, message).getOrThrowCoded() }
+        AsyncFunction("signMessage") Coroutine { address: String, message: String ->
+            val (r, s) = storage.signMessage(address, message).getOrThrowCoded()
             mapOf("r" to r, "s" to s)
         }
 
