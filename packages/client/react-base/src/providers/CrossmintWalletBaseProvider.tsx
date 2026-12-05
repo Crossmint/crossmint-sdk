@@ -382,6 +382,18 @@ export function CrossmintWalletBaseProvider({
         (argsOptions?: WalletOptions): WalletOptions => {
             return {
                 clientTEEConnection: connectionIfReady(clientTEEConnection),
+                // A wallet can reach an email or phone key its create args did not declare, e.g. one the API
+                // returns or one added later with addSigner, so React Native starts the WebView on first use.
+                initializeClientTEEConnection:
+                    initializeWebView == null || clientTEEConnection == null
+                        ? undefined
+                        : async () => {
+                              await initializeWebView();
+                              const connection = clientTEEConnection();
+                              // A request sent before the WebView page answers the handshake waits out the 30s timeout.
+                              await connection.handshakeWithChild();
+                              return connection;
+                          },
                 resetSignerFrame,
                 callbacks: {
                     onWalletCreationStart:
@@ -396,6 +408,7 @@ export function CrossmintWalletBaseProvider({
         },
         [
             clientTEEConnection,
+            initializeWebView,
             resetSignerFrame,
             updateCallbacks,
             deviceSignerKeyStorage,

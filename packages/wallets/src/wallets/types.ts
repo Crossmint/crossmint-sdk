@@ -260,6 +260,10 @@ export type WalletPlugin<C extends Chain> = C extends StellarChain ? StellarWall
 export type WalletOptions = {
     callbacks?: Callbacks;
     clientTEEConnection?: HandshakeParent<typeof signerOutboundEvents, typeof signerInboundEvents>;
+    /** @internal Opens the signer connection when `clientTEEConnection` is not set; the signer iframe is used otherwise. */
+    initializeClientTEEConnection?: () => Promise<
+        HandshakeParent<typeof signerOutboundEvents, typeof signerInboundEvents>
+    >;
     resetSignerFrame?: () => Promise<void>;
     deviceSignerKeyStorage?: DeviceSignerKeyStorage;
     /** Creates and signs with passkeys where the browser WebAuthn API is not available (e.g. React Native). */
