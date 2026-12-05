@@ -59,16 +59,8 @@ export abstract class NonCustodialSigner implements SignerAdapter {
 
     private async initialize() {
         try {
-            // Initialize iframe if no custom handshake parent is provided
             if (this.config.clientTEEConnection == null) {
-                const parsedAPIKey = validateAPIKey(this.config.crossmint.apiKey);
-                if (!parsedAPIKey.isValid) {
-                    throw new Error("Invalid API key");
-                }
-                const iframeManager = new NcsIframeManager({
-                    environment: parsedAPIKey.environment,
-                });
-                this.config.clientTEEConnection = await iframeManager.initialize();
+                this.config.clientTEEConnection = await this.openTEEConnection();
             }
         } finally {
             this._initializationPromise = null;
@@ -105,9 +97,11 @@ export abstract class NonCustodialSigner implements SignerAdapter {
         return this.config.clientTEEConnection;
     }
 
-    private async initializeTEEConnection(): Promise<void> {
-        walletsLogger.info("TEE connection not initialized, initializing now");
-
+    // React Native has no DOM to host the signer iframe, so its provider passes a way to start the signer WebView.
+    private async openTEEConnection() {
+        if (this.config.initializeClientTEEConnection != null) {
+            return await this.config.initializeClientTEEConnection();
+        }
         const parsedAPIKey = validateAPIKey(this.config.crossmint.apiKey);
         if (!parsedAPIKey.isValid) {
             throw new Error("Invalid API key");
@@ -115,7 +109,13 @@ export abstract class NonCustodialSigner implements SignerAdapter {
         const iframeManager = new NcsIframeManager({
             environment: parsedAPIKey.environment,
         });
-        this.config.clientTEEConnection = await iframeManager.initialize();
+        return await iframeManager.initialize();
+    }
+
+    private async initializeTEEConnection(): Promise<void> {
+        walletsLogger.info("TEE connection not initialized, initializing now");
+
+        this.config.clientTEEConnection = await this.openTEEConnection();
 
         if (this.config.clientTEEConnection == null) {
             throw new Error("Failed to initialize TEE connection");

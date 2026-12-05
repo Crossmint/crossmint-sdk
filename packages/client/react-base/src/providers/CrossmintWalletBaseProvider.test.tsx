@@ -386,6 +386,42 @@ describe("CrossmintWalletBaseProvider — createWallet", () => {
         expect(createWallet.mock.calls[0][0].options.clientTEEConnection).toBeUndefined();
     });
 
+    test("gives the wallet a way to start the WebView when its signers need none", async () => {
+        let webViewStarted = false;
+        const connection = { sendAction: vi.fn() };
+        const initializeWebView = vi.fn(async () => {
+            webViewStarted = true;
+        });
+        const clientTEEConnection = () => {
+            if (!webViewStarted) {
+                throw new Error("WebView not ready or handshake incomplete");
+            }
+            return connection;
+        };
+        const createWallet = vi.fn().mockResolvedValue({ chain: "stellar", alias: undefined });
+        const { getByTestId, getByText } = renderCreateWallet({ createWallet }, { chain: "stellar" }, {
+            initializeWebView,
+            clientTEEConnection,
+        } as never);
+
+        fireEvent.click(getByText("create twice"));
+        await waitFor(() => expect(getByTestId("status").textContent).toBe("loaded"));
+        expect(initializeWebView).not.toHaveBeenCalled();
+
+        await expect(createWallet.mock.calls[0][0].options.initializeClientTEEConnection()).resolves.toBe(connection);
+        expect(initializeWebView).toHaveBeenCalledTimes(1);
+    });
+
+    test("leaves the signer iframe to open the connection on web", async () => {
+        const createWallet = vi.fn().mockResolvedValue({ chain: "stellar", alias: undefined });
+        const { getByTestId, getByText } = renderCreateWallet({ createWallet }, { chain: "stellar" });
+
+        fireEvent.click(getByText("create twice"));
+
+        await waitFor(() => expect(getByTestId("status").textContent).toBe("loaded"));
+        expect(createWallet.mock.calls[0][0].options.initializeClientTEEConnection).toBeUndefined();
+    });
+
     test.each([
         ["a delegated email signer", { type: "email", email: "alice@example.com" }],
         ["a delegated phone signer", { type: "phone", phone: "+15555550100" }],
