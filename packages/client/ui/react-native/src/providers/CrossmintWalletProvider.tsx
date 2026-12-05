@@ -145,7 +145,10 @@ function CrossmintWalletProviderInternal({
     const biometricExpirationTime = deviceSigner?.biometricExpirationTime;
     // biome-ignore lint/correctness/useExhaustiveDependencies: depend on the policy values, not on every new `deviceSigner` object literal
     useEffect(() => {
-        (deviceSignerKeyStorage as Partial<BiometricOptionsSetter>).setBiometricOptions?.(deviceSigner ?? {});
+        // Without `deviceSigner`, keep the storage's own policy (a custom storage may set one).
+        if (deviceSigner != null) {
+            (deviceSignerKeyStorage as Partial<BiometricOptionsSetter>).setBiometricOptions?.(deviceSigner);
+        }
     }, [deviceSignerKeyStorage, biometricPolicy, biometricExpirationTime]);
     const passkeyRpId = passkeys?.rpId;
     const passkeyRpName = passkeys?.rpName;
