@@ -3,13 +3,26 @@ import * as Device from "expo-device";
 import * as SecureStore from "expo-secure-store";
 import { p256 } from "@noble/curves/p256";
 
-import { DeviceSignerKeyStorage } from "@crossmint/wallets-sdk";
+import {
+    type DeviceSignerBiometricOptions,
+    DeviceSignerKeyStorage,
+    InvalidWalletConfigError,
+} from "@crossmint/wallets-sdk";
 import * as signerLocatorStore from "./signerLocatorStore";
 
 const STORE_PREFIX = "crossmint_device_signer_";
 const PENDING_KEY_PREFIX = `${STORE_PREFIX}pending_`;
 const ADDRESS_KEY_PREFIX = `${STORE_PREFIX}addr_`;
 const PUBLIC_KEY_INDEX_KEY = `${STORE_PREFIX}pub_key_index`;
+
+function assertNoBiometrics(options: Pick<DeviceSignerBiometricOptions, "biometricPolicy">): void {
+    if (options.biometricPolicy != null && options.biometricPolicy !== "none") {
+        throw new InvalidWalletConfigError(
+            "Software device signer keys cannot require biometrics. Use a development build " +
+                "(`npx expo run:ios` / `npx expo run:android`) to get hardware-backed keys with a biometric policy."
+        );
+    }
+}
 
 type ExpoGlobal = typeof globalThis & {
     expo?: {
@@ -148,7 +161,13 @@ export class SoftwareDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         super("");
     }
 
-    async generateKey(params: { address?: string }): Promise<string> {
+    /** Only `"none"` is accepted: software keys cannot require biometrics. */
+    setBiometricOptions(biometricOptions: DeviceSignerBiometricOptions): void {
+        assertNoBiometrics(biometricOptions);
+    }
+
+    async generateKey(params: Parameters<DeviceSignerKeyStorage["generateKey"]>[0] = {}): Promise<string> {
+        assertNoBiometrics(params);
         const privateKey = generatePrivateKey();
         const publicKeyBytes = p256.getPublicKey(privateKey, false); // uncompressed
         const publicKeyBase64 = bytesToBase64(publicKeyBytes);

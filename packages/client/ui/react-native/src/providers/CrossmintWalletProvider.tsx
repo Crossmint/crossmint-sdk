@@ -17,7 +17,11 @@ import {
     type CreateOnLogin,
     useCrossmint,
 } from "@crossmint/client-sdk-react-base";
-import { type DeviceSignerKeyStorage, recoveryMethodsFromCreateArgs } from "@crossmint/wallets-sdk";
+import {
+    type DeviceSignerBiometricOptions,
+    type DeviceSignerKeyStorage,
+    recoveryMethodsFromCreateArgs,
+} from "@crossmint/wallets-sdk";
 import { createDeviceSignerKeyStorage } from "@/native/createDeviceSignerKeyStorage";
 import { includesPasskeySigner } from "@/utils/passkey-signers";
 import { type NativePasskeyConfig, createNativePasskeyProvider } from "@/native/passkey/createNativePasskeyProvider";
@@ -47,6 +51,14 @@ export interface CrossmintWalletProviderProps {
      */
     deviceSignerKeyStorage?: DeviceSignerKeyStorage;
     /**
+     * Biometric protection for device signer keys created on this device (Face ID / Touch ID on iOS, strong
+     * biometrics on Android). `"always"` asks on every signature, `"session"` once per `biometricExpirationTime`
+     * seconds. Default: `{ biometricPolicy: "none" }`. A key keeps the policy it was created with. Needs a
+     * development build: Expo Go's software keys cannot require biometrics, so any other policy throws there. Ignored
+     * when a custom `deviceSignerKeyStorage` has no `setBiometricOptions` method.
+     */
+    deviceSigner?: DeviceSignerBiometricOptions;
+    /**
      * Enables passkey signers through the platform passkey APIs, on every chain: the relying party (`rpId`) and
      * `Passkey` from the `react-native-passkey` package. Requires an app associated with `rpId` (iOS
      * `webcredentials:` associated domain, Android Digital Asset Links) and a development build (Expo Go cannot run
@@ -56,6 +68,8 @@ export interface CrossmintWalletProviderProps {
     /** @internal */
     children: ReactNode;
 }
+
+type BiometricOptionsSetter = { setBiometricOptions(options: DeviceSignerBiometricOptions): void };
 
 const MAX_HANDSHAKE_RETRIES = 2;
 
@@ -119,13 +133,23 @@ function CrossmintWalletProviderInternal({
     showOtpSignerPrompt = true,
     callbacks,
     deviceSignerKeyStorage: deviceSignerKeyStorageProp,
+    deviceSigner,
     passkeys,
 }: CrossmintWalletProviderProps) {
-    // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally captures the initial value once to stabilize the reference
+    // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally captures the initial value once to stabilize the reference; policy changes go through setBiometricOptions below
     const deviceSignerKeyStorage = useMemo(
-        () => deviceSignerKeyStorageProp ?? createDeviceSignerKeyStorage(), // eslint-disable-line react-hooks/exhaustive-deps
+        () => deviceSignerKeyStorageProp ?? createDeviceSignerKeyStorage(deviceSigner), // eslint-disable-line react-hooks/exhaustive-deps
         []
     );
+    const biometricPolicy = deviceSigner?.biometricPolicy;
+    const biometricExpirationTime = deviceSigner?.biometricExpirationTime;
+    // biome-ignore lint/correctness/useExhaustiveDependencies: depend on the policy values, not on every new `deviceSigner` object literal
+    useEffect(() => {
+        // Without `deviceSigner`, keep the storage's own policy (a custom storage may set one).
+        if (deviceSigner != null) {
+            (deviceSignerKeyStorage as Partial<BiometricOptionsSetter>).setBiometricOptions?.(deviceSigner);
+        }
+    }, [deviceSignerKeyStorage, biometricPolicy, biometricExpirationTime]);
     const passkeyRpId = passkeys?.rpId;
     const passkeyRpName = passkeys?.rpName;
     const passkeyModule = passkeys?.passkey;
