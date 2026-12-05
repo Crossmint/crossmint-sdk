@@ -33,6 +33,7 @@ export {
     WalletCreationError,
     TransactionCancelledError,
     UnsupportedBrowserError,
+    InvalidWalletConfigError,
     NotAuthorizedError,
     TransactionNotCreatedError,
     JWTExpiredError,
