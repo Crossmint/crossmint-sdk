@@ -389,7 +389,10 @@ export function CrossmintWalletBaseProvider({
                         ? undefined
                         : async () => {
                               await initializeWebView();
-                              return clientTEEConnection();
+                              const connection = clientTEEConnection();
+                              // A request sent before the WebView page answers the handshake waits out the 30s timeout.
+                              await connection.handshakeWithChild();
+                              return connection;
                           },
                 resetSignerFrame,
                 callbacks: {

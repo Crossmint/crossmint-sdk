@@ -388,7 +388,7 @@ describe("CrossmintWalletBaseProvider — createWallet", () => {
 
     test("gives the wallet a way to start the WebView when its signers need none", async () => {
         let webViewStarted = false;
-        const connection = { sendAction: vi.fn() };
+        const connection = { sendAction: vi.fn(), handshakeWithChild: vi.fn().mockResolvedValue(undefined) };
         const initializeWebView = vi.fn(async () => {
             webViewStarted = true;
         });
@@ -410,6 +410,7 @@ describe("CrossmintWalletBaseProvider — createWallet", () => {
 
         await expect(createWallet.mock.calls[0][0].options.initializeClientTEEConnection()).resolves.toBe(connection);
         expect(initializeWebView).toHaveBeenCalledTimes(1);
+        expect(connection.handshakeWithChild).toHaveBeenCalledTimes(1);
     });
 
     test("leaves the signer iframe to open the connection on web", async () => {
