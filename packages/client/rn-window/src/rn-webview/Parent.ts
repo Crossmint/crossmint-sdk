@@ -93,7 +93,7 @@ export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents exten
     /**
      * Checks if a response is an error response with a recoverable error code.
      */
-    private isRecoverableError(response: unknown): boolean {
+    private isRecoverableError(response: unknown): response is { status: "error"; code: string } {
         if (this.recoveryOptions == null) {
             return false;
         }
