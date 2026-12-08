@@ -56,3 +56,59 @@ describe("WebViewParent timeout recovery", () => {
         expect(superSend).toHaveBeenCalledTimes(2); // reloaded and replayed
     });
 });
+
+describe("WebViewParent first request", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    function makeLazyParent(webviewRef: { current: unknown }, mountWebView: () => Promise<void>) {
+        const parent = new WebViewParent(webviewRef as never, {
+            incomingEvents: {} as never,
+            outgoingEvents: {} as never,
+            mountWebView,
+        });
+        const handshake = vi.spyOn(parent, "handshakeWithChild").mockResolvedValue(undefined);
+        const superSend = vi.spyOn(HandshakeParent.prototype, "sendAction").mockResolvedValue({} as never);
+        return { parent, handshake, superSend };
+    }
+
+    it("mounts the WebView and completes the handshake before sending when the WebView is not mounted", async () => {
+        const webviewRef: { current: unknown } = { current: null };
+        const order: string[] = [];
+        const { parent, handshake, superSend } = makeLazyParent(webviewRef, async () => {
+            order.push("mount");
+            webviewRef.current = {};
+        });
+        handshake.mockImplementation(async () => {
+            order.push("handshake");
+        });
+        superSend.mockImplementation(async () => {
+            order.push("send");
+            return {} as never;
+        });
+
+        await parent.sendAction({ event: "request:sign" } as never);
+
+        expect(order).toEqual(["mount", "handshake", "send"]);
+    });
+
+    it("sends without mounting when the WebView is already mounted", async () => {
+        const mountWebView = vi.fn(async () => undefined);
+        const { parent, handshake, superSend } = makeLazyParent({ current: {} }, mountWebView);
+
+        await parent.sendAction({ event: "request:sign" } as never);
+
+        expect(mountWebView).not.toHaveBeenCalled();
+        expect(handshake).not.toHaveBeenCalled();
+        expect(superSend).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not send when mounting the WebView fails", async () => {
+        const { parent, superSend } = makeLazyParent({ current: null }, async () => {
+            throw new Error("WebView not ready or handshake incomplete");
+        });
+
+        await expect(parent.sendAction({ event: "request:sign" } as never)).rejects.toThrow("WebView not ready");
+
+        expect(superSend).not.toHaveBeenCalled();
+    });
+});

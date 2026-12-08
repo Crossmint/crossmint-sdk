@@ -386,56 +386,6 @@ describe("CrossmintWalletBaseProvider — createWallet", () => {
         expect(createWallet.mock.calls[0][0].options.clientTEEConnection).toBeUndefined();
     });
 
-    test("gives the wallet a way to start the WebView when its signers need none", async () => {
-        let webViewStarted = false;
-        let completeHandshake: () => void = () => undefined;
-        const handshake = new Promise<void>((resolve) => {
-            completeHandshake = resolve;
-        });
-        const connection = { sendAction: vi.fn(), handshakeWithChild: vi.fn(() => handshake) };
-        const initializeWebView = vi.fn(() => {
-            webViewStarted = true;
-            return Promise.resolve();
-        });
-        const clientTEEConnection = () => {
-            if (!webViewStarted) {
-                throw new Error("WebView not ready or handshake incomplete");
-            }
-            return connection;
-        };
-        const createWallet = vi.fn().mockResolvedValue({ chain: "stellar", alias: undefined });
-        const { getByTestId, getByText } = renderCreateWallet({ createWallet }, { chain: "stellar" }, {
-            initializeWebView,
-            clientTEEConnection,
-        } as never);
-
-        fireEvent.click(getByText("create twice"));
-        await waitFor(() => expect(getByTestId("status").textContent).toBe("loaded"));
-        expect(initializeWebView).not.toHaveBeenCalled();
-
-        let opened: unknown;
-        const opening = createWallet.mock.calls[0][0].options.initializeClientTEEConnection().then((c: unknown) => {
-            opened = c;
-        });
-        await waitFor(() => expect(connection.handshakeWithChild).toHaveBeenCalledTimes(1));
-        expect(initializeWebView).toHaveBeenCalledTimes(1);
-        expect(opened).toBeUndefined();
-
-        completeHandshake();
-        await opening;
-        expect(opened).toBe(connection);
-    });
-
-    test("leaves the signer iframe to open the connection on web", async () => {
-        const createWallet = vi.fn().mockResolvedValue({ chain: "stellar", alias: undefined });
-        const { getByTestId, getByText } = renderCreateWallet({ createWallet }, { chain: "stellar" });
-
-        fireEvent.click(getByText("create twice"));
-
-        await waitFor(() => expect(getByTestId("status").textContent).toBe("loaded"));
-        expect(createWallet.mock.calls[0][0].options.initializeClientTEEConnection).toBeUndefined();
-    });
-
     test.each([
         ["a delegated email signer", { type: "email", email: "alice@example.com" }],
         ["a delegated phone signer", { type: "phone", phone: "+15555550100" }],

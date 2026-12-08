@@ -254,9 +254,6 @@ type BaseInternalSignerConfig = {
     address: string;
     crossmint: Crossmint;
     clientTEEConnection?: HandshakeParent<typeof signerOutboundEvents, typeof signerInboundEvents>;
-    initializeClientTEEConnection?: () => Promise<
-        HandshakeParent<typeof signerOutboundEvents, typeof signerInboundEvents>
-    >;
     resetSignerFrame?: () => Promise<void>;
 };
 

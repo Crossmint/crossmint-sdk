@@ -30,7 +30,6 @@ export const phoneSignerDescriptor: SignerDescriptor = {
             address: ctx.walletAddress,
             crossmint: ctx.crossmint,
             clientTEEConnection: ctx.clientTEEConnection,
-            initializeClientTEEConnection: ctx.initializeClientTEEConnection,
             resetSignerFrame: ctx.resetSignerFrame,
             onAuthRequired: ctx.onAuthRequired,
         } as InternalSignerConfig<Chain>;

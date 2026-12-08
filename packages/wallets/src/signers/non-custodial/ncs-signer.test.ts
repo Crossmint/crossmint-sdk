@@ -125,21 +125,6 @@ describe("NonCustodialSigner.ensureAuthenticated", () => {
     });
 });
 
-describe("NonCustodialSigner without a TEE connection", () => {
-    it("opens the connection it is given instead of the signer iframe", async () => {
-        const clientTEEConnection = makeReadyConnection();
-        const initializeClientTEEConnection = vi.fn(async () => clientTEEConnection);
-        const signer = new EVMNonCustodialSigner(
-            makeConfig({ clientTEEConnection: undefined, initializeClientTEEConnection } as never)
-        );
-
-        await signer.ensureAuthenticated();
-
-        expect(initializeClientTEEConnection).toHaveBeenCalledTimes(1);
-        expect(clientTEEConnection.sendAction).toHaveBeenCalledTimes(1);
-    });
-});
-
 describe("NonCustodialSigner._exportPrivateKey", () => {
     it("resets the signer frame before exporting so iOS export uses a fresh frame", async () => {
         const calls: string[] = [];

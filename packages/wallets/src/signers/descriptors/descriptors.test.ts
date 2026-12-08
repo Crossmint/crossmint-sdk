@@ -22,7 +22,6 @@ const CHAIN: EVMChain = "base-sepolia";
 const WALLET_ADDRESS = "0xWalletAddress";
 const crossmint = { sentinel: "crossmint" } as unknown as Crossmint;
 const clientTEEConnection = { sentinel: "tee" } as SignerDescriptorContext<EVMChain>["clientTEEConnection"];
-const initializeClientTEEConnection = vi.fn() as SignerDescriptorContext<EVMChain>["initializeClientTEEConnection"];
 const onAuthRequired = vi.fn() as unknown as SignerDescriptorContext<EVMChain>["onAuthRequired"];
 const SERVER_KEY_MATERIAL = { derivedKeyBytes: new Uint8Array([1, 2, 3]), derivedAddress: "0xDerivedServer" };
 
@@ -43,7 +42,6 @@ function makeCtx(
         walletAddress: WALLET_ADDRESS,
         crossmint,
         clientTEEConnection,
-        initializeClientTEEConnection,
         onAuthRequired,
         deviceSignerKeyStorage: overrides.deviceSignerKeyStorage,
         passkeyProvider: overrides.passkeyProvider,
@@ -90,22 +88,18 @@ it.each<[type: string, config: Config]>([
 it.each<[type: "email" | "phone", field: "email" | "phone", value: string]>([
     ["email", "email", "a@b.com"],
     ["phone", "phone", "+15551234"],
-])(
-    "buildInternalConfig: %s threads crossmint, the TEE connection and onAuthRequired from ctx",
-    (type, field, value) => {
-        const result = getSignerDescriptor(type).buildInternalConfig({ type, [field]: value } as never, makeCtx());
-        expect(result).toEqual({
-            type,
-            [field]: value,
-            locator: `${type}:${value}`,
-            address: WALLET_ADDRESS,
-            crossmint,
-            clientTEEConnection,
-            initializeClientTEEConnection,
-            onAuthRequired,
-        });
-    }
-);
+])("buildInternalConfig: %s threads crossmint/clientTEEConnection/onAuthRequired from ctx", (type, field, value) => {
+    const result = getSignerDescriptor(type).buildInternalConfig({ type, [field]: value } as never, makeCtx());
+    expect(result).toEqual({
+        type,
+        [field]: value,
+        locator: `${type}:${value}`,
+        address: WALLET_ADDRESS,
+        crossmint,
+        clientTEEConnection,
+        onAuthRequired,
+    });
+});
 
 it("buildInternalConfig: phone threads channel from config", () => {
     const result = getSignerDescriptor("phone").buildInternalConfig(
@@ -120,7 +114,6 @@ it("buildInternalConfig: phone threads channel from config", () => {
         address: WALLET_ADDRESS,
         crossmint,
         clientTEEConnection,
-        initializeClientTEEConnection,
         onAuthRequired,
     });
 });
