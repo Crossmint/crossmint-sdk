@@ -11,7 +11,8 @@ import { StellarExternalWalletSigner } from "./stellar-external-wallet";
 import { StellarMlDsa65Signer } from "./stellar-ml-dsa-65";
 import { DeviceSigner } from "./device";
 import type { DeviceSignerKeyStorage } from "../utils/device-signers/DeviceSignerKeyStorage";
-import { InvalidSignerError, WalletCreationError } from "@/utils/errors";
+import { WalletCreationError } from "@/utils/errors";
+import { assertMlDsa65Chain } from "@/utils/ml-dsa-65";
 
 export function assembleSigner<C extends Chain>(
     chain: C,
@@ -44,9 +45,7 @@ export function assembleSigner<C extends Chain>(
             return assembleServerSigner(chain, config);
 
         case "ml-dsa-65":
-            if (chain !== "stellar") {
-                throw new InvalidSignerError("ML-DSA-65 signers are supported on Stellar only");
-            }
+            assertMlDsa65Chain(chain);
             return new StellarMlDsa65Signer(config);
 
         case "passkey":

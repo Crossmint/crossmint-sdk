@@ -54,6 +54,9 @@ export type MlDsa65SignerConfig = {
     onSign: (payload: string) => Promise<string>;
 };
 
+/** An ML-DSA-65 signer as the API registers it: the public key, never the `onSign` callback. */
+export type MlDsa65RegistrationInput = Pick<MlDsa65SignerConfig, "type" | "publicKey">;
+
 ////////////////////////////////////////////////////////////
 // Signer configs
 ////////////////////////////////////////////////////////////

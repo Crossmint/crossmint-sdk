@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Signer as APISigner } from "../api";
+import { InvalidSignerError } from "./errors";
 import { getPendingSignerOperation, isSignerOnChain, mapApiSignerToSigner } from "./signer-mapping";
-import { createQuorumApiEntry } from "../wallets/__tests__/test-helpers";
+import { createMlDsa65ApiEntry, createQuorumApiEntry, randomMlDsa65PublicKey } from "../wallets/__tests__/test-helpers";
 
 describe("getPendingSignerOperation", () => {
     describe("EVM chains", () => {
@@ -153,6 +154,60 @@ describe("mapApiSignerToSigner", () => {
             } as unknown as APISigner;
 
             expect(mapApiSignerToSigner(apiSigner, "base-sepolia")).toBeNull();
+        });
+    });
+
+    describe("when the signer is an ML-DSA-65 signer", () => {
+        it.each([
+            { registration: "that landed", statusFields: {}, status: "success" },
+            {
+                registration: "that awaits its approval",
+                statusFields: { transaction: { id: "tx-1", status: "awaiting-approval" } },
+                status: "awaiting-approval",
+            },
+            {
+                registration: "that is pending",
+                statusFields: { transaction: { id: "tx-1", status: "pending" } },
+                status: "pending",
+            },
+            {
+                registration: "that was cancelled",
+                statusFields: { transaction: { id: "tx-1", status: "cancelled" } },
+                status: "failed",
+            },
+        ] as const)(
+            "reads back its public key and locator with status $status for a registration $registration",
+            ({ statusFields, status }) => {
+                const entry = createMlDsa65ApiEntry(randomMlDsa65PublicKey());
+
+                expect(
+                    mapApiSignerToSigner({ ...entry, ...statusFields } as unknown as APISigner, "stellar")
+                ).toStrictEqual({ ...entry, status });
+            }
+        );
+
+        it("reads back its scopes", () => {
+            const entry = createMlDsa65ApiEntry(randomMlDsa65PublicKey());
+            const scopes = [{ type: "transfer", tokenLocator: "stellar:usdc", spendingLimit: { amount: "5" } }];
+
+            expect(mapApiSignerToSigner({ ...entry, scopes } as unknown as APISigner, "stellar")).toStrictEqual({
+                ...entry,
+                status: "success",
+                scopes,
+            });
+        });
+
+        it.each([
+            ["without its public key", { publicKey: undefined }],
+            ["without its locator", { locator: undefined }],
+            ["whose public key is not text", { publicKey: [1, 2, 3] }],
+            ["whose locator is not text", { locator: 7 }],
+        ])("refuses an entry %s", (_name, fields) => {
+            const apiSigner = { ...createMlDsa65ApiEntry(randomMlDsa65PublicKey()), ...fields };
+
+            expect(() => mapApiSignerToSigner(apiSigner as unknown as APISigner, "stellar")).toThrow(
+                new InvalidSignerError("The API returned an ML-DSA-65 signer without its public key or its locator")
+            );
         });
     });
 });
