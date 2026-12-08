@@ -1012,6 +1012,9 @@ importers:
       '@crossmint/wallets-sdk':
         specifier: workspace:*
         version: link:../../packages/wallets
+      '@noble/post-quantum':
+        specifier: 0.5.4
+        version: 0.5.4
       viem:
         specifier: 2.33.1
         version: 2.33.1(bufferutil@4.0.9)(typescript@6.0.3)(utf-8-validate@5.0.10)(zod@3.25.76)

@@ -7,6 +7,11 @@ type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : n
 type SignerBase = DistributiveOmit<Signer, "status">;
 
 export function extractSignerBase(apiSigner: APISigner): SignerBase {
+    // API client gap: the generated types predate the ml-dsa-65 signer type, so it is read before the switch.
+    const untypedSigner = apiSigner as { type: string; publicKey?: unknown; locator: string };
+    if (untypedSigner.type === "ml-dsa-65") {
+        return { type: "ml-dsa-65", publicKey: String(untypedSigner.publicKey), locator: untypedSigner.locator };
+    }
     switch (apiSigner.type) {
         case "passkey":
             return {

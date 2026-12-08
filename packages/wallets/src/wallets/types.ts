@@ -233,6 +233,13 @@ export type Signer =
           status: SignerStatus;
           scopes?: Scope[];
       }
+    | {
+          type: "ml-dsa-65";
+          publicKey: string;
+          locator: string;
+          status: SignerStatus;
+          scopes?: Scope[];
+      }
     | (QuorumSigner & { status: SignerStatus; scopes?: Scope[] });
 
 // Approvals
