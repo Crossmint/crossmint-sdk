@@ -1,5 +1,23 @@
 # @crossmint/client-sdk-react-native-ui
 
+## 2.1.15
+
+### Patch Changes
+
+- a33af8a: React Native: an email or phone signer on a wallet loaded without the signer WebView now starts the WebView when it is first used, instead of failing with a TypeError from the browser-only signer iframe.
+- Updated dependencies [e0655ed]
+- Updated dependencies [482db5a]
+- Updated dependencies [a33af8a]
+- Updated dependencies [8abf100]
+  - @crossmint/common-sdk-base@0.13.7
+  - @crossmint/wallets-sdk@1.25.3
+  - @crossmint/client-sdk-rn-window@0.4.1
+  - @crossmint/client-sdk-base@5.4.1
+  - @crossmint/client-signers@0.3.2
+  - @crossmint/client-sdk-auth@1.3.45
+  - @crossmint/client-sdk-react-base@2.6.6
+  - @crossmint/common-sdk-auth@1.1.43
+
 ## 2.1.14
 
 ### Patch Changes
