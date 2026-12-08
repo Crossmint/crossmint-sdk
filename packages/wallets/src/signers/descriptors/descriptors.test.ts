@@ -1,3 +1,4 @@
+import { Base64 } from "ox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Crossmint } from "@crossmint/common-sdk-base";
 import type { EVMChain } from "../../chains/chains";
@@ -27,6 +28,8 @@ const SERVER_KEY_MATERIAL = { derivedKeyBytes: new Uint8Array([1, 2, 3]), derive
 
 type Config = SignerConfigForChain<EVMChain> | ApiSourcedServerSignerConfig;
 const cfg = (c: object) => c as unknown as Config;
+const ML_DSA_65_PUBLIC_KEY = Base64.fromBytes(crypto.getRandomValues(new Uint8Array(1952)));
+const ML_DSA_65_PUBLIC_KEY_MESSAGE = "ML-DSA-65 signer requires its public key as base64 of 1952 bytes";
 
 function makeCtx(
     overrides: {
@@ -69,6 +72,30 @@ it.each<[name: string, type: string, config: Config, message: string]>([
         cfg({ type: "external-wallet", address: "0xabc" }),
         "External wallet signer requires an onSign callback",
     ],
+    [
+        "ml-dsa-65 missing public key",
+        "ml-dsa-65",
+        cfg({ type: "ml-dsa-65", onSign: vi.fn() }),
+        ML_DSA_65_PUBLIC_KEY_MESSAGE,
+    ],
+    [
+        "ml-dsa-65 public key one byte short",
+        "ml-dsa-65",
+        cfg({ type: "ml-dsa-65", publicKey: Base64.fromBytes(new Uint8Array(1951)), onSign: vi.fn() }),
+        ML_DSA_65_PUBLIC_KEY_MESSAGE,
+    ],
+    [
+        "ml-dsa-65 public key with a base64url character",
+        "ml-dsa-65",
+        cfg({ type: "ml-dsa-65", publicKey: `-${ML_DSA_65_PUBLIC_KEY.slice(1)}`, onSign: vi.fn() }),
+        ML_DSA_65_PUBLIC_KEY_MESSAGE,
+    ],
+    [
+        "ml-dsa-65 missing onSign",
+        "ml-dsa-65",
+        cfg({ type: "ml-dsa-65", publicKey: ML_DSA_65_PUBLIC_KEY }),
+        "ML-DSA-65 signer requires an onSign callback",
+    ],
 ])("validateConfig: %s throws", (_name, type, config, message) => {
     expect(() => getSignerDescriptor(type as never).validateConfig(config as never)).toThrow(message);
 });
@@ -81,6 +108,7 @@ it.each<[type: string, config: Config]>([
     ["passkey", cfg({ type: "passkey" })],
     ["device", cfg({ type: "device" })],
     ["server", cfg({ type: "server", secret: "s" })],
+    ["ml-dsa-65", cfg({ type: "ml-dsa-65", publicKey: ML_DSA_65_PUBLIC_KEY, onSign: vi.fn() })],
 ])("validateConfig: %s valid config is a no-op", (type, config) => {
     expect(() => getSignerDescriptor(type as never).validateConfig(config as never)).not.toThrow();
 });
