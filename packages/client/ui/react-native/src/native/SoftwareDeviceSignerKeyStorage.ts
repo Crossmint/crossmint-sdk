@@ -3,7 +3,7 @@ import * as Device from "expo-device";
 import * as SecureStore from "expo-secure-store";
 import { p256 } from "@noble/curves/p256";
 
-import { DeviceSignerKeyStorage } from "@crossmint/wallets-sdk";
+import { type DeviceKeyAlgorithm, DeviceSignerKeyStorage } from "@crossmint/wallets-sdk";
 import * as signerLocatorStore from "./signerLocatorStore";
 
 const STORE_PREFIX = "crossmint_device_signer_";
@@ -148,7 +148,8 @@ export class SoftwareDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         super("");
     }
 
-    async generateKey(params: { address?: string }): Promise<string> {
+    async generateKey(params: { address?: string; algorithms?: DeviceKeyAlgorithm[] }): Promise<string> {
+        this.requireP256(params.algorithms);
         const privateKey = generatePrivateKey();
         const publicKeyBytes = p256.getPublicKey(privateKey, false); // uncompressed
         const publicKeyBase64 = bytesToBase64(publicKeyBytes);
