@@ -162,6 +162,28 @@ function CrossmintWalletProviderInternal({
     const webViewParentRef = useRef<WebViewParent<typeof signerOutboundEvents, typeof signerInboundEvents> | null>(
         null
     );
+    const initializeWebViewRef = useRef<() => Promise<void>>(async () => undefined);
+    if (webViewParentRef.current == null) {
+        webViewParentRef.current = new WebViewParent(webviewRef as RefObject<WebViewInstance>, {
+            incomingEvents: signerOutboundEvents,
+            outgoingEvents: signerInboundEvents,
+            handshakeOptions: {
+                timeoutMs: 30_000,
+                intervalMs: 100,
+            },
+            recovery: {
+                recoverableErrorCodes: [SignerErrorCode.IndexedDbFatal],
+                // complete-onboarding depends on the frame's in-memory onboarding session. If it
+                // times out because the frame was killed, retrying against the reloaded frame is
+                // guaranteed to fail; reload to advance the generation, then let the signer's own
+                // recovery re-issue a fresh OTP instead of wasting a retry.
+                reloadWithoutRetryEvents: ["request:complete-onboarding"],
+            },
+            // A wallet can reach an email or phone signer its create args did not declare, e.g. one the API
+            // returns or one added later with addSigner, so the first request mounts the WebView.
+            mountWebView: () => initializeWebViewRef.current(),
+        });
+    }
 
     const [needsWebView, setNeedsWebView] = useState<boolean>(false);
     const handshakeTriggeredRef = useRef<boolean>(false);
@@ -281,26 +303,7 @@ function CrossmintWalletProviderInternal({
     );
 
     useEffect(() => {
-        if (webviewRef.current != null && webViewParentRef.current == null) {
-            logger.info("react-native.wallet.webview.initializing");
-            webViewParentRef.current = new WebViewParent(webviewRef as RefObject<WebViewInstance>, {
-                incomingEvents: signerOutboundEvents,
-                outgoingEvents: signerInboundEvents,
-                handshakeOptions: {
-                    timeoutMs: 30_000,
-                    intervalMs: 100,
-                },
-                recovery: {
-                    recoverableErrorCodes: [SignerErrorCode.IndexedDbFatal],
-                    // complete-onboarding depends on the frame's in-memory onboarding session. If it
-                    // times out because the frame was killed, retrying against the reloaded frame is
-                    // guaranteed to fail; reload to advance the generation, then let the signer's own
-                    // recovery re-issue a fresh OTP instead of wasting a retry.
-                    reloadWithoutRetryEvents: ["request:complete-onboarding"],
-                },
-            });
-            logger.info("react-native.wallet.webview.initialized");
-
+        if (needsWebView && webviewRef.current != null && !handshakeTriggeredRef.current) {
             // Start handshake immediately — don't wait for onLoadEnd or frame-ready.
             // The parent polls handshakeRequest every 100ms for 30s, so by the time
             // the child finishes init and calls handshakeWithParent(), the request
@@ -308,7 +311,7 @@ function CrossmintWalletProviderInternal({
             // devices where onLoadEnd fires long after the child is ready.
             performHandshake("eager");
         }
-    }, [needsWebView, logger, performHandshake]);
+    }, [needsWebView, performHandshake]);
 
     const onWebViewLoad = useCallback(async () => {
         // onLoadEnd is a fallback — eager handshake should have started already.
@@ -463,12 +466,12 @@ function CrossmintWalletProviderInternal({
         let attempts = 0;
         const maxAttempts = 100; // 5 seconds total with 50ms intervals
 
-        while (webViewParentRef.current == null && attempts < maxAttempts) {
+        while (webviewRef.current == null && attempts < maxAttempts) {
             await new Promise((resolve) => setTimeout(resolve, 50));
             attempts++;
         }
 
-        if (webViewParentRef.current == null) {
+        if (webviewRef.current == null) {
             logger.error("react-native.wallet.webview.init.timeout", {
                 attempts,
             });
@@ -477,6 +480,7 @@ function CrossmintWalletProviderInternal({
 
         logger.info("react-native.wallet.webview.init.success", { attempts });
     };
+    initializeWebViewRef.current = initializeWebView;
 
     useEffect(() => {
         if (passkeyProvider == null && hasPasskeySigner(createOnLogin)) {
