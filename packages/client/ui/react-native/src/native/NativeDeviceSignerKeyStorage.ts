@@ -8,7 +8,6 @@ interface CrossmintDeviceSignerModule {
     generateKey(address: string | null, algorithms: DeviceKeyAlgorithm[]): Promise<string>;
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void>;
     getKey(address: string): Promise<string | null>;
-    publicKeys(): Promise<string[]>;
     hasKey(publicKeyBase64: string): Promise<boolean>;
     signMessage(address: string, message: string): Promise<{ r: string; s: string }>;
     signature(address: string, message: string): Promise<string>;
@@ -49,10 +48,6 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
 
     getKey(address: string): Promise<string | null> {
         return getNativeModule().getKey(address);
-    }
-
-    publicKeys(): Promise<string[]> {
-        return getNativeModule().publicKeys();
     }
 
     hasKey(publicKeyBase64: string): Promise<boolean> {

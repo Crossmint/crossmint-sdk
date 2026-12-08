@@ -29,8 +29,14 @@ public class DeviceSignerModule: Module {
             do {
                 return try await DeviceSignerModule.defaultStorage().generateKey(
                     address: address,
-                    algorithms: algorithms.compactMap(DeviceKeyAlgorithm.init(rawValue:))
-                )
+                    allowing: algorithms.compactMap { name -> DeviceKeyAlgorithm? in
+                        switch name {
+                        case "p256": .p256
+                        case "mlDsa65": .mlDSA65
+                        default: nil
+                        }
+                    }
+                ).publicKeyBase64
             } catch {
                 throw MessageException(name: "GenerateKeyFailed", message: "generateKey failed: \(error)")
             }
@@ -48,10 +54,6 @@ public class DeviceSignerModule: Module {
         // Returns the stored public key for a wallet address, or nil.
         AsyncFunction("getKey") { (address: String) async -> String? in
             await DeviceSignerModule.defaultStorage().getKey(address: address)
-        }
-
-        AsyncFunction("publicKeys") { () async -> [String] in
-            await DeviceSignerModule.defaultStorage().publicKeys()
         }
 
         // Returns true if the private key for the given public key is present on this device.
@@ -73,7 +75,7 @@ public class DeviceSignerModule: Module {
 
         AsyncFunction("signature") { (address: String, message: String) async throws -> String in
             do {
-                return try await DeviceSignerModule.defaultStorage().signature(for: message, address: address)
+                return try await DeviceSignerModule.defaultStorage().sign(message: message, address: address).base64
             } catch let error as DeviceSignerError {
                 throw MessageException(name: error.code, message: error.message, code: error.code)
             } catch {

@@ -41,13 +41,6 @@ describe("DeviceSignerKeyStorage", () => {
         });
     });
 
-    test("lists no keys by default", async () => {
-        const storage = new SandboxDeviceSignerKeyStorage("sk_test");
-        await storage.generateKey({ address: ADDRESS });
-
-        expect(await storage.publicKeys()).toEqual([]);
-    });
-
     describe("a storage that creates only P-256 keys", () => {
         const accepted: Array<DeviceKeyAlgorithm[] | undefined> = [undefined, ["p256"], ["mlDsa65", "p256"]];
         const refused: DeviceKeyAlgorithm[][] = [["mlDsa65"], []];

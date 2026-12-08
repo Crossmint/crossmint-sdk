@@ -1,9 +1,9 @@
 package com.crossmint.client.sdk.reactnativeui
 
 import android.util.Base64
-import com.crossmint.kotlin.devicesigner.DeviceKeyPreference
-import com.crossmint.kotlin.devicesigner.DeviceSignature
 import com.crossmint.kotlin.devicesigner.DeviceSignerStorageFactory
+import com.crossmint.kotlin.devicesigner.internal.DeviceSignature
+import com.crossmint.kotlin.devicesigner.internal.PostQuantumKeyStorage
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.runBlocking
@@ -26,6 +26,10 @@ class DeviceSignerModule : Module() {
         DeviceSignerStorageFactory.create(context)
     }
 
+    private val postQuantumStorage
+        get() = storage as? PostQuantumKeyStorage
+            ?: throw IllegalStateException("Device signer storage cannot create ML-DSA-65 keys")
+
     override fun definition() = ModuleDefinition {
         Name("CrossmintDeviceSigner")
 
@@ -34,9 +38,13 @@ class DeviceSignerModule : Module() {
         }
 
         AsyncFunction("generateKey") { address: String?, algorithms: List<String> ->
-            val preference =
-                if (ML_DSA_65 in algorithms) DeviceKeyPreference.PREFER_ML_DSA_65 else DeviceKeyPreference.P256_ONLY
-            runBlocking { storage.generateKey(address, preference).getOrThrow() }
+            runBlocking {
+                if (ML_DSA_65 in algorithms) {
+                    postQuantumStorage.generatePostQuantumKey(address).getOrThrow()
+                } else {
+                    storage.generateKey(address).getOrThrow()
+                }
+            }
         }
 
         AsyncFunction("mapAddressToKey") { address: String, publicKeyBase64: String ->
@@ -45,17 +53,6 @@ class DeviceSignerModule : Module() {
 
         AsyncFunction("getKey") { address: String ->
             runBlocking { storage.getKey(address) }
-        }
-
-        AsyncFunction("publicKeys") {
-            val publicKeys = mutableListOf<String>()
-            runBlocking {
-                storage.findKey { key ->
-                    publicKeys.add(key.base64)
-                    false
-                }
-            }
-            publicKeys
         }
 
         AsyncFunction("hasKey") { publicKeyBase64: String ->
@@ -68,7 +65,7 @@ class DeviceSignerModule : Module() {
         }
 
         AsyncFunction("signature") { address: String, message: String ->
-            val signature = runBlocking { storage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrow() }
+            val signature = runBlocking { postQuantumStorage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrow() }
             Base64.encodeToString(signature.rawBytes(), Base64.NO_WRAP)
         }
 

@@ -71,16 +71,6 @@ export abstract class DeviceSignerKeyStorage {
     abstract getKey(address: string): Promise<string | null>;
 
     /**
-     * Get the public key of each key on this device that can sign: keys mapped to a wallet address and keys that
-     * are not mapped yet.
-     * The default implementation returns an empty list.
-     * @returns The base64-encoded public keys.
-     */
-    async publicKeys(): Promise<string[]> {
-        return [];
-    }
-
-    /**
      * Check if a key with the given public key exists on this device.
      * @param publicKeyBase64 - The base64-encoded public key to look for, P-256 or ML-DSA-65.
      * @returns `true` if the key exists on the device, `false` otherwise.
