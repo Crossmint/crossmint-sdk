@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { vi, type MockedFunction } from "vitest";
 import { APIKeyEnvironmentPrefix, ApiClientError } from "@crossmint/common-sdk-base";
 import { Base64 } from "ox";
@@ -6,6 +7,8 @@ import type { ApiClient } from "../../api";
 import type { Chain } from "../../chains/chains";
 import { deriveServerSignerDetails } from "../../signers/server";
 import type {
+    MlDsa65SignerConfig,
+    MlDsa65SignerLocator,
     QuorumLocator,
     QuorumMember,
     QuorumSigner,
@@ -267,6 +270,32 @@ export const createAwaitingRequest = (id: string, pending: object[], chainType =
 
 // A Stellar member message: the base64 of a 32-byte auth entry preimage hash, as the wallets API sends it.
 export const randomStellarMessage = () => Base64.fromBytes(crypto.getRandomValues(new Uint8Array(32)));
+
+export const ML_DSA_65_PUBLIC_KEY_BYTES = 1952;
+
+// An ML-DSA-65 public key as a caller gives it: standard padded base64 of random bytes of the right length. Nothing
+// here verifies a signature with it, so it needs no secret key. Each call returns another key.
+export const randomMlDsa65PublicKey = () =>
+    Buffer.from(crypto.getRandomValues(new Uint8Array(ML_DSA_65_PUBLIC_KEY_BYTES))).toString("base64");
+
+// The locator the API names that key by. Hashed with node:crypto, so a test shares no hashing code with the SDK.
+export const mlDsa65LocatorOf = (publicKey: string) =>
+    `ml-dsa-65:${createHash("sha256").update(publicKey, "base64").digest("hex")}` as MlDsa65SignerLocator;
+
+// An ML-DSA-65 signer config whose key is held by the test: it signs with `signatureOver`.
+export const createMlDsa65TestSigner = (publicKey = randomMlDsa65PublicKey()) =>
+    ({
+        type: "ml-dsa-65",
+        publicKey,
+        onSign: vi.fn(async (payload: string) => signatureOver(payload)),
+    }) satisfies MlDsa65SignerConfig;
+
+// An ML-DSA-65 signer or recovery method as the wallets API lists it: the public key and its locator, no callback.
+export const createMlDsa65ApiEntry = (publicKey: string) => ({
+    type: "ml-dsa-65" as const,
+    publicKey,
+    locator: mlDsa65LocatorOf(publicKey),
+});
 
 // The wallets API's expiry message (crossbit-main `constants/error.ts`, `TRANSACTION_EXPIRED_MESSAGE`).
 export const TRANSACTION_EXPIRED_API_MESSAGE =

@@ -1,8 +1,14 @@
 import { describe, it, expect } from "vitest";
+import { InvalidSignerError } from "./errors";
 import { getSignerLocator, isSameSignerLocator, parseSignerLocator } from "./signer-locator";
 import type { Chain } from "../chains/chains";
 import type { SignerConfigForChain } from "../signers/types";
-import { createQuorumApiEntry } from "../wallets/__tests__/test-helpers";
+import {
+    createMlDsa65ApiEntry,
+    createMlDsa65TestSigner,
+    createQuorumApiEntry,
+    mlDsa65LocatorOf,
+} from "../wallets/__tests__/test-helpers";
 
 describe("getSignerLocator", () => {
     describe("email signer — Gmail dot normalization", () => {
@@ -75,6 +81,30 @@ describe("getSignerLocator", () => {
     it("returns a quorum's own locator", () => {
         const quorum = createQuorumApiEntry();
         expect(getSignerLocator(quorum)).toBe(quorum.locator);
+    });
+
+    describe("ml-dsa-65 signer", () => {
+        it("returns ml-dsa-65: and the hex sha256 of the public key", () => {
+            const signer = createMlDsa65TestSigner();
+
+            expect(getSignerLocator<"stellar">(signer)).toBe(mlDsa65LocatorOf(signer.publicKey));
+        });
+
+        it("returns the locator the API lists the same public key under", () => {
+            const signer = createMlDsa65TestSigner();
+
+            expect(getSignerLocator<"stellar">(signer)).toBe(createMlDsa65ApiEntry(signer.publicKey).locator);
+        });
+
+        it("refuses a public key the API would reject instead of naming a signer that cannot exist", () => {
+            const signer = createMlDsa65TestSigner(Buffer.alloc(1951, 0xfb).toString("base64"));
+
+            expect(() => getSignerLocator<"stellar">(signer)).toThrow(
+                new InvalidSignerError(
+                    "ML-DSA-65 signer requires its public key as base64 of 1952 bytes (standard alphabet, padded)"
+                )
+            );
+        });
     });
 });
 

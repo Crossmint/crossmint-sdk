@@ -24,6 +24,7 @@ import { type Chain, validateChainForEnvironment } from "../chains/chains";
 import {
     isQuorumSigner,
     type ExternalWalletRegistrationConfig,
+    type MlDsa65RegistrationInput,
     type PasskeyProvider,
     type PasskeySignerConfig,
     type QuorumSignerConfig,
@@ -40,6 +41,9 @@ import {
 } from "../utils/recovery";
 import { compareSignerConfigs, normalizeValueForComparison } from "../utils/signer-validation";
 import { getSignerLocator } from "../utils/signer-locator";
+import { type MlDsa65SignerIdentity, mlDsa65SignerLocator } from "../utils/ml-dsa-65";
+import { validateSignerRegistration } from "../signers/descriptors";
+import { mlDsa65RegistrationInput } from "../signers/descriptors/ml-dsa-65";
 import { createPasskeyCredential } from "../signers/passkey";
 import { deriveServerSignerDetails, deriveServerSignerCandidates } from "../signers/server";
 import type { DeviceSignerKeyStorage } from "@/utils/device-signers/DeviceSignerKeyStorage";
@@ -60,6 +64,7 @@ type ResolvedRecoverySigner =
     | RecoverySignerConfig
     | RegisterSignerPasskeyParams
     | { type: "server"; address: string }
+    | MlDsa65RegistrationInput
     | QuorumSignerInput;
 
 /** A delegated signer as the create request carries it. */
@@ -75,6 +80,11 @@ type RecoveryRequestConfig = { adminSigner: ResolvedRecoverySigner } | { recover
 /** Mirrors `RecoverySignerConfigFor`: a device key lives on one device, so it can never recover a wallet. */
 function canBeRecoveryMethod(type: string): boolean {
     return type !== "device";
+}
+
+/** Whether two recovery methods of this type are the same one only when their keys are: the type alone never pairs them. */
+function isIdentifiedByKeyOnly(type: string): boolean {
+    return type === "ml-dsa-65";
 }
 
 export class WalletFactory {
@@ -131,6 +141,7 @@ export class WalletFactory {
         if (createArgs.recovery != null || createArgs.recoveryMethods != null) {
             this.validatedRecoverySignerList(recoveryMethodsFromCreateArgs(createArgs), validatedArgs.chain);
         }
+        this.validateSignerList(createArgs.signers, validatedArgs.chain);
 
         walletsLogger.info("walletFactory.getWallet.start");
 
@@ -172,6 +183,7 @@ export class WalletFactory {
             );
         }
         const recoverySigners = this.validatedRecoverySignerList(recoveryMethods, validatedArgs.chain);
+        this.validateSignerList(validatedArgs.signers, validatedArgs.chain);
         await validatedArgs.options?.callbacks?.onWalletCreationStart?.();
         walletsLogger.info("walletFactory.createWallet.start");
 
@@ -300,8 +312,16 @@ export class WalletFactory {
                     `A "${method.type}" signer cannot be a recovery method on ${chain}. Register it under \`signers\` instead.`
                 );
             }
+            validateSignerRegistration(method, chain);
         }
         return recoveryMethods;
+    }
+
+    // Refuses, before any request or prompt, a signer the chain cannot hold or the API would reject.
+    private validateSignerList<C extends Chain>(signers: WalletCreateArgs<C>["signers"], chain: C): void {
+        for (const signer of signers ?? []) {
+            validateSignerRegistration(signer, chain);
+        }
     }
 
     /** Creates the passkey / derives the server signer address a recovery signer needs to be sent to the API. */
@@ -324,6 +344,9 @@ export class WalletFactory {
                 this.apiClient.environment
             );
             return { type: "server", address: derivedAddress };
+        }
+        if (recovery.type === "ml-dsa-65") {
+            return mlDsa65RegistrationInput(recovery);
         }
         return recovery as ResolvedRecoverySigner;
     }
@@ -427,8 +450,8 @@ export class WalletFactory {
 
     /**
      * Pairs each recovery signer returned by the API with the caller's config for the same signer, keeping the
-     * caller's config for server and external-wallet signers (it carries the secret / onSign callback the
-     * API cannot store) and the API's config otherwise (it carries e.g. the passkey credential ID).
+     * caller's config for server, external-wallet and ml-dsa-65 signers (it carries the secret / onSign callback
+     * the API cannot store) and the API's config otherwise (it carries e.g. the passkey credential ID).
      */
     private mergeRecoverySigners<C extends Chain>(
         apiRecoverySigners: Array<RecoverySignerConfigForChain<C>>,
@@ -439,11 +462,12 @@ export class WalletFactory {
         const pairedInputSigners = new Map<number, RecoverySignerConfigForChain<C> | QuorumSignerConfig<C>>();
         // Pair on signer identity first and only then on type alone, so that a server signer whose API-reported
         // address comes from a legacy derivation still keeps the caller's config (and its secret).
+        // A type whose key is its only identity never pairs on type: the wallet would sign with another key's callback.
         const matchers = [
             (input: RecoverySignerConfigForChain<C> | QuorumSignerConfig<C>, api: RecoverySignerConfigForChain<C>) =>
                 this.matchesRecoverySigner(input, api, chain),
             (input: RecoverySignerConfigForChain<C> | QuorumSignerConfig<C>, api: RecoverySignerConfigForChain<C>) =>
-                input.type === api.type,
+                input.type === api.type && !isIdentifiedByKeyOnly(input.type),
         ];
         for (const matches of matchers) {
             apiRecoverySigners.forEach((apiRecoverySigner, index) => {
@@ -463,7 +487,11 @@ export class WalletFactory {
             if (inputRecoverySigner == null) {
                 return apiRecoverySigner;
             }
-            if (inputRecoverySigner.type === "server" || inputRecoverySigner.type === "external-wallet") {
+            if (
+                inputRecoverySigner.type === "server" ||
+                inputRecoverySigner.type === "external-wallet" ||
+                inputRecoverySigner.type === "ml-dsa-65"
+            ) {
                 return inputRecoverySigner;
             }
             return this.mergePhoneChannel(apiRecoverySigner, inputRecoverySigner);
@@ -513,6 +541,13 @@ export class WalletFactory {
             return (
                 primary.derivedAddress === apiRecoverySigner.address ||
                 legacy?.derivedAddress === apiRecoverySigner.address
+            );
+        }
+        // A wallet can hold several ML-DSA-65 recovery methods: the public key tells them apart.
+        if (inputRecoverySigner.type === "ml-dsa-65") {
+            return (
+                mlDsa65SignerLocator(inputRecoverySigner) ===
+                mlDsa65SignerLocator(apiRecoverySigner as MlDsa65SignerIdentity)
             );
         }
         return true;
@@ -602,6 +637,17 @@ export class WalletFactory {
                 ) {
                     throw new WalletCreationError(
                         "The server recovery signer does not match the existing wallet's server recovery signer: its secret derives to a different address"
+                    );
+                }
+                // An ML-DSA-65 method is identified by its public key. A type-only match would compare it with
+                // another key's entry, so a key miss is a mismatch.
+                if (
+                    matchIndex === -1 &&
+                    isIdentifiedByKeyOnly(inputRecoverySigner.type) &&
+                    unmatchedExistingSigners.some((s) => s.type === inputRecoverySigner.type)
+                ) {
+                    throw new WalletCreationError(
+                        "The ML-DSA-65 recovery method does not match any of the existing wallet's ML-DSA-65 recovery methods: its public key is different"
                     );
                 }
                 const existingWalletSigner =
@@ -782,6 +828,10 @@ export class WalletFactory {
                 this.apiClient.environment
             );
             return { signer: `server:${derivedAddress}` };
+        }
+        // Its locator is a hash of the public key, so the API needs the key itself to register the signer.
+        if (signer.type === "ml-dsa-65") {
+            return { signer: mlDsa65RegistrationInput(signer) };
         }
         return { signer: getSignerLocator(signer) as string };
     }

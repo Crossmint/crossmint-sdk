@@ -33,7 +33,7 @@
         "@hey-api/client-fetch": "0.8.1",
         "@noble/curves": "1.9.1",
         "@noble/hashes": "1.8.0",
-        "@noble/post-quantum": "0.5.4",
+        "@noble/post-quantum": "0.7.1",
         "@solana/web3.js": "1.98.1",
         "abitype": "1.0.8",
         "base32.js": "0.1.0",

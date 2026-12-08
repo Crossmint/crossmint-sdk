@@ -103,7 +103,7 @@ import {
 } from "../signers/types";
 import { NonCustodialSigner } from "../signers/non-custodial";
 import { ServerSignerResolver } from "../signers/server/resolver";
-import { getSignerDescriptor } from "../signers/descriptors";
+import { assertSignerSupportedOnChain, getSignerDescriptor, validateSignerRegistration } from "../signers/descriptors";
 import { walletsLogger } from "../logger";
 
 import { recoveryMethodsFromWalletConfig } from "../utils/recovery";
@@ -917,6 +917,11 @@ export class Wallet<C extends Chain> {
     ): Promise<AddSignerReturnType<C> | WalletSigner> {
         walletsLogger.info("wallet.addSigner.start");
 
+        // Refused before any request: a signer this chain cannot hold, or one the API would reject.
+        if (typeof signer === "object") {
+            validateSignerRegistration(signer, this.chain);
+        }
+
         // Resolve server signer config to locator string
         const resolvedSigner =
             typeof signer === "object" && "type" in signer && signer.type === "server"
@@ -1233,6 +1238,9 @@ export class Wallet<C extends Chain> {
     ): Promise<AddRecoveryMethodReturnType> {
         walletsLogger.info("wallet.addRecoveryMethod.start");
 
+        // Refused before any request: a signer this chain cannot hold, or one the API would reject.
+        validateSignerRegistration(recoveryMethod, this.chain);
+
         const resolvedMethod =
             recoveryMethod.type === "server"
                 ? (this.resolveServerSignerApiLocator(recoveryMethod) as `server:${string}`)
@@ -1417,6 +1425,7 @@ export class Wallet<C extends Chain> {
     public async useSigner(signer: SignerConfigForChain<C>): Promise<void> {
         walletsLogger.info("wallet.useSigner.start");
         throwIfQuorumSigner(signer);
+        assertSignerSupportedOnChain(signer.type, this.chain);
         // Reset the delegated signer cache when processing a fresh server signer.
         // The recovery resolution is intentionally preserved — it's set once during
         // recovery resolution and must survive across useSigner calls.
@@ -1472,6 +1481,7 @@ export class Wallet<C extends Chain> {
     public async useRecoveryMethod(recoveryMethod: SignerConfigForChain<C>): Promise<void> {
         walletsLogger.info("wallet.useRecoveryMethod.start");
         throwIfQuorumSigner(recoveryMethod);
+        assertSignerSupportedOnChain(recoveryMethod.type, this.chain);
         getSignerDescriptor<C>(recoveryMethod.type).validateConfig(recoveryMethod);
 
         const index = this.matchRecoverySigner(recoveryMethod);

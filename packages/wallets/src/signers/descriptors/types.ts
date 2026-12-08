@@ -28,7 +28,14 @@ export interface SignerDescriptorContext<C extends Chain> {
 
 export interface SignerDescriptor<C extends Chain = Chain> {
     readonly type: "email" | "phone" | "passkey" | "device" | "api-key" | "server" | "external-wallet" | "ml-dsa-65";
+    /** Throws when the signer type cannot be used on `chain`. Absent when every chain takes the type. */
+    assertChainSupported?(chain: Chain): void;
     validateConfig(config: SignerConfigForChain<C>): void;
+    /**
+     * Throws when the config cannot be registered, before addSigner, addRecoveryMethod or wallet creation send
+     * it. It checks the fields the API stores only, so a config without its signing callback passes.
+     */
+    validateRegistration?(config: SignerConfigForChain<C>): void;
     buildInternalConfig(
         config: SignerConfigForChain<C> | ApiSourcedServerSignerConfig,
         ctx: SignerDescriptorContext<C>

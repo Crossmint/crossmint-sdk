@@ -9,7 +9,7 @@
     "dependencies": {
         "@crossmint/common-sdk-base": "workspace:*",
         "@crossmint/wallets-sdk": "workspace:*",
-        "@noble/post-quantum": "0.5.4",
+        "@noble/post-quantum": "0.7.1",
         "viem": "2.33.1"
     }
 }

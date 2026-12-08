@@ -2,15 +2,16 @@ import type { Signer as APISigner, Scope } from "../api";
 import type { PendingSignerOperation, Signer, SignerStatus } from "../wallets/types";
 import type { Chain } from "../chains/chains";
 import { requireQuorumLocator, type QuorumLocator, type QuorumMember, type QuorumSigner } from "../signers/types";
+import { InvalidSignerError } from "./errors";
 
 type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
 type SignerBase = DistributiveOmit<Signer, "status">;
 
 export function extractSignerBase(apiSigner: APISigner): SignerBase {
     // API client gap: the generated types predate the ml-dsa-65 signer type, so it is read before the switch.
-    const untypedSigner = apiSigner as { type: string; publicKey?: unknown; locator: string };
+    const untypedSigner = apiSigner as { type: string; publicKey?: unknown; locator?: unknown };
     if (untypedSigner.type === "ml-dsa-65") {
-        return { type: "ml-dsa-65", publicKey: String(untypedSigner.publicKey), locator: untypedSigner.locator };
+        return toMlDsa65Signer(untypedSigner);
     }
     switch (apiSigner.type) {
         case "passkey":
@@ -66,6 +67,16 @@ export function extractSignerBase(apiSigner: APISigner): SignerBase {
         default:
             throw new Error(`Unknown signer type: ${(apiSigner as { type: string }).type}`);
     }
+}
+
+// Nothing checks this entry against the generated types, so a field the API did not send is refused here: it
+// would otherwise reach the caller as the text "undefined".
+function toMlDsa65Signer(apiSigner: { publicKey?: unknown; locator?: unknown }): SignerBase {
+    const { publicKey, locator } = apiSigner;
+    if (typeof publicKey !== "string" || typeof locator !== "string") {
+        throw new InvalidSignerError("The API returned an ML-DSA-65 signer without its public key or its locator");
+    }
+    return { type: "ml-dsa-65", publicKey, locator };
 }
 
 /** A quorum entry as the API returns it, with its locator checked. */

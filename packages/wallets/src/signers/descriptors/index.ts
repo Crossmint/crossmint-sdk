@@ -1,5 +1,6 @@
 import type { Chain } from "../../chains/chains";
 import { UnknownSignerTypeError } from "../../utils/errors";
+import type { SignerConfigForChain } from "../types";
 import { apiKeySignerDescriptor } from "./api-key";
 import { deviceSignerDescriptor } from "./device";
 import { emailSignerDescriptor } from "./email";
@@ -33,4 +34,20 @@ export function getSignerDescriptor<C extends Chain>(type: SignerDescriptor["typ
         default:
             throw new UnknownSignerTypeError(`Unknown signer type: ${type}`);
     }
+}
+
+/** Refuses a signer type the chain cannot hold (`ml-dsa-65` anywhere but Stellar). */
+export function assertSignerSupportedOnChain(type: SignerDescriptor["type"], chain: Chain): void {
+    getSignerDescriptor(type).assertChainSupported?.(chain);
+}
+
+/** What a signer config must pass before any request registers it: its chain, then the fields the API stores. */
+export function validateSignerRegistration(config: { type: string }, chain: Chain): void {
+    // A quorum has no descriptor: `toQuorumMemberInput` checks each of its members.
+    if (config.type === "quorum") {
+        return;
+    }
+    const descriptor = getSignerDescriptor(config.type as SignerDescriptor["type"]);
+    descriptor.assertChainSupported?.(chain);
+    descriptor.validateRegistration?.(config as SignerConfigForChain<Chain>);
 }

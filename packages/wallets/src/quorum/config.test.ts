@@ -12,11 +12,24 @@ function untypedQuorum(config: object): QuorumSignerConfig<"base-sepolia"> {
 }
 
 describe("toQuorumSignerInput", () => {
-    it.each(["api-key", "device", "quorum", "foo"])("rejects a %s member instead of sending null", (type) => {
-        const config = untypedQuorum({ members: [{ type }, MEMBER] });
+    it.each(["api-key", "device", "ml-dsa-65", "quorum", "foo"])(
+        "rejects a %s member instead of sending null",
+        (type) => {
+            const config = untypedQuorum({ members: [{ type }, MEMBER] });
 
-        expect(() => toQuorumSignerInput(config, DERIVATION)).toThrow(InvalidRecoveryConfigError);
-        expect(() => toQuorumSignerInput(config, DERIVATION)).toThrow(`A quorum member of type "${type}"`);
+            expect(() => toQuorumSignerInput(config, DERIVATION)).toThrow(InvalidRecoveryConfigError);
+            expect(() => toQuorumSignerInput(config, DERIVATION)).toThrow(`A quorum member of type "${type}"`);
+        }
+    );
+
+    it("rejects an ml-dsa-65 member of a Stellar quorum, the one chain that has ml-dsa-65 signers", () => {
+        const config = untypedQuorum({ members: [{ type: "ml-dsa-65", publicKey: "AA==" }, MEMBER] });
+
+        expect(() => toQuorumSignerInput(config, { ...DERIVATION, chain: "stellar" })).toThrow(
+            new InvalidRecoveryConfigError(
+                'A quorum member of type "ml-dsa-65" is not supported. Use email, phone, external-wallet, server or passkey.'
+            )
+        );
     });
 
     it("rejects a null member", () => {

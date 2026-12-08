@@ -506,6 +506,14 @@ export class SignerManager<C extends Chain> {
                     'Call wallet.useRecoveryMethod({ type: "external-wallet", address: "0x...", onSign: async (tx) => ... }) first.'
             );
         }
+        // The API lists an ML-DSA-65 recovery method by its public key only: refuse before a request is made
+        // for an approval this client cannot sign.
+        if (recovery.type === "ml-dsa-65" && !signerDescriptor.canAutoAssemble(recovery, signerDescriptorContext)) {
+            throw new Error(
+                "Cannot assemble ML-DSA-65 signer: no onSign callback available. " +
+                    'Call wallet.useRecoveryMethod({ type: "ml-dsa-65", publicKey: "<base64>", onSign: async (payload) => ... }) first.'
+            );
+        }
         const recoveryInternalConfig = signerDescriptor.buildInternalConfig(recovery, signerDescriptorContext);
         return assembleSigner(this.#chain, recoveryInternalConfig, this.#options?.deviceSignerKeyStorage);
     }

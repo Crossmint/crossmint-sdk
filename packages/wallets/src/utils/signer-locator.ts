@@ -1,6 +1,3 @@
-import { sha256 } from "@noble/hashes/sha2";
-import { bytesToHex } from "@noble/hashes/utils";
-import { Base64 } from "ox";
 import { getAddress, isAddress } from "viem";
 import type { Chain } from "../chains/chains";
 import type {
@@ -11,6 +8,7 @@ import type {
     QuorumSigner,
 } from "../signers/types";
 import type { RegisterSignerPasskeyParams } from "../api";
+import { mlDsa65SignerLocator } from "./ml-dsa-65";
 import { normalizeEmail } from "./signer-validation";
 
 const PASSKEY_LOCATOR_PREFIX = "passkey:";
@@ -68,7 +66,7 @@ export function getSignerLocator<C extends Chain>(
         return `external-wallet:${signer.address}`;
     }
     if (signer.type === "ml-dsa-65") {
-        return `ml-dsa-65:${bytesToHex(sha256(Base64.toBytes(signer.publicKey)))}`;
+        return mlDsa65SignerLocator(signer);
     }
     if (signer.type === "email" && signer.email) {
         return `email:${normalizeEmail(signer.email)}`;

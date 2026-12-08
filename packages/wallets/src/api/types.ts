@@ -34,7 +34,7 @@ import type {
     WalletsV2025ControllerSubmitApprovals2Error,
     WalletsV2025ControllerSubmitSignatureApprovals2Error,
 } from "./gen/types.gen";
-import type { SignerConfigForChain, SignerLocator } from "@/signers/types";
+import type { MlDsa65RegistrationInput, SignerConfigForChain, SignerLocator } from "@/signers/types";
 import type { Chain } from "@/chains/chains";
 
 export type CreateWalletParams = CreateWalletV2025DtoClass;
@@ -108,7 +108,13 @@ export type ApprovingMembersParam = Extract<
 >["approvingMembers"];
 
 export type RegisterSignerParams = {
-    signer: SignerLocator | RegisterSignerPasskeyParams | SignerConfigForChain<Chain> | QuorumSignerInput;
+    // API client gap: the generated types predate `ml-dsa-65`, so its registration input is typed here.
+    signer:
+        | SignerLocator
+        | RegisterSignerPasskeyParams
+        | SignerConfigForChain<Chain>
+        | QuorumSignerInput
+        | MlDsa65RegistrationInput;
     chain?: RegisterSignerChain;
     scopes?: Scope[];
     deployImmediately?: boolean;
