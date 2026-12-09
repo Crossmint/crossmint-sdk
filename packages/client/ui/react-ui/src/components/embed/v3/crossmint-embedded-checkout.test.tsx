@@ -5,6 +5,7 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { CrossmintEmbeddedCheckoutV3Props } from "@crossmint/client-sdk-base";
+import { LoggerContext } from "../../../providers/CrossmintProvider";
 import { CrossmintEmbeddedCheckout } from "./CrossmintEmbeddedCheckoutV3";
 
 const listeners: { event: string; handler: (data: unknown) => void }[] = [];
@@ -164,6 +165,46 @@ describe("<CrossmintEmbeddedCheckout />", () => {
             rerender(<CrossmintEmbeddedCheckout {...BUYER} appearance={{ variables: { borderRadius: "4px" } }} />);
 
             expect(src().searchParams.get("authRevision")).toBeNull();
+        });
+    });
+
+    describe("when the iframe never asks for credentials", () => {
+        function renderWithLogger() {
+            const logger = { error: vi.fn() };
+            render(
+                <LoggerContext.Provider value={logger as never}>
+                    <CrossmintEmbeddedCheckout {...BUYER} />
+                </LoggerContext.Provider>
+            );
+            return logger;
+        }
+
+        test("logs once, 10 seconds after the iframe loads", () => {
+            vi.useFakeTimers();
+            const logger = renderWithLogger();
+            fireEvent.load(iframe());
+
+            act(() => vi.advanceTimersByTime(9_999));
+            expect(logger.error).not.toHaveBeenCalled();
+            act(() => vi.advanceTimersByTime(60_000));
+
+            expect(logger.error).toHaveBeenCalledExactlyOnceWith("react.iframeAuth.notRequested", {
+                component: "embeddedCheckout",
+                waitedMs: 10_000,
+            });
+            expect(authErrors()).toHaveLength(1);
+        });
+
+        test("stays quiet once the iframe sends auth:required", () => {
+            vi.useFakeTimers();
+            const logger = renderWithLogger();
+            fireEvent.load(iframe());
+
+            emit("auth:required", {});
+            act(() => vi.advanceTimersByTime(60_000));
+
+            expect(logger.error).not.toHaveBeenCalled();
+            expect(authErrors()).toEqual([]);
         });
     });
 });

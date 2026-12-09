@@ -171,8 +171,44 @@ describe("<CrossmintCvcRecollection />", () => {
             for (const event of ["ui:height.changed", "cvc:complete", "cvc:error", "auth:required"]) {
                 expect(mocks.off).toHaveBeenCalledWith(`listener-id:${event}`);
             }
-            expect(mocks.off).toHaveBeenCalledTimes(4);
+            // auth:required has two listeners: the credential answer and the unanswered-iframe watch.
+            expect(mocks.off).toHaveBeenCalledTimes(5);
         });
+    });
+});
+
+describe("<CrossmintCvcRecollection /> iframe that never asks for credentials", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    test("calls onError with a retriable widget-unavailable once, 10 seconds after the iframe loads", () => {
+        const onError = vi.fn();
+        render(<CrossmintCvcRecollection {...PROPS} onError={onError} />);
+        fireEvent.load(screen.getByTitle("CVC recollection"));
+
+        act(() => vi.advanceTimersByTime(9_999));
+        expect(onError).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(60_000));
+
+        expect(onError).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ retriable: true, reason: "widget-unavailable" })
+        );
+    });
+
+    test("stays quiet once the iframe sends auth:required", () => {
+        const onError = vi.fn();
+        render(<CrossmintCvcRecollection {...PROPS} onError={onError} />);
+        fireEvent.load(screen.getByTitle("CVC recollection"));
+
+        emit("auth:required", {});
+        act(() => vi.advanceTimersByTime(60_000));
+
+        expect(onError).not.toHaveBeenCalled();
     });
 });
 

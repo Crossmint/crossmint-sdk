@@ -1,4 +1,5 @@
 import { createCrossmintApiClient } from "@/utils/createCrossmintApiClient";
+import { type AuthRequiredWatch, watchAuthRequired } from "@/utils/watchAuthRequired";
 import {
     type CrossmintPaymentMethodManagementProps,
     type CrossmintPaymentMethodManagementRef,
@@ -10,7 +11,17 @@ import {
 } from "@crossmint/client-sdk-base";
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
 import { IFRAME_AUTH_URL_FLAG, generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+    forwardRef,
+    useContext,
+    useEffect,
+    useImperativeHandle,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
+import { LoggerContext } from "../../providers/CrossmintProvider";
 import { CardFormSkeleton, SavedMethodsSkeleton } from "./CardFormSkeleton";
 
 const useCommittedLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -164,6 +175,9 @@ const PaymentMethodConnection = forwardRef<
         ready: () => Promise<void>;
     } | null>(null);
     const latestProps = useRef(props);
+    const logger = useContext(LoggerContext);
+    const latestLogger = useRef(logger);
+    const authWatch = useRef<AuthRequiredWatch | null>(null);
     const connection = useRef<{ client: PaymentMethodManagementIFrameEmitter; ready: () => Promise<void> } | null>(
         null
     );
@@ -175,6 +189,7 @@ const PaymentMethodConnection = forwardRef<
 
     useCommittedLayoutEffect(() => {
         latestProps.current = props;
+        latestLogger.current = logger;
     });
     useCommittedLayoutEffect(() => {
         setRemembered(recallFirstScreen(latestProps.current));
@@ -259,6 +274,14 @@ const PaymentMethodConnection = forwardRef<
             }
         });
         const stopAuth = provideIframeAuth(client, () => ({ jwt: latestProps.current.jwt }));
+        // The URL asks for auth:set only when a JWT exists. A reload has already loaded its document.
+        const watch = latestProps.current.jwt
+            ? watchAuthRequired({ client, component: "paymentMethodManagement", logger: latestLogger.current })
+            : null;
+        if (reloads > 0) {
+            watch?.restartAfterLoad();
+        }
+        authWatch.current = watch;
         const changeListener = client.on("payment-method:change", (event) => {
             if (connection.current === active) {
                 setOpenedOn((screen) => screen ?? openedScreen(event.mode, latestProps.current));
@@ -268,6 +291,10 @@ const PaymentMethodConnection = forwardRef<
         });
         return () => {
             stopAuth();
+            watch?.stop();
+            if (authWatch.current === watch) {
+                authWatch.current = null;
+            }
             client.off(heightListener);
             client.off(suggestionsMountListener);
             client.off(suggestionsLayoutListener);
@@ -366,6 +393,7 @@ const PaymentMethodConnection = forwardRef<
                 ref={iframe}
                 src={url}
                 onLoad={() => {
+                    authWatch.current?.restartAfterLoad();
                     setLoads((n) => n + 1);
                     if (!sawFirstLoad.current) {
                         sawFirstLoad.current = true;

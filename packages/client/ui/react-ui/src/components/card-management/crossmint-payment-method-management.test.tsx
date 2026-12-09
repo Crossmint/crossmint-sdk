@@ -30,7 +30,10 @@ vi.mock("@crossmint/client-sdk-base", async (original) => ({
         },
     }),
 }));
-vi.mock("@crossmint/client-sdk-react-base", () => ({ useCrossmint: () => ({ crossmint: mocks.crossmint }) }));
+vi.mock("@crossmint/client-sdk-react-base", async () => {
+    const { createContext } = await vi.importActual<typeof import("react")>("react");
+    return { useCrossmint: () => ({ crossmint: mocks.crossmint }), createLoggerContext: () => createContext(null) };
+});
 vi.mock("@/utils/createCrossmintApiClient", () => ({ createCrossmintApiClient: () => ({}) }));
 
 const CARD = {
@@ -568,5 +571,50 @@ describe("CrossmintPaymentMethodManagement credentials", () => {
         answer?.({});
 
         expect(mocks.send).toHaveBeenCalledWith("auth:set", { jwt: "buyer-jwt", clientSecret: undefined });
+    });
+});
+
+describe("CrossmintPaymentMethodManagement iframe that never asks for credentials", () => {
+    const authErrors = (spy: { mock: { calls: unknown[][] } }) =>
+        spy.mock.calls.filter(([message]) => String(message).includes("auth:required"));
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+        cleanup();
+        vi.useRealTimers();
+    });
+
+    test("reports once, 10 seconds after the iframe loads", () => {
+        mount();
+
+        act(() => vi.advanceTimersByTime(9_999));
+        expect(authErrors(vi.mocked(console.error))).toHaveLength(0);
+        act(() => vi.advanceTimersByTime(60_000));
+        expect(authErrors(vi.mocked(console.error))).toHaveLength(1);
+    });
+
+    test("reports 15 seconds after mount when no load was seen", () => {
+        mount({ load: false });
+
+        act(() => vi.advanceTimersByTime(14_999));
+        expect(authErrors(vi.mocked(console.error))).toHaveLength(0);
+        act(() => vi.advanceTimersByTime(1));
+        expect(authErrors(vi.mocked(console.error))).toHaveLength(1);
+    });
+
+    test("stays quiet once the iframe sends auth:required", () => {
+        mount();
+        for (const [event, listener] of mocks.on.mock.calls) {
+            if (event === "auth:required") {
+                act(() => listener({}));
+            }
+        }
+
+        act(() => vi.advanceTimersByTime(60_000));
+
+        expect(authErrors(vi.mocked(console.error))).toHaveLength(0);
     });
 });
