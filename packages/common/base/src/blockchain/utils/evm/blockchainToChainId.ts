@@ -17,7 +17,6 @@ export const BLOCKCHAIN_TO_CHAIN_ID: Record<EVMBlockchainIncludingTestnet, numbe
     "arbitrum-sepolia": 421614,
     "zora-sepolia": 999999999,
     "hypersonic-testnet": 675852,
-    chiliz: 88888,
     shape: 360,
     apechain: 33139,
     curtis: 33111,

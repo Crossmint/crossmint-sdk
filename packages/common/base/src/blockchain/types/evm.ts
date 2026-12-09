@@ -9,7 +9,6 @@ export const EVMBlockchain = {
     BASE: "base",
     ZORA: "zora",
     ARBITRUMNOVA: "arbitrumnova",
-    CHILIZ: "chiliz",
     SHAPE: "shape",
     APECHAIN: "apechain",
     FLOW: "flow",
