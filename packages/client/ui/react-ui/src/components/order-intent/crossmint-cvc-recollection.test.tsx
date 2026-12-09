@@ -7,8 +7,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { CrossmintCvcRecollectionRef } from "@crossmint/client-sdk-base";
 import { CrossmintCvcRecollection } from "./CrossmintCvcRecollection";
 
-const listeners = new Map<string, (data: unknown) => void>();
+const listeners = new Map<string, ((data: unknown) => void)[]>();
 const mocks = vi.hoisted(() => ({
+    send: vi.fn(),
     sendAction: vi.fn(),
     handshakeWithChild: vi.fn().mockResolvedValue(undefined),
     createClient: vi.fn(),
@@ -19,8 +20,11 @@ vi.mock("@crossmint/client-sdk-base", async (original) => ({
     ...(await original<typeof import("@crossmint/client-sdk-base")>()),
     createCvcRecollectionService: () => ({
         iframe: {
-            getUrl: (props: { jwt: string; paymentMethodId: string; hideSubmitButton?: boolean }) =>
-                `https://staging.crossmint.com/sdk/unstable/cvc-recollection?jwt=${props.jwt}&paymentMethodId=${props.paymentMethodId}&hidden=${props.hideSubmitButton ?? false}`,
+            getUrl: (
+                props: { jwt: string; paymentMethodId: string; hideSubmitButton?: boolean },
+                options?: { auth?: "message" }
+            ) =>
+                `https://staging.crossmint.com/sdk/unstable/cvc-recollection?auth=${options?.auth}&paymentMethodId=${props.paymentMethodId}&hidden=${props.hideSubmitButton ?? false}`,
             createClient: mocks.createClient,
         },
     }),
@@ -42,11 +46,15 @@ const PROPS = { jwt: "jwt-1", paymentMethodId: "pm_1" } as const;
 const COMPLETE = { status: "complete" } as const;
 
 function emit(event: string, data: unknown) {
-    const handler = listeners.get(event);
-    if (handler == null) {
+    const handlers = listeners.get(event);
+    if (handlers == null) {
         throw new Error(`no listener registered for ${event}`);
     }
-    act(() => handler(data));
+    act(() => {
+        for (const handler of handlers) {
+            handler(data);
+        }
+    });
 }
 
 function mount({ load = true }: { load?: boolean } = {}) {
@@ -77,10 +85,11 @@ beforeEach(() => {
         // Returns an id distinct from the event name on purpose, so the unmount test
         // fails if cleanup passes event names to off() instead of the returned ids.
         on: vi.fn((event: string, handler: (data: unknown) => void) => {
-            listeners.set(event, handler);
+            listeners.set(event, [...(listeners.get(event) ?? []), handler]);
             return `listener-id:${event}`;
         }),
         off: mocks.off,
+        send: mocks.send,
         sendAction: mocks.sendAction,
         handshakeWithChild: mocks.handshakeWithChild,
     }));
@@ -97,6 +106,20 @@ describe("<CrossmintCvcRecollection />", () => {
 
             const iframe = screen.getByTitle("CVC recollection");
             expect(iframe.getAttribute("src")).toContain("/sdk/unstable/cvc-recollection");
+            expect(new URL(iframe.getAttribute("src") ?? "").searchParams.get("auth")).toBe("message");
+        });
+    });
+
+    describe("when the iframe asks for credentials", () => {
+        test("sends the jwt over auth:set, and again on every auth:required", () => {
+            render(<CrossmintCvcRecollection {...PROPS} />);
+
+            emit("auth:required", {});
+
+            expect(mocks.send.mock.calls.filter(([event]) => event === "auth:set")).toEqual([
+                ["auth:set", { jwt: PROPS.jwt, clientSecret: undefined }],
+                ["auth:set", { jwt: PROPS.jwt, clientSecret: undefined }],
+            ]);
         });
     });
 
@@ -145,11 +168,47 @@ describe("<CrossmintCvcRecollection />", () => {
 
             unmount();
 
-            for (const event of ["ui:height.changed", "cvc:complete", "cvc:error"]) {
+            for (const event of ["ui:height.changed", "cvc:complete", "cvc:error", "auth:required"]) {
                 expect(mocks.off).toHaveBeenCalledWith(`listener-id:${event}`);
             }
-            expect(mocks.off).toHaveBeenCalledTimes(3);
+            // auth:required has two listeners: the credential answer and the unanswered-iframe watch.
+            expect(mocks.off).toHaveBeenCalledTimes(5);
         });
+    });
+});
+
+describe("<CrossmintCvcRecollection /> iframe that never asks for credentials", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    test("calls onError with a retriable widget-unavailable once, 10 seconds after the iframe loads", () => {
+        const onError = vi.fn();
+        render(<CrossmintCvcRecollection {...PROPS} onError={onError} />);
+        fireEvent.load(screen.getByTitle("CVC recollection"));
+
+        act(() => vi.advanceTimersByTime(9_999));
+        expect(onError).not.toHaveBeenCalled();
+        act(() => vi.advanceTimersByTime(60_000));
+
+        expect(onError).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ retriable: true, reason: "widget-unavailable" })
+        );
+    });
+
+    test("stays quiet once the iframe sends auth:required", () => {
+        const onError = vi.fn();
+        render(<CrossmintCvcRecollection {...PROPS} onError={onError} />);
+        fireEvent.load(screen.getByTitle("CVC recollection"));
+
+        emit("auth:required", {});
+        act(() => vi.advanceTimersByTime(60_000));
+
+        expect(onError).not.toHaveBeenCalled();
     });
 });
 
@@ -264,7 +323,7 @@ describe("CrossmintCvcRecollection ref", () => {
         mocks.sendAction.mockReturnValueOnce(firstReply.promise).mockReturnValueOnce(secondReply.promise);
         const ref = createRef<CrossmintCvcRecollectionRef>();
         render(<CrossmintCvcRecollection ref={ref} {...PROPS} hideSubmitButton onError={onError} />);
-        const retiredListener = listeners.get("cvc:error");
+        const retiredListener = listeners.get("cvc:error")?.at(-1);
         const component = ref.current;
         if (component == null) {
             throw new Error("The component ref did not mount");

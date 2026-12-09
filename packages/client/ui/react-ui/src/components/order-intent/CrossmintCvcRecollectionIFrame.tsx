@@ -1,4 +1,5 @@
 import { createCrossmintApiClient } from "@/utils/createCrossmintApiClient";
+import { type AuthRequiredWatch, watchAuthRequired } from "@/utils/watchAuthRequired";
 import {
     type CrossmintCvcRecollectionProps,
     type CrossmintCvcRecollectionRef,
@@ -7,8 +8,18 @@ import {
     createCvcRecollectionService,
 } from "@crossmint/client-sdk-base";
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
-import { generateRandomString } from "@crossmint/client-sdk-window";
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { IFRAME_AUTH_URL_FLAG, generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
+import {
+    forwardRef,
+    useContext,
+    useEffect,
+    useImperativeHandle,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
+import { LoggerContext } from "../../providers/CrossmintProvider";
 
 const useCommittedLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 // A confirm is one Basis Theory update plus the complete call.
@@ -30,15 +41,15 @@ export const CrossmintCvcRecollectionIFrame = forwardRef<CrossmintCvcRecollectio
                 }),
             [crossmint]
         );
-        const url = service.iframe.getUrl(props);
-        // The height survives a `key={url}` remount: the last reported height applies to the
+        const url = service.iframe.getUrl(props, { auth: IFRAME_AUTH_URL_FLAG.value });
+        // The height survives a remount on a new URL or JWT: the last reported height applies to the
         // new iframe until it reports its own.
         const [height, setHeight] = useState(0);
-        // Authentication and form configuration live in the URL. A committed change must
+        // Form configuration lives in the URL and the JWT goes over `auth:set`. A committed change to either must
         // retire the old window too, so its events cannot reach the next buyer's callbacks.
         return (
             <CvcConnection
-                key={url}
+                key={`${url}|${props.jwt}`}
                 ref={ref}
                 url={url}
                 service={service}
@@ -75,6 +86,9 @@ const CvcConnection = forwardRef<
         readyEpoch: number | null;
     } | null>(null);
     const latestProps = useRef(props);
+    const logger = useContext(LoggerContext);
+    const latestLogger = useRef(logger);
+    const authWatch = useRef<AuthRequiredWatch | null>(null);
     const connection = useRef<{ client: CvcRecollectionIFrameEmitter; ready: () => Promise<void> } | null>(null);
     const pending = useRef<{
         client: CvcRecollectionIFrameEmitter;
@@ -84,6 +98,7 @@ const CvcConnection = forwardRef<
 
     useCommittedLayoutEffect(() => {
         latestProps.current = props;
+        latestLogger.current = logger;
     });
 
     useCommittedLayoutEffect(() => {
@@ -135,6 +150,26 @@ const CvcConnection = forwardRef<
                 onHeightChange(height);
             }
         });
+        const stopAuth = provideIframeAuth(client, () => ({ jwt: latestProps.current.jwt }));
+        // The URL asks for auth:set only when a JWT exists. A reload has already loaded its document.
+        const watch = latestProps.current.jwt
+            ? watchAuthRequired({
+                  client,
+                  component: "cvcRecollection",
+                  logger: latestLogger.current,
+                  onMissing: () =>
+                      latestProps.current.onError?.({
+                          retriable: true,
+                          reason: "widget-unavailable",
+                          message:
+                              "The CVC recollection page did not ask for its credentials. It may not support message auth.",
+                      }),
+              })
+            : null;
+        if (reloads > 0) {
+            watch?.restartAfterLoad();
+        }
+        authWatch.current = watch;
         // cvc:complete carries an empty object; the callback deliberately receives nothing.
         const completeListener = client.on("cvc:complete", () => {
             if (connection.current === active) {
@@ -147,6 +182,11 @@ const CvcConnection = forwardRef<
             }
         });
         return () => {
+            stopAuth();
+            watch?.stop();
+            if (authWatch.current === watch) {
+                authWatch.current = null;
+            }
             client.off(heightListener);
             client.off(completeListener);
             client.off(errorListener);
@@ -225,6 +265,7 @@ const CvcConnection = forwardRef<
             ref={iframe}
             src={url}
             onLoad={() => {
+                authWatch.current?.restartAfterLoad();
                 if (!sawFirstLoad.current) {
                     sawFirstLoad.current = true;
                     return;

@@ -1,14 +1,18 @@
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
-import { lazy, useEffect, useRef, useState } from "react";
+import { lazy, useContext, useEffect, useRef, useState } from "react";
 
 import {
     type CrossmintEmbeddedCheckoutV3Props,
     type EmbeddedCheckoutV3IFrameEmitter,
     crossmintEmbeddedCheckoutV3Service,
 } from "@crossmint/client-sdk-base";
+import { IFRAME_AUTH_URL_FLAG, provideIframeAuth } from "@crossmint/client-sdk-window";
 
 import { createCrossmintApiClient } from "@/utils/createCrossmintApiClient";
+import { type AuthRequiredWatch, watchAuthRequired } from "@/utils/watchAuthRequired";
+import { useAuthRevision } from "@/hooks/useAuthRevision";
 import { useTrustCheckoutWindow } from "@/hooks/useTrustCheckoutWindow";
+import { LoggerContext } from "../../../providers/CrossmintProvider";
 import { PayerConnectionHandler } from "./crypto/PayerConnectionHandler";
 import type { PayerSupportedBlockchains } from "@crossmint/common-sdk-base";
 
@@ -43,6 +47,17 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
     const embeddedCheckoutService = crossmintEmbeddedCheckoutV3Service({ apiClient });
 
     const ref = useRef<HTMLIFrameElement>(null);
+    // A new order has no client secret yet.
+    const auth = { jwt: props.jwt, clientSecret: "clientSecret" in props ? props.clientSecret : undefined };
+    const authRevision = useAuthRevision(auth);
+    const latestAuth = useRef(auth);
+    useEffect(() => {
+        latestAuth.current = auth;
+    });
+    // The URL asks for auth:set only when a credential exists.
+    const hasCredential = Boolean(auth.jwt || auth.clientSecret);
+    const logger = useContext(LoggerContext);
+    const authWatch = useRef<AuthRequiredWatch | null>(null);
     const trustCheckoutWindow = useTrustCheckoutWindow();
 
     useEffect(() => {
@@ -65,10 +80,32 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
         if (iframeClient == null) {
             return;
         }
-        iframeClient.on("ui:height.changed", (data) => setHeight(data.height));
+        return provideIframeAuth(iframeClient, () => latestAuth.current);
+    }, [iframeClient]);
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: authRevision reloads the iframe, and the new document must ask again.
+    useEffect(() => {
+        if (iframeClient == null || !hasCredential) {
+            return;
+        }
+        const watch = watchAuthRequired({ client: iframeClient, component: "embeddedCheckout", logger });
+        authWatch.current = watch;
+        return () => {
+            watch.stop();
+            if (authWatch.current === watch) {
+                authWatch.current = null;
+            }
+        };
+    }, [iframeClient, hasCredential, authRevision, logger]);
+
+    useEffect(() => {
+        if (iframeClient == null) {
+            return;
+        }
+        const heightListener = iframeClient.on("ui:height.changed", (data) => setHeight(data.height));
 
         return () => {
-            iframeClient.off("ui:height.changed");
+            iframeClient.off(heightListener);
         };
     }, [iframeClient]);
 
@@ -90,7 +127,11 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
         <>
             <iframe
                 ref={ref}
-                src={embeddedCheckoutService.iframe.getUrl(memoizedProps.current)}
+                src={embeddedCheckoutService.iframe.getUrl(memoizedProps.current, {
+                    auth: IFRAME_AUTH_URL_FLAG.value,
+                    authRevision,
+                })}
+                onLoad={() => authWatch.current?.restartAfterLoad()}
                 id="crossmint-embedded-checkout.iframe"
                 role="crossmint-embedded-checkout.iframe"
                 allow="payment *; microphone; camera"
