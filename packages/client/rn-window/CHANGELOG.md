@@ -1,5 +1,14 @@
 # @crossmint/client-sdk-rn-window
 
+## 0.4.1
+
+### Patch Changes
+
+- a33af8a: React Native: an email or phone signer on a wallet loaded without the signer WebView now starts the WebView when it is first used, instead of failing with a TypeError from the browser-only signer iframe.
+- 8abf100: Upgrade zod from 3.22.4 to 4.6.7 (GHSA-mrhx-c7xc-m3w5).
+- Updated dependencies [8abf100]
+  - @crossmint/client-sdk-window@1.2.1
+
 ## 0.4.0
 
 ### Minor Changes
