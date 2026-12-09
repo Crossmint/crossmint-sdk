@@ -73,7 +73,9 @@ describe("protected input transport", () => {
         const schema = protectedInputOutgoingEvents["protected-input:collect"];
         const data = { requestId: "request", jwt: "buyer-jwt", apiKey: "client-key" };
         expect(schema.safeParse(data).success).toBe(true);
-        expect(schema.safeParse({ ...data, expiresAt: "2026-10-01T12:00:00+02:00" }).success).toBe(true);
+        for (const expiresAt of ["2026-10-01T12:00:00+02:00", "2026-10-01T12:00:00+0530", "2026-10-01T12:00:00+05"]) {
+            expect(schema.safeParse({ ...data, expiresAt }).success).toBe(true);
+        }
         for (const invalid of [
             { ...data, requestId: "" },
             { ...data, jwt: "" },

@@ -46,6 +46,19 @@ describe("provideIframeAuth", () => {
         expect(channel.send).toHaveBeenCalledWith("auth:set", { jwt: undefined, clientSecret: "secret-1" });
     });
 
+    test.each([
+        { name: "no credentials", auth: {} },
+        { name: "empty credentials", auth: { jwt: "", clientSecret: "" } },
+    ])("sends nothing with $name, at once or on auth:required", ({ auth }) => {
+        const { channel, requireAuth } = fakeChannel();
+
+        provideIframeAuth(channel, () => auth);
+        requireAuth();
+
+        expect(channel.on).toHaveBeenCalledWith("auth:required", expect.any(Function));
+        expect(channel.send).not.toHaveBeenCalled();
+    });
+
     test("stops answering after cleanup", () => {
         const { channel } = fakeChannel();
 
@@ -68,7 +81,8 @@ describe("iframeAuthSchema", () => {
     test.each([
         { name: "a jwt", auth: { jwt: "jwt-1" }, valid: true },
         { name: "a client secret", auth: { clientSecret: "secret-1" }, valid: true },
-        { name: "no credentials", auth: {}, valid: true },
+        { name: "both credentials", auth: { jwt: "jwt-1", clientSecret: "secret-1" }, valid: true },
+        { name: "no credentials", auth: {}, valid: false },
         { name: "an empty jwt", auth: { jwt: "" }, valid: false },
         { name: "an empty client secret", auth: { clientSecret: "" }, valid: false },
     ])("validates $name: $valid", ({ auth, valid }) => {

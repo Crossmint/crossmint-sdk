@@ -31,9 +31,9 @@ export type SendActionArgs<
     options?: SendActionOptions<IncomingEvents, R>;
 };
 
-export interface OnActionOptions<OutgoingEvents extends EventMap, R extends keyof OutgoingEvents> {
+export interface OnActionOptions<IncomingEvents extends EventMap, K extends keyof IncomingEvents> {
     timeoutMs?: number;
-    condition?: (data: z.infer<OutgoingEvents[R]>) => boolean;
+    condition?: (data: z.infer<IncomingEvents[K]>) => boolean;
 }
 export type OnActionArgs<
     IncomingEvents extends EventMap,
@@ -45,11 +45,11 @@ export type OnActionArgs<
           event: K;
           responseEvent: R;
           callback: (data: z.infer<IncomingEvents[K]>) => z.infer<OutgoingEvents[R]>;
-          options?: OnActionOptions<OutgoingEvents, R>;
+          options?: OnActionOptions<IncomingEvents, K>;
       }
     | {
           event: K;
-          options?: OnActionOptions<OutgoingEvents, R>;
+          options?: OnActionOptions<IncomingEvents, K>;
       };
 
 export class EventEmitter<IncomingEvents extends EventMap, OutgoingEvents extends EventMap> {

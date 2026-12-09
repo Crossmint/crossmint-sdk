@@ -34,6 +34,11 @@ export interface WebViewParentOptions<IncomingEvents extends EventMap, OutgoingE
      * When not provided, no automatic recovery is performed (backward compatible).
      */
     recovery?: RecoveryOptions;
+    /**
+     * Mounts the WebView and resolves once it exists. When set, a request made before the WebView is mounted
+     * mounts it and completes the handshake first, so the owner can create the WebView on first use.
+     */
+    mountWebView?: () => Promise<void>;
 }
 
 export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents extends EventMap> extends HandshakeParent<
@@ -42,6 +47,7 @@ export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents exten
 > {
     protected transport: RNWebViewTransport<OutgoingEvents>;
     private recoveryOptions?: RecoveryOptions;
+    private mountWebView?: () => Promise<void>;
     private _reconnectFlight?: Promise<void>;
 
     /**
@@ -49,13 +55,14 @@ export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents exten
      * @param options Optional EventEmitter, handshake, and recovery options
      */
     constructor(
-        webviewRef: RefObject<WebViewInstance | null>,
+        private readonly webviewRef: RefObject<WebViewInstance | null>,
         options?: WebViewParentOptions<IncomingEvents, OutgoingEvents>
     ) {
         const transport = new RNWebViewTransport<OutgoingEvents>(webviewRef);
         super(transport, options);
         this.transport = transport;
         this.recoveryOptions = options?.recovery;
+        this.mountWebView = options?.mountWebView;
     }
 
     /**
@@ -90,10 +97,19 @@ export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents exten
         return await this._reconnectFlight;
     }
 
+    private async ensureWebViewMounted(): Promise<void> {
+        if (this.webviewRef.current != null || this.mountWebView == null) {
+            return;
+        }
+        await this.mountWebView();
+        // A request sent before the page answers the handshake waits out its whole timeout.
+        await this.handshakeWithChild();
+    }
+
     /**
      * Checks if a response is an error response with a recoverable error code.
      */
-    private isRecoverableError(response: unknown): boolean {
+    private isRecoverableError(response: unknown): response is { status: "error"; code: string } {
         if (this.recoveryOptions == null) {
             return false;
         }
@@ -126,6 +142,8 @@ export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents exten
     public override async sendAction<K extends keyof OutgoingEvents, R extends keyof IncomingEvents>(
         args: SendActionArgs<IncomingEvents, OutgoingEvents, K, R>
     ): Promise<z.infer<IncomingEvents[R]>> {
+        await this.ensureWebViewMounted();
+
         const reloadWithoutRetry =
             this.recoveryOptions?.reloadWithoutRetryEvents?.includes(String(args.event)) ?? false;
 
