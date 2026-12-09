@@ -58,7 +58,7 @@ export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents exten
         private readonly webviewRef: RefObject<WebViewInstance | null>,
         options?: WebViewParentOptions<IncomingEvents, OutgoingEvents>
     ) {
-        const transport = new RNWebViewTransport<OutgoingEvents>(webviewRef);
+        const transport = new RNWebViewTransport<OutgoingEvents>(webviewRef, options?.targetOrigin);
         super(transport, options);
         this.transport = transport;
         this.recoveryOptions = options?.recovery;

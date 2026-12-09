@@ -10,9 +10,21 @@ export class RNWebViewTransport<OutgoingEvents extends EventMap = EventMap> impl
     private listeners = new Map<string, (event: SimpleMessageEvent) => void>();
     private isWebView: boolean;
     private globalListenerAttached = false;
+    private readonly targetOrigin?: string;
 
-    constructor(private webviewRef?: RefObject<WebViewInstance | null>) {
+    /**
+     * @param targetOrigin When set, a message injected into the WebView is delivered only while the page's
+     * `window.location.origin` equals it. Must be an http or https origin as the page reports it.
+     */
+    constructor(
+        private webviewRef?: RefObject<WebViewInstance | null>,
+        targetOrigin?: string
+    ) {
         this.isWebView = typeof (window as any).ReactNativeWebView !== "undefined";
+        if (targetOrigin !== undefined) {
+            assertPageOrigin(targetOrigin);
+            this.targetOrigin = targetOrigin;
+        }
     }
 
     private handleGlobalMessage = (event: MessageEvent) => {
@@ -57,7 +69,13 @@ export class RNWebViewTransport<OutgoingEvents extends EventMap = EventMap> impl
                         true;
                     })()
                 `;
-                this.webviewRef.current.injectJavaScript(script);
+                // The script runs in whatever page the WebView shows when it executes, so the origin check
+                // must run inside it: a check in React Native can pass before the page navigates away.
+                this.webviewRef.current.injectJavaScript(
+                    this.targetOrigin === undefined
+                        ? script
+                        : `if (window.location.origin === ${JSON.stringify(this.targetOrigin)}) {${script}}`
+                );
             } else {
                 console.warn("[RNTransport RN] WebView ref not available for injection");
             }
@@ -132,5 +150,25 @@ export class RNWebViewTransport<OutgoingEvents extends EventMap = EventMap> impl
         } else {
             console.error("[RNTransport RN] WebView ref not available for reload");
         }
+    }
+}
+
+// React Native's URL polyfill does not implement `origin` on every version, so match the serialized origin.
+// `window.location.origin` is lower case and omits the default port; any other spelling would never match.
+const PAGE_ORIGIN_PATTERN = /^(https?):\/\/(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::([1-9]\d{0,4}))?$/;
+const DEFAULT_PORT_BY_SCHEME: Record<string, string> = { http: "80", https: "443" };
+
+function assertPageOrigin(origin: string): void {
+    const match = PAGE_ORIGIN_PATTERN.exec(origin);
+    const scheme = match?.[1];
+    const port = match?.[2];
+    const valid =
+        scheme !== undefined &&
+        (port === undefined || (Number(port) <= 65535 && port !== DEFAULT_PORT_BY_SCHEME[scheme]));
+    if (!valid) {
+        throw new Error(
+            `[RNWebViewTransport] targetOrigin must be an http or https origin as window.location.origin reports it ` +
+                `(lower case, no path, no default port), for example "https://www.crossmint.com". Received: ${JSON.stringify(origin)}`
+        );
     }
 }
