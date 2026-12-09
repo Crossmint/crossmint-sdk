@@ -168,6 +168,19 @@ describe("<CrossmintEmbeddedCheckout />", () => {
         });
     });
 
+    describe("when unmounted", () => {
+        test("removes every listener by its returned id, not by event name", () => {
+            const { unmount } = render(<CrossmintEmbeddedCheckout {...BUYER} />);
+
+            unmount();
+
+            for (const event of ["auth:required", "ui:height.changed", "crypto:load"]) {
+                expect(mocks.off).toHaveBeenCalledWith(`listener-id:${event}`);
+            }
+            expect(mocks.off).not.toHaveBeenCalledWith("ui:height.changed");
+        });
+    });
+
     describe("when the iframe never asks for credentials", () => {
         function renderWithLogger() {
             const logger = { error: vi.fn() };
