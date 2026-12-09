@@ -7,7 +7,7 @@ import {
     createCvcRecollectionService,
 } from "@crossmint/client-sdk-base";
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
-import { generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
+import { IFRAME_AUTH_URL_FLAG, generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const useCommittedLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -30,8 +30,8 @@ export const CrossmintCvcRecollectionIFrame = forwardRef<CrossmintCvcRecollectio
                 }),
             [crossmint]
         );
-        const url = service.iframe.getUrl(props);
-        // The height survives a `key={url}` remount: the last reported height applies to the
+        const url = service.iframe.getUrl(props, { auth: IFRAME_AUTH_URL_FLAG.value });
+        // The height survives a remount on a new URL or JWT: the last reported height applies to the
         // new iframe until it reports its own.
         const [height, setHeight] = useState(0);
         // Form configuration lives in the URL and the JWT goes over `auth:set`. A committed change to either must

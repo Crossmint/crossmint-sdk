@@ -553,9 +553,10 @@ describe("CrossmintPaymentMethodManagement credentials", () => {
         cleanup();
     });
 
-    test("sends the jwt over auth:set once the iframe client exists", () => {
+    test("asks for a URL in message mode and sends the jwt over auth:set once the iframe client exists", () => {
         render(<CrossmintPaymentMethodManagement jwt="buyer-jwt" />);
 
+        expect(mocks.getUrl).toHaveBeenCalledWith(expect.objectContaining({ jwt: "buyer-jwt" }), { auth: "message" });
         expect(mocks.send).toHaveBeenCalledWith("auth:set", { jwt: "buyer-jwt", clientSecret: undefined });
     });
 

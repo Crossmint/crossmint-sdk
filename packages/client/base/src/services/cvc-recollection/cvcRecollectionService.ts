@@ -1,7 +1,6 @@
 import type { CrossmintCvcRecollectionProps } from "@/types/cvc-recollection/CrossmintCvcRecollectionProps";
 import { cvcRecollectionIncomingEvents, cvcRecollectionOutgoingEvents } from "@/types/cvc-recollection/events";
-import { appendObjectToQueryParams } from "@/utils/appendObjectToQueryParams";
-import { appendAuthViaMessage, assertNoIframeCredentials, withoutIframeCredentials } from "@/utils/iframeCredentials";
+import { type IframeAuthUrlOptions, appendIframePropsToQueryParams } from "@/utils/iframeAuthUrl";
 import { IFrameWindow } from "@crossmint/client-sdk-window";
 import type { CrossmintApiClient } from "@crossmint/common-sdk-base";
 
@@ -10,15 +9,13 @@ export type CvcRecollectionServiceProps = {
 };
 
 export function createCvcRecollectionService({ apiClient }: CvcRecollectionServiceProps) {
-    function getIFrameUrl(props: CrossmintCvcRecollectionProps) {
+    function getIFrameUrl(props: CrossmintCvcRecollectionProps, options: IframeAuthUrlOptions = {}) {
         const urlWithPath = apiClient.buildUrl("/sdk/unstable/cvc-recollection");
         const queryParams = new URLSearchParams();
 
         // appendObjectToQueryParams drops function values, so the lifecycle
         // callbacks never reach the URL.
-        appendObjectToQueryParams(queryParams, withoutIframeCredentials(props));
-        appendAuthViaMessage(queryParams);
-        assertNoIframeCredentials(queryParams);
+        appendIframePropsToQueryParams(queryParams, props, options);
 
         queryParams.append("apiKey", apiClient.crossmint.apiKey);
         queryParams.append("sdkMetadata", JSON.stringify(apiClient["internalConfig"].sdkMetadata));

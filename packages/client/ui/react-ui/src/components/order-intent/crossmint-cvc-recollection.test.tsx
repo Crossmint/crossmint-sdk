@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { CrossmintCvcRecollectionRef } from "@crossmint/client-sdk-base";
 import { CrossmintCvcRecollection } from "./CrossmintCvcRecollection";
 
-const listeners = new Map<string, (data: unknown) => void>();
+const listeners = new Map<string, ((data: unknown) => void)[]>();
 const mocks = vi.hoisted(() => ({
     send: vi.fn(),
     sendAction: vi.fn(),
@@ -20,8 +20,11 @@ vi.mock("@crossmint/client-sdk-base", async (original) => ({
     ...(await original<typeof import("@crossmint/client-sdk-base")>()),
     createCvcRecollectionService: () => ({
         iframe: {
-            getUrl: (props: { jwt: string; paymentMethodId: string; hideSubmitButton?: boolean }) =>
-                `https://staging.crossmint.com/sdk/unstable/cvc-recollection?jwt=${props.jwt}&paymentMethodId=${props.paymentMethodId}&hidden=${props.hideSubmitButton ?? false}`,
+            getUrl: (
+                props: { jwt: string; paymentMethodId: string; hideSubmitButton?: boolean },
+                options?: { auth?: "message" }
+            ) =>
+                `https://staging.crossmint.com/sdk/unstable/cvc-recollection?auth=${options?.auth}&paymentMethodId=${props.paymentMethodId}&hidden=${props.hideSubmitButton ?? false}`,
             createClient: mocks.createClient,
         },
     }),
@@ -43,11 +46,15 @@ const PROPS = { jwt: "jwt-1", paymentMethodId: "pm_1" } as const;
 const COMPLETE = { status: "complete" } as const;
 
 function emit(event: string, data: unknown) {
-    const handler = listeners.get(event);
-    if (handler == null) {
+    const handlers = listeners.get(event);
+    if (handlers == null) {
         throw new Error(`no listener registered for ${event}`);
     }
-    act(() => handler(data));
+    act(() => {
+        for (const handler of handlers) {
+            handler(data);
+        }
+    });
 }
 
 function mount({ load = true }: { load?: boolean } = {}) {
@@ -78,7 +85,7 @@ beforeEach(() => {
         // Returns an id distinct from the event name on purpose, so the unmount test
         // fails if cleanup passes event names to off() instead of the returned ids.
         on: vi.fn((event: string, handler: (data: unknown) => void) => {
-            listeners.set(event, handler);
+            listeners.set(event, [...(listeners.get(event) ?? []), handler]);
             return `listener-id:${event}`;
         }),
         off: mocks.off,
@@ -99,6 +106,7 @@ describe("<CrossmintCvcRecollection />", () => {
 
             const iframe = screen.getByTitle("CVC recollection");
             expect(iframe.getAttribute("src")).toContain("/sdk/unstable/cvc-recollection");
+            expect(new URL(iframe.getAttribute("src") ?? "").searchParams.get("auth")).toBe("message");
         });
     });
 
@@ -279,7 +287,7 @@ describe("CrossmintCvcRecollection ref", () => {
         mocks.sendAction.mockReturnValueOnce(firstReply.promise).mockReturnValueOnce(secondReply.promise);
         const ref = createRef<CrossmintCvcRecollectionRef>();
         render(<CrossmintCvcRecollection ref={ref} {...PROPS} hideSubmitButton onError={onError} />);
-        const retiredListener = listeners.get("cvc:error");
+        const retiredListener = listeners.get("cvc:error")?.at(-1);
         const component = ref.current;
         if (component == null) {
             throw new Error("The component ref did not mount");

@@ -7,7 +7,7 @@ import {
     paymentMethodManagementOutgoingEvents,
 } from "@/types/payment-method-management/events";
 import { appendObjectToQueryParams } from "@/utils/appendObjectToQueryParams";
-import { appendAuthViaMessage, assertNoIframeCredentials, withoutIframeCredentials } from "@/utils/iframeCredentials";
+import { type IframeAuthUrlOptions, appendIframePropsToQueryParams } from "@/utils/iframeAuthUrl";
 import { IFrameWindow } from "@crossmint/client-sdk-window";
 import type { CrossmintApiClient } from "@crossmint/common-sdk-base";
 
@@ -98,7 +98,7 @@ export function createPaymentMethodManagementService({ apiClient }: PaymentMetho
         return { billingDetails: { address: knownAddress } };
     }
 
-    function getIFrameUrl(props: CrossmintPaymentMethodManagementProps) {
+    function getIFrameUrl(props: CrossmintPaymentMethodManagementProps, options: IframeAuthUrlOptions = {}) {
         const defaultValues = parseDefaultValues(props.defaultValues);
         // The iframe collects no billing address by default. The SDK collects one unless the host sets
         // `address: false`, because issuers approve more cards that carry a billing address.
@@ -127,9 +127,7 @@ export function createPaymentMethodManagementService({ apiClient }: PaymentMetho
             ...(allowedModes?.length ? { allowedModes } : {}),
         };
 
-        appendObjectToQueryParams(queryParams, withoutIframeCredentials(serializableProps));
-        appendAuthViaMessage(queryParams);
-        assertNoIframeCredentials(queryParams);
+        appendIframePropsToQueryParams(queryParams, serializableProps, options);
 
         // The component never renders a submit button; the host submits via ref.submit().
         queryParams.append("hideSubmitButton", "true");

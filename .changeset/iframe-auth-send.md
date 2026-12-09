@@ -1,6 +1,9 @@
 ---
 "@crossmint/client-sdk-base": minor
-"@crossmint/client-sdk-react-ui": patch
+"@crossmint/client-sdk-react-ui": minor
 ---
 
-Payment method management, CVC recollection and embedded checkout no longer put `jwt` or `clientSecret` in their iframe URLs, where CDN and proxy logs could store them. The iframe asks for them over `postMessage` (`auth:set`). The React components send them for you. If you build the iframe yourself with `getUrl` and `createClient`, call `provideIframeAuth(client, () => ({ jwt, clientSecret }))` from `@crossmint/client-sdk-base` once the client is created.
+Payment method management, CVC recollection and embedded checkout can keep `jwt` and `clientSecret` out of their iframe URLs, where CDN and proxy logs could store them.
+
+- `client-sdk-base`: the three services' `iframe.getUrl(props, options)` take `{ auth: "message" }`. With it, the URL has no `jwt` and no `clientSecret`, and it has `auth=message` when a credential exists. Embedded checkout also takes `authRevision`. Without the option, `getUrl` returns the same URL as before, so direct callers are not affected. To move off URL credentials, pass the option and call `provideIframeAuth(client, () => ({ jwt, clientSecret }))` from `@crossmint/client-sdk-window` once the client is created.
+- `client-sdk-react-ui`: behavior change: `CrossmintPaymentMethodManagement`, `CrossmintCvcRecollection` and `CrossmintEmbeddedCheckout` use message auth. They send the credentials over `postMessage` (`auth:set`) and reload the iframe when the credentials change. A guest checkout, with no credential, loads as before.

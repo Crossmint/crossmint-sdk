@@ -9,7 +9,7 @@ import {
     paymentMethodManagementOutgoingEvents,
 } from "@crossmint/client-sdk-base";
 import { useCrossmint } from "@crossmint/client-sdk-react-base";
-import { generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
+import { IFRAME_AUTH_URL_FLAG, generateRandomString, provideIframeAuth } from "@crossmint/client-sdk-window";
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CardFormSkeleton, SavedMethodsSkeleton } from "./CardFormSkeleton";
 
@@ -55,8 +55,8 @@ export const CrossmintPaymentMethodManagementIFrame = forwardRef<
             }),
         [crossmint]
     );
-    const url = service.iframe.getUrl(props);
-    // The height survives a `key={url}` remount: the last reported height applies to the
+    const url = service.iframe.getUrl(props, { auth: IFRAME_AUTH_URL_FLAG.value });
+    // The height survives a `key={connectionKey}` remount: the last reported height applies to the
     // new iframe until it reports its own.
     const [height, setHeight] = useState(0);
     // The last state the host got. A new URL reloads the form, so a host that enabled its button on `complete`

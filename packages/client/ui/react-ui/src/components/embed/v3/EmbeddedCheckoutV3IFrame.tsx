@@ -5,11 +5,11 @@ import {
     type CrossmintEmbeddedCheckoutV3Props,
     type EmbeddedCheckoutV3IFrameEmitter,
     crossmintEmbeddedCheckoutV3Service,
-    getIframeAuth,
-    provideIframeAuth,
 } from "@crossmint/client-sdk-base";
+import { IFRAME_AUTH_URL_FLAG, provideIframeAuth } from "@crossmint/client-sdk-window";
 
 import { createCrossmintApiClient } from "@/utils/createCrossmintApiClient";
+import { useAuthRevision } from "@/hooks/useAuthRevision";
 import { useTrustCheckoutWindow } from "@/hooks/useTrustCheckoutWindow";
 import { PayerConnectionHandler } from "./crypto/PayerConnectionHandler";
 import type { PayerSupportedBlockchains } from "@crossmint/common-sdk-base";
@@ -45,9 +45,13 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
     const embeddedCheckoutService = crossmintEmbeddedCheckoutV3Service({ apiClient });
 
     const ref = useRef<HTMLIFrameElement>(null);
-    const latestAuth = useRef(getIframeAuth(props));
-    latestAuth.current = getIframeAuth(props);
-    const authRevision = useAuthRevision(latestAuth.current);
+    // A new order has no client secret yet.
+    const auth = { jwt: props.jwt, clientSecret: "clientSecret" in props ? props.clientSecret : undefined };
+    const authRevision = useAuthRevision(auth);
+    const latestAuth = useRef(auth);
+    useEffect(() => {
+        latestAuth.current = auth;
+    });
     const trustCheckoutWindow = useTrustCheckoutWindow();
 
     useEffect(() => {
@@ -102,7 +106,10 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
         <>
             <iframe
                 ref={ref}
-                src={withAuthRevision(embeddedCheckoutService.iframe.getUrl(memoizedProps.current), authRevision)}
+                src={embeddedCheckoutService.iframe.getUrl(memoizedProps.current, {
+                    auth: IFRAME_AUTH_URL_FLAG.value,
+                    authRevision,
+                })}
                 id="crossmint-embedded-checkout.iframe"
                 role="crossmint-embedded-checkout.iframe"
                 allow="payment *; microphone; camera"
@@ -138,23 +145,6 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
             <span id="crossmint-focus-target" tabIndex={-1} />
         </>
     );
-}
-
-/**
- * Counts credential changes. The credentials are no longer in the URL, so a new value would not reload the checkout on
- * its own; a reload keeps one buyer's checkout from carrying on with another buyer's session.
- */
-export function useAuthRevision(auth: { jwt?: string; clientSecret?: string }): number {
-    const key = `${auth.jwt ?? ""}|${auth.clientSecret ?? ""}`;
-    const revision = useRef({ key, count: 0 });
-    if (revision.current.key !== key) {
-        revision.current = { key, count: revision.current.count + 1 };
-    }
-    return revision.current.count;
-}
-
-export function withAuthRevision(url: string, revision: number): string {
-    return revision === 0 ? url : `${url}&authRevision=${revision}`;
 }
 
 function havePropsChanged(

@@ -22,11 +22,37 @@ describe("createCvcRecollectionService", () => {
             expect(url.pathname).toBe("/sdk/unstable/cvc-recollection");
         });
 
-        test("carries the paymentMethodId and asks for the jwt over auth:set instead of the URL", () => {
+        test("carries the jwt and paymentMethodId the hosted page needs", () => {
             const url = iframeUrl({ jwt: "jwt-1", paymentMethodId: "pm_1" });
 
-            expect(url.searchParams.get("jwt")).toBeNull();
-            expect(url.searchParams.get("auth")).toBe("message");
+            expect(url.searchParams.get("jwt")).toBe("jwt-1");
+            expect(url.searchParams.get("paymentMethodId")).toBe("pm_1");
+        });
+
+        test.each([
+            {
+                name: "without the option, the jwt stays in the URL",
+                jwt: "jwt-1",
+                options: undefined,
+                expected: { jwt: "jwt-1", auth: null },
+            },
+            {
+                name: "with auth message, the URL has the flag and no jwt",
+                jwt: "jwt-1",
+                options: { auth: "message" },
+                expected: { jwt: null, auth: "message" },
+            },
+            {
+                name: "with auth message and no jwt, the URL has no flag",
+                jwt: "",
+                options: { auth: "message" },
+                expected: { jwt: null, auth: null },
+            },
+        ] as const)("$name", ({ jwt, options, expected }) => {
+            const props = { jwt, paymentMethodId: "pm_1" } as CrossmintCvcRecollectionProps;
+            const url = new URL(createCvcRecollectionService({ apiClient }).iframe.getUrl(props, options));
+
+            expect({ jwt: url.searchParams.get("jwt"), auth: url.searchParams.get("auth") }).toEqual(expected);
             expect(url.searchParams.get("paymentMethodId")).toBe("pm_1");
         });
 
