@@ -88,7 +88,7 @@ export class HandshakeParent<IncomingEvents extends EventMap, OutgoingEvents ext
 
     // Wrap EventEmitter methods, adding handshake event types
     private _send<K extends keyof HandshakeParentEvents>(event: K, data: z.infer<HandshakeParentEvents[K]>) {
-        return super.send(event, data);
+        return super.send(event, data as unknown as z.infer<OutgoingEvents[K]>);
     }
     private _sendAction<K extends keyof HandshakeParentEvents, R extends keyof HandshakeChildEvents>(
         args: SendActionArgs<HandshakeChildEvents, HandshakeParentEvents, K, R>
@@ -96,6 +96,8 @@ export class HandshakeParent<IncomingEvents extends EventMap, OutgoingEvents ext
         return super.sendAction({
             ...args,
             options: args.options as SendActionOptions<EventMap, keyof EventMap>, // Fixes weird TS behavior when compiling
-        });
+        } as unknown as SendActionArgs<IncomingEvents, OutgoingEvents, K, R>) as unknown as Promise<
+            z.infer<HandshakeChildEvents[R]>
+        >;
     }
 }
