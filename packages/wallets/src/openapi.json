@@ -253,7 +253,6 @@
                                 "curtis",
                                 "base-sepolia",
                                 "bsc-testnet",
-                                "chiliz-spicy-testnet",
                                 "ethereum-sepolia",
                                 "hypersonic-testnet",
                                 "optimism-sepolia",
@@ -279,7 +278,6 @@
                                 "arbitrumnova",
                                 "apechain",
                                 "skale-nebula",
-                                "chiliz",
                                 "avalanche",
                                 "shape",
                                 "abstract",
@@ -427,7 +425,6 @@
                                 "curtis",
                                 "base-sepolia",
                                 "bsc-testnet",
-                                "chiliz-spicy-testnet",
                                 "ethereum-sepolia",
                                 "hypersonic-testnet",
                                 "optimism-sepolia",
@@ -453,7 +450,6 @@
                                 "arbitrumnova",
                                 "apechain",
                                 "skale-nebula",
-                                "chiliz",
                                 "avalanche",
                                 "shape",
                                 "abstract",
@@ -5985,7 +5981,6 @@
                                                                                         "curtis",
                                                                                         "base-sepolia",
                                                                                         "bsc-testnet",
-                                                                                        "chiliz-spicy-testnet",
                                                                                         "ethereum-sepolia",
                                                                                         "hypersonic-testnet",
                                                                                         "optimism-sepolia",
@@ -6011,7 +6006,6 @@
                                                                                         "arbitrumnova",
                                                                                         "apechain",
                                                                                         "skale-nebula",
-                                                                                        "chiliz",
                                                                                         "avalanche",
                                                                                         "shape",
                                                                                         "abstract",
@@ -16098,7 +16092,6 @@
                                                                             "curtis",
                                                                             "base-sepolia",
                                                                             "bsc-testnet",
-                                                                            "chiliz-spicy-testnet",
                                                                             "ethereum-sepolia",
                                                                             "hypersonic-testnet",
                                                                             "optimism-sepolia",
@@ -16124,7 +16117,6 @@
                                                                             "arbitrumnova",
                                                                             "apechain",
                                                                             "skale-nebula",
-                                                                            "chiliz",
                                                                             "avalanche",
                                                                             "shape",
                                                                             "abstract",
@@ -24249,29 +24241,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["chiliz-spicy-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["ethereum-sepolia"]
                                             },
                                             "currency": {
@@ -24779,29 +24748,6 @@
                                             "method": {
                                                 "type": "string",
                                                 "enum": ["skale-nebula"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["chiliz"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -25588,29 +25534,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["chiliz-spicy-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["ethereum-sepolia"]
                                             },
                                             "currency": {
@@ -26140,29 +26063,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["chiliz"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["avalanche"]
                                             },
                                             "currency": {
@@ -26649,7 +26549,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -26675,7 +26574,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -26768,7 +26666,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -26794,7 +26691,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -28334,7 +28230,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -28360,7 +28255,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -41174,7 +41068,6 @@
                                                     "curtis",
                                                     "base-sepolia",
                                                     "bsc-testnet",
-                                                    "chiliz-spicy-testnet",
                                                     "ethereum-sepolia",
                                                     "hypersonic-testnet",
                                                     "optimism-sepolia",
@@ -41200,7 +41093,6 @@
                                                     "arbitrumnova",
                                                     "apechain",
                                                     "skale-nebula",
-                                                    "chiliz",
                                                     "avalanche",
                                                     "shape",
                                                     "abstract",
@@ -50745,7 +50637,6 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
                                                         "optimism-sepolia",
@@ -50771,7 +50662,6 @@
                                                         "arbitrumnova",
                                                         "apechain",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -50827,7 +50717,6 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
                                                         "optimism-sepolia",
@@ -50853,7 +50742,6 @@
                                                         "arbitrumnova",
                                                         "apechain",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -50936,7 +50824,6 @@
                                                                 "curtis",
                                                                 "base-sepolia",
                                                                 "bsc-testnet",
-                                                                "chiliz-spicy-testnet",
                                                                 "ethereum-sepolia",
                                                                 "hypersonic-testnet",
                                                                 "optimism-sepolia",
@@ -50962,7 +50849,6 @@
                                                                 "arbitrumnova",
                                                                 "apechain",
                                                                 "skale-nebula",
-                                                                "chiliz",
                                                                 "avalanche",
                                                                 "shape",
                                                                 "abstract",
@@ -51217,7 +51103,6 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
                                                         "optimism-sepolia",
@@ -51243,7 +51128,6 @@
                                                         "arbitrumnova",
                                                         "apechain",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -51299,7 +51183,6 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
                                                         "optimism-sepolia",
@@ -51325,7 +51208,6 @@
                                                         "arbitrumnova",
                                                         "apechain",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -51408,7 +51290,6 @@
                                                                 "curtis",
                                                                 "base-sepolia",
                                                                 "bsc-testnet",
-                                                                "chiliz-spicy-testnet",
                                                                 "ethereum-sepolia",
                                                                 "hypersonic-testnet",
                                                                 "optimism-sepolia",
@@ -51434,7 +51315,6 @@
                                                                 "arbitrumnova",
                                                                 "apechain",
                                                                 "skale-nebula",
-                                                                "chiliz",
                                                                 "avalanche",
                                                                 "shape",
                                                                 "abstract",
@@ -51936,7 +51816,6 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
                                                         "optimism-sepolia",
@@ -51962,7 +51841,6 @@
                                                         "arbitrumnova",
                                                         "apechain",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -52049,7 +51927,6 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
                                                         "optimism-sepolia",
@@ -52075,7 +51952,6 @@
                                                         "arbitrumnova",
                                                         "apechain",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -55744,7 +55620,6 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
                                                         "optimism-sepolia",
@@ -55770,7 +55645,6 @@
                                                         "arbitrumnova",
                                                         "apechain",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -63214,7 +63088,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -63240,7 +63113,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -63322,7 +63194,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -63348,7 +63219,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -66823,7 +66693,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -66849,7 +66718,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -74717,7 +74585,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -74743,7 +74610,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -76658,7 +76524,6 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
                                             "optimism-sepolia",
@@ -76684,7 +76549,6 @@
                                             "arbitrumnova",
                                             "apechain",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -88087,8 +87951,6 @@
                                                     "bsc-testnet",
                                                     "celo",
                                                     "celo-sepolia",
-                                                    "chiliz",
-                                                    "chiliz-spicy-testnet",
                                                     "crossmint-private-testnet-ethereum",
                                                     "crossmint-private-testnet-polygon",
                                                     "curtis",

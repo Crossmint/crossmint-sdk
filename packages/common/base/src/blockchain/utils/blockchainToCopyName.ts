@@ -20,7 +20,6 @@ export const BLOCKCHAIN_TO_COPY_NAME: Record<BlockchainIncludingTestnet, string>
     zora: "Zora",
     "zora-sepolia": "Zora Sepolia",
     "hypersonic-testnet": "Hypersonic Testnet",
-    chiliz: "Chiliz",
     shape: "Shape",
     apechain: "ApeChain",
     curtis: "Curtis",
