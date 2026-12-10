@@ -818,6 +818,90 @@
                         }
                     }
                 }
+            },
+            "patch": {
+                "operationId": "WalletsV2025Controller-updateMeTransaction-2",
+                "summary": "Cancel Transaction For Authenticated User",
+                "description": "Cancels a transaction that is still awaiting approval by setting its status to `cancelled`. The transaction is kept and its status is returned by the transaction endpoints. Approvals submitted afterwards are rejected. Cancelling an already-cancelled transaction returns it unchanged.\n\n**API scope required**: `wallets:transactions.create`. Cancelling a signer change also requires `wallets.create`, the scope that requests it, and cancelling a card registration or revocation requires `wallets:cards.create` or `wallets:cards.delete`.",
+                "parameters": [
+                    {
+                        "name": "X-API-KEY",
+                        "in": "header",
+                        "description": "API key required for authentication",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "walletLocator",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateTransactionV2025DTOClass"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The transaction was cancelled.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletsTransactionV2025ResponseDTOClass"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Returns an error if the requested status is not `cancelled`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns an error if the wallet or transaction is not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Returns an error if the transaction is no longer awaiting approval",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/2025-06-09/wallets/me{walletLocator}/transactions": {
@@ -1947,6 +2031,91 @@
                     },
                     "404": {
                         "description": "Returns an error if the wallet or transaction is not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "WalletsV2025Controller-updateTransaction-2",
+                "summary": "Cancel Transaction",
+                "description": "Cancels a transaction that is still awaiting approval by setting its status to `cancelled`. The transaction is kept and its status is returned by the transaction endpoints. Approvals submitted afterwards are rejected. Cancelling an already-cancelled transaction returns it unchanged.\n\n**API scope required**: `wallets:transactions.create`. Cancelling a signer change also requires `wallets.create`, the scope that requests it, and cancelling a card registration or revocation requires `wallets:cards.create` or `wallets:cards.delete`.",
+                "parameters": [
+                    {
+                        "name": "X-API-KEY",
+                        "in": "header",
+                        "description": "API key required for authentication",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "walletLocator",
+                        "required": true,
+                        "in": "path",
+                        "description": "A wallet locator can be of the format:\n- `<walletAddress>`\n- `email:<email>:<chainType>[:<walletType>][:alias:<alias>]` (walletType defaults to 'smart')\n- `userId:<userId>:<chainType>[:<walletType>][:alias:<alias>]` (white label user example)\n- `phoneNumber:<phoneNumber>:<chainType>[:<walletType>][:alias:<alias>]`\n- `twitter:<handle>:<chainType>[:<walletType>][:alias:<alias>]`\n- `x:<handle>:<chainType>[:<walletType>][:alias:<alias>]`\n- `me:<chainType>[:<walletType>][:alias:<alias>]` (Use when calling from the client side with a client API key)\n- `chainType[:<walletType>]:alias:<alias>`",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateTransactionV2025DTOClass"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The transaction was cancelled.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletsTransactionV2025ResponseDTOClass"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Returns an error if the requested status is not `cancelled`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns an error if the wallet or transaction is not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Returns an error if the transaction is no longer awaiting approval",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -77419,6 +77588,17 @@
                         "title": "Solana smart wallet transaction response"
                     }
                 ]
+            },
+            "UpdateTransactionV2025DTOClass": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "enum": ["cancelled"],
+                        "description": "The new status. Only `cancelled` is accepted, on a transaction awaiting approval.",
+                        "type": "string"
+                    }
+                },
+                "required": ["status"]
             },
             "WalletV1Alpha2ErrorDTO": {
                 "type": "object",

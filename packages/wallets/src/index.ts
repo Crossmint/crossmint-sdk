@@ -56,6 +56,8 @@ export type {
     FundWalletResponse,
     GetBalanceResponse,
     GetTransactionResponse,
+    CancelTransactionResponse,
+    CancelTransactionSuccessResponse,
     ApproveTransactionParams,
 } from "./api/types";
 

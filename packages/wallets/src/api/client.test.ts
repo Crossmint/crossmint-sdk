@@ -1604,3 +1604,41 @@ describe("ApiClient - approveSignature()", () => {
         expect(mockGet).not.toHaveBeenCalled();
     });
 });
+
+describe("ApiClient - cancelTransaction", () => {
+    let apiClient: ApiClient;
+    let mockPatch: MockedFunction<ApiClient["patch"]>;
+
+    beforeEach(() => {
+        apiClient = createTestApiClient();
+        mockPatch = vi.spyOn(apiClient, "patch") as MockedFunction<ApiClient["patch"]>;
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it("sends PATCH with status cancelled to the transaction endpoint", async () => {
+        const mockResponse = { id: "txn-123", status: "cancelled" };
+        mockPatch.mockResolvedValue(createMockSuccessResponse(mockResponse));
+
+        const result = await apiClient.cancelTransaction(WALLET_LOCATORS.evmSmart, "txn-123");
+
+        expect(result).toEqual(mockResponse);
+        expect(mockPatch).toHaveBeenCalledWith(
+            `api/2025-06-09/wallets/${WALLET_LOCATORS.evmSmart}/transactions/txn-123`,
+            expect.objectContaining({
+                body: JSON.stringify({ status: "cancelled" }),
+            })
+        );
+    });
+
+    it("returns error body when the API rejects cancellation", async () => {
+        const errorBody = { error: true, message: "Transaction 'txn-123' is no longer awaiting approval" };
+        mockPatch.mockResolvedValue(createMockErrorResponse(errorBody, 409, "Conflict"));
+
+        const result = await apiClient.cancelTransaction(WALLET_LOCATORS.evmSmart, "txn-123");
+
+        expect(result).toEqual(errorBody);
+    });
+});
