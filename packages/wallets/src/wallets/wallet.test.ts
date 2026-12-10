@@ -377,6 +377,38 @@ describe("Wallet - transaction()", () => {
     });
 });
 
+describe("Wallet - cancel()", () => {
+    let mockApiClient: MockedApiClient;
+    let wallet: Wallet<"base-sepolia">;
+
+    beforeEach(async () => {
+        vi.clearAllMocks();
+        mockApiClient = createMockApiClient();
+        wallet = await createMockWallet("base-sepolia", mockApiClient);
+    });
+
+    it("cancels a transaction via the API client and returns the updated transaction", async () => {
+        const cancelledTx = { id: "txn-123", status: "cancelled" } as any;
+        mockApiClient.cancelTransaction.mockResolvedValue(cancelledTx);
+
+        const result = await wallet.cancel("txn-123");
+
+        expect(result).toBe(cancelledTx);
+        expect(mockApiClient.cancelTransaction).toHaveBeenCalledWith(wallet.walletLocator, "txn-123");
+    });
+
+    it("throws when the API returns an error response", async () => {
+        mockApiClient.cancelTransaction.mockResolvedValue({
+            error: true,
+            message: "Transaction 'txn-123' is no longer awaiting approval",
+        } as any);
+
+        await expect(wallet.cancel("txn-123")).rejects.toThrow(
+            "Failed to cancel transaction: \"Transaction 'txn-123' is no longer awaiting approval\""
+        );
+    });
+});
+
 describe("Wallet - send()", () => {
     let mockApiClient: MockedApiClient;
     let wallet: Wallet<"base-sepolia">;

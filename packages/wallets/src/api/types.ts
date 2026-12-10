@@ -33,6 +33,7 @@ import type {
     WalletsV2025ControllerGetTransactionsWithoutChain2Error,
     WalletsV2025ControllerSubmitApprovals2Error,
     WalletsV2025ControllerSubmitSignatureApprovals2Error,
+    WalletsV2025ControllerUpdateTransaction2Error,
 } from "./gen/types.gen";
 import type { SignerConfigForChain, SignerLocator } from "@/signers/types";
 import type { Chain } from "@/chains/chains";
@@ -57,6 +58,10 @@ export type GetTransactionResponse =
     | WalletsTransactionV2025ResponseDtoClass
     | WalletsV2025ControllerGetTransaction2Error;
 export type GetTransactionSuccessResponse = WalletsTransactionV2025ResponseDtoClass;
+export type CancelTransactionResponse =
+    | WalletsTransactionV2025ResponseDtoClass
+    | WalletsV2025ControllerUpdateTransaction2Error;
+export type CancelTransactionSuccessResponse = WalletsTransactionV2025ResponseDtoClass;
 
 export type CreateSignatureParams = CreateSignatureV2025Dto;
 export type CreateSignatureResponse =

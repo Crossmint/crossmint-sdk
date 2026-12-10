@@ -23,6 +23,7 @@ export type MockedApiClient = {
     createTransaction: MockedFunction<ApiClient["createTransaction"]>;
     createSignature: MockedFunction<ApiClient["createSignature"]>;
     getTransaction: MockedFunction<ApiClient["getTransaction"]>;
+    cancelTransaction: MockedFunction<ApiClient["cancelTransaction"]>;
     getSignature: MockedFunction<ApiClient["getSignature"]>;
     approveTransaction: MockedFunction<ApiClient["approveTransaction"]>;
     approveSignature: MockedFunction<ApiClient["approveSignature"]>;
@@ -177,6 +178,7 @@ export const createMockApiClient = (overrides: Partial<MockedApiClient> = {}): M
     createTransaction: vi.fn(),
     createSignature: vi.fn(),
     getTransaction: vi.fn(),
+    cancelTransaction: vi.fn(),
     getSignature: vi.fn(),
     approveTransaction: vi.fn(),
     approveSignature: vi.fn(),
