@@ -32,6 +32,7 @@ public class DeviceSignerModule: Module {
                     allowing: algorithms.compactMap { name -> DeviceKeyAlgorithm? in
                         switch name {
                         case "p256": .p256
+                        case "mlDsa87": .mlDSA87
                         case "mlDsa65": .mlDSA65
                         default: nil
                         }

@@ -17,7 +17,7 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   spm_dependency(s,
     url: 'https://github.com/Crossmint/crossmint-swift-sdk',
-    requirement: { kind: 'upToNextMajorVersion', minimumVersion: '1.7.0' },
+    requirement: { kind: 'upToNextMajorVersion', minimumVersion: '1.7.1' },
     products: ['CrossmintDeviceSigner']
   )
 end

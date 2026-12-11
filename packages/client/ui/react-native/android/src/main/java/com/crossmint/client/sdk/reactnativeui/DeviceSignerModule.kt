@@ -2,6 +2,7 @@ package com.crossmint.client.sdk.reactnativeui
 
 import android.util.Base64
 import com.crossmint.kotlin.devicesigner.DeviceSignerStorageFactory
+import com.crossmint.kotlin.devicesigner.internal.DeviceKeyAlgorithm
 import com.crossmint.kotlin.devicesigner.internal.DeviceSignature
 import com.crossmint.kotlin.devicesigner.internal.PostQuantumKeyStorage
 import expo.modules.kotlin.modules.Module
@@ -28,7 +29,7 @@ class DeviceSignerModule : Module() {
 
     private val postQuantumStorage
         get() = storage as? PostQuantumKeyStorage
-            ?: throw IllegalStateException("Device signer storage cannot create ML-DSA-65 keys")
+            ?: throw IllegalStateException("Device signer storage cannot create ML-DSA keys")
 
     override fun definition() = ModuleDefinition {
         Name("CrossmintDeviceSigner")
@@ -39,10 +40,9 @@ class DeviceSignerModule : Module() {
 
         AsyncFunction("generateKey") { address: String?, algorithms: List<String> ->
             runBlocking {
-                if (ML_DSA_65 in algorithms) {
-                    postQuantumStorage.generatePostQuantumKey(address).getOrThrow()
-                } else {
-                    storage.generateKey(address).getOrThrow()
+                when (val algorithm = algorithms.firstNotNullOfOrNull(ALGORITHMS_BY_NAME::get)) {
+                    null, DeviceKeyAlgorithm.P256 -> storage.generateKey(address).getOrThrow()
+                    else -> postQuantumStorage.generatePostQuantumKey(address, algorithm).getOrThrow()
                 }
             }
         }
@@ -81,13 +81,17 @@ class DeviceSignerModule : Module() {
     private fun DeviceSignature.rawBytes(): ByteArray =
         when (this) {
             is DeviceSignature.P256 -> prefixedHexBytes(r) + prefixedHexBytes(s)
-            is DeviceSignature.MlDsa65 -> bytes
+            is DeviceSignature.MlDsa -> bytes
         }
 
     private fun prefixedHexBytes(hex: String): ByteArray =
         hex.removePrefix("0x").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
     private companion object {
-        const val ML_DSA_65 = "mlDsa65"
+        val ALGORITHMS_BY_NAME = mapOf(
+            "p256" to DeviceKeyAlgorithm.P256,
+            "mlDsa87" to DeviceKeyAlgorithm.ML_DSA_87,
+            "mlDsa65" to DeviceKeyAlgorithm.ML_DSA_65,
+        )
     }
 }
