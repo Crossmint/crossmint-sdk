@@ -12,7 +12,7 @@ function bigIntOf(bytes: Buffer): bigint {
 
 describe("DeviceSignerKeyStorage", () => {
     describe("default signature()", () => {
-        test("gives r then s as 64 raw bytes that verify against the P-256 key", async () => {
+        test("gives r then s as 64 raw bytes that verify against the SHA-256 hash of the message", async () => {
             const storage = new SandboxDeviceSignerKeyStorage("sk_test");
             const publicKey = Buffer.from(await storage.generateKey({ address: ADDRESS }), "base64");
 
@@ -28,7 +28,7 @@ describe("DeviceSignerKeyStorage", () => {
                     },
                     payload: `0x${Buffer.from(MESSAGE, "base64").toString("hex")}`,
                     signature: { r: bigIntOf(signature.subarray(0, 32)), s: bigIntOf(signature.subarray(32)) },
-                    hash: false,
+                    hash: true,
                 })
             ).toBe(true);
         });
