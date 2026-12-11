@@ -1,14 +1,27 @@
 import { requireNativeModule } from "expo";
 import * as Device from "expo-device";
-import { DeviceSignerKeyStorage } from "@crossmint/wallets-sdk";
+import {
+    type BiometricPolicy,
+    type DeviceSignerBiometricOptions,
+    DeviceSignerKeyStorage,
+    InvalidWalletConfigError,
+} from "@crossmint/wallets-sdk";
 import * as signerLocatorStore from "./signerLocatorStore";
 
 interface CrossmintDeviceSignerModule {
     isAvailable(): Promise<boolean>;
-    generateKey(address: string | null): Promise<string>;
+    generateKey(
+        address: string | null,
+        biometricPolicy: BiometricPolicy,
+        biometricExpirationTime: number | null
+    ): Promise<string>;
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void>;
     getKey(address: string): Promise<string | null>;
-    hasKey(publicKeyBase64: string): Promise<boolean>;
+    hasKey(
+        publicKeyBase64: string,
+        biometricPolicy: BiometricPolicy,
+        biometricExpirationTime: number | null
+    ): Promise<boolean>;
     signMessage(address: string, message: string): Promise<{ r: string; s: string }>;
     deleteKey(address: string): Promise<void>;
     deletePendingKey(publicKeyBase64: string): Promise<void>;
@@ -33,12 +46,33 @@ function getNativeModule(): CrossmintDeviceSignerModule {
 }
 
 export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
-    constructor() {
+    private biometricOptions: DeviceSignerBiometricOptions = {};
+
+    /**
+     * @param biometricOptions - Biometric policy for the keys this storage creates. Default: `{ biometricPolicy: "none" }`.
+     */
+    constructor(biometricOptions: DeviceSignerBiometricOptions = {}) {
         super("");
+        this.setBiometricOptions(biometricOptions);
     }
 
-    generateKey(params: { address?: string }): Promise<string> {
-        return getNativeModule().generateKey(params.address ?? null);
+    /**
+     * Set the biometric policy for the keys this storage creates from now on. Keys that already exist keep theirs.
+     */
+    setBiometricOptions(biometricOptions: DeviceSignerBiometricOptions): void {
+        assertValidBiometricOptions(biometricOptions);
+        this.biometricOptions = biometricOptions;
+    }
+
+    async generateKey(params: Parameters<DeviceSignerKeyStorage["generateKey"]>[0] = {}): Promise<string> {
+        // createDeviceSigner passes no policy, so the storage's own policy applies to wallet creation and recovery
+        const options = params.biometricPolicy != null ? params : this.biometricOptions;
+        assertValidBiometricOptions(options);
+        return getNativeModule().generateKey(
+            params.address ?? null,
+            options.biometricPolicy ?? "none",
+            options.biometricExpirationTime ?? null
+        );
     }
 
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void> {
@@ -50,7 +84,12 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     }
 
     hasKey(publicKeyBase64: string): Promise<boolean> {
-        return getNativeModule().hasKey(publicKeyBase64);
+        // iOS only matches a pending key created with the same policy as this storage.
+        return getNativeModule().hasKey(
+            publicKeyBase64,
+            this.biometricOptions.biometricPolicy ?? "none",
+            this.biometricOptions.biometricExpirationTime ?? null
+        );
     }
 
     signMessage(address: string, message: string): Promise<{ r: string; s: string }> {
@@ -88,5 +127,16 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
             return `${model} (${os})`;
         }
         return model ?? os ?? "Unknown Device";
+    }
+}
+
+function assertValidBiometricOptions(options: { biometricPolicy?: BiometricPolicy; biometricExpirationTime?: number }) {
+    if (
+        options.biometricPolicy === "session" &&
+        !(Number.isFinite(options.biometricExpirationTime) && (options.biometricExpirationTime ?? 0) > 0)
+    ) {
+        throw new InvalidWalletConfigError(
+            'biometricExpirationTime must be a positive number of seconds when biometricPolicy is "session"'
+        );
     }
 }

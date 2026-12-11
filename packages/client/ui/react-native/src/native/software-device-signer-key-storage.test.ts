@@ -148,4 +148,20 @@ describe("SoftwareDeviceSignerKeyStorage", () => {
             });
         });
     });
+
+    describe("when a biometric policy is requested", () => {
+        test.each(["always", "session"] as const)("refuses to create a %s key it cannot protect", async (policy) => {
+            const params = { address: ADDRESS, biometricPolicy: policy, biometricExpirationTime: 60 } as never;
+
+            await expect(storage.generateKey(params)).rejects.toThrow(/cannot require biometrics/);
+            expect(() => storage.setBiometricOptions(params)).toThrow(/cannot require biometrics/);
+            expect(store.size).toBe(0);
+        });
+
+        test("creates the key when the policy is none", async () => {
+            const publicKey = await storage.generateKey({ address: ADDRESS, biometricPolicy: "none" });
+
+            expect(await storage.getKey(ADDRESS)).toBe(publicKey);
+        });
+    });
 });
