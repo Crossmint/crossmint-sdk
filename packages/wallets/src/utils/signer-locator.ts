@@ -1,3 +1,6 @@
+import { sha256 } from "@noble/hashes/sha2";
+import { bytesToHex } from "@noble/hashes/utils";
+import { Base64 } from "ox";
 import { getAddress, isAddress } from "viem";
 import type { Chain } from "../chains/chains";
 import type {
@@ -63,6 +66,9 @@ export function getSignerLocator<C extends Chain>(
     }
     if (signer.type === "external-wallet") {
         return `external-wallet:${signer.address}`;
+    }
+    if (signer.type === "ml-dsa-65") {
+        return `ml-dsa-65:${bytesToHex(sha256(Base64.toBytes(signer.publicKey)))}`;
     }
     if (signer.type === "email" && signer.email) {
         return `email:${normalizeEmail(signer.email)}`;

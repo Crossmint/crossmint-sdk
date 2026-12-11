@@ -4,6 +4,7 @@ import { apiKeySignerDescriptor } from "./api-key";
 import { deviceSignerDescriptor } from "./device";
 import { emailSignerDescriptor } from "./email";
 import { externalWalletSignerDescriptor } from "./external-wallet";
+import { mlDsa65SignerDescriptor } from "./ml-dsa-65";
 import { passkeySignerDescriptor } from "./passkey";
 import { phoneSignerDescriptor } from "./phone";
 import { serverSignerDescriptor } from "./server";
@@ -27,6 +28,8 @@ export function getSignerDescriptor<C extends Chain>(type: SignerDescriptor["typ
             return serverSignerDescriptor as SignerDescriptor<C>;
         case "external-wallet":
             return externalWalletSignerDescriptor as SignerDescriptor<C>;
+        case "ml-dsa-65":
+            return mlDsa65SignerDescriptor as SignerDescriptor<C>;
         default:
             throw new UnknownSignerTypeError(`Unknown signer type: ${type}`);
     }
