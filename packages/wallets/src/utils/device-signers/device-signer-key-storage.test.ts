@@ -42,8 +42,8 @@ describe("DeviceSignerKeyStorage", () => {
     });
 
     describe("a storage that creates only P-256 keys", () => {
-        const accepted: Array<DeviceKeyAlgorithm[] | undefined> = [undefined, ["p256"], ["mlDsa65", "p256"]];
-        const refused: DeviceKeyAlgorithm[][] = [["mlDsa65"], []];
+        const accepted: Array<DeviceKeyAlgorithm[] | undefined> = [undefined, ["p256"], ["mlDsa87", "mlDsa65", "p256"]];
+        const refused: DeviceKeyAlgorithm[][] = [["mlDsa87", "mlDsa65"], []];
 
         test.each(accepted.map((algorithms) => ({ algorithms })))(
             "creates a P-256 key when the request accepts $algorithms",

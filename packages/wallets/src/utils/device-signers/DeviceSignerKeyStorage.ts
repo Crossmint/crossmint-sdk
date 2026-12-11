@@ -4,9 +4,9 @@ import { type DeviceKeyAlgorithm, joinP256Signature } from "./device-keys";
  * Abstract storage interface for managing device signer key pairs.
  * Implementations handle key generation, persistence, retrieval, signing, and deletion.
  *
- * Every storage can create P-256 keys. A storage can also create ML-DSA-65 keys when the device supports them.
- * Public keys, messages, and signatures are base64 strings. The length of a public key tells you its algorithm:
- * 65 bytes for P-256 and 1952 bytes for ML-DSA-65.
+ * Every storage can create P-256 keys. A storage can also create ML-DSA-87 and ML-DSA-65 keys when the device
+ * supports them. Public keys, messages, and signatures are base64 strings. The length of a public key tells you its
+ * algorithm: 65 bytes for P-256, 2592 bytes for ML-DSA-87, and 1952 bytes for ML-DSA-65.
  */
 
 export type BiometricPolicy = "always" | "session" | "none";
@@ -35,7 +35,8 @@ export abstract class DeviceSignerKeyStorage {
      *                            the first algorithm in the list that the device supports. If omitted, the storage
      *                            creates a P-256 key. A storage that creates only P-256 keys rejects a list that does
      *                            not contain `"p256"`.
-     * @returns The public key, base64-encoded: 65 bytes for P-256 (`0x04`, then x, then y) or 1952 bytes for ML-DSA-65.
+     * @returns The public key, base64-encoded: 65 bytes for P-256 (`0x04`, then x, then y), 2592 bytes for ML-DSA-87,
+     *          or 1952 bytes for ML-DSA-65.
      */
     abstract generateKey(params: {
         address?: string;
@@ -66,20 +67,20 @@ export abstract class DeviceSignerKeyStorage {
     /**
      * Retrieve the public key for a given wallet address.
      * @param address - The wallet address whose public key to look up.
-     * @returns The base64-encoded public key (P-256 or ML-DSA-65), or `null` if no key is found for the address.
+     * @returns The base64-encoded public key (P-256, ML-DSA-87, or ML-DSA-65), or `null` if no key is found for the address.
      */
     abstract getKey(address: string): Promise<string | null>;
 
     /**
      * Check if a key with the given public key exists on this device.
-     * @param publicKeyBase64 - The base64-encoded public key to look for, P-256 or ML-DSA-65.
+     * @param publicKeyBase64 - The base64-encoded public key to look for, P-256, ML-DSA-87, or ML-DSA-65.
      * @returns `true` if the key exists on the device, `false` otherwise.
      */
     abstract hasKey(publicKeyBase64: string): Promise<boolean>;
 
     /**
      * Sign a message using the P-256 private key associated with the given wallet address.
-     * An ML-DSA-65 key cannot sign with this method, because its signature has no `r` and `s`. Use {@link signature}.
+     * An ML-DSA key cannot sign with this method, because its signature has no `r` and `s`. Use {@link signature}.
      * @param address - The wallet address whose private key to sign with.
      * @param message - The message string to sign.
      * @returns The ECDSA signature split into its `r` and `s` components, each as a hex string.
@@ -89,7 +90,8 @@ export abstract class DeviceSignerKeyStorage {
     /**
      * Sign a base64-encoded message using the key associated with the given wallet address, and get the raw signature.
      * A P-256 key signs the SHA-256 hash of the message and gives 64 bytes: r, then s.
-     * An ML-DSA-65 key signs the message bytes as they are, with an empty context, and gives 3309 bytes.
+     * An ML-DSA key signs the message bytes as they are, with an empty context. It gives 4627 bytes for ML-DSA-87 and
+     * 3309 bytes for ML-DSA-65.
      * The default implementation joins the `r` and `s` that {@link signMessage} returns. Each must be `0x` and 64 hex
      * digits.
      * @param address - The wallet address whose private key to sign with.
