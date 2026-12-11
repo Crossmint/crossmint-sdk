@@ -1,10 +1,13 @@
 package com.crossmint.client.sdk.reactnativeui
 
 import android.util.Base64
+import com.crossmint.kotlin.devicesigner.DeviceSignerError
 import com.crossmint.kotlin.devicesigner.DeviceSignerStorageFactory
 import com.crossmint.kotlin.devicesigner.internal.DeviceKeyAlgorithm
+import com.crossmint.kotlin.devicesigner.internal.DevicePublicKey
 import com.crossmint.kotlin.devicesigner.internal.DeviceSignature
 import com.crossmint.kotlin.devicesigner.internal.PostQuantumKeyStorage
+import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.runBlocking
@@ -40,10 +43,10 @@ class DeviceSignerModule : Module() {
 
         AsyncFunction("generateKey") { address: String?, algorithms: List<String> ->
             runBlocking {
-                when (val algorithm = algorithms.firstNotNullOfOrNull(ALGORITHMS_BY_NAME::get)) {
-                    null, DeviceKeyAlgorithm.P256 -> storage.generateKey(address).getOrThrow()
-                    else -> postQuantumStorage.generatePostQuantumKey(address, algorithm).getOrThrow()
-                }
+                algorithms
+                    .mapNotNull(ALGORITHMS_BY_NAME::get)
+                    .firstNotNullOfOrNull { generateKey(address, it) }
+                    ?: throw GenerateKeyFailedException(DeviceSignerError.KeyGenerationFailed)
             }
         }
 
@@ -78,6 +81,17 @@ class DeviceSignerModule : Module() {
         }
     }
 
+    private suspend fun generateKey(address: String?, algorithm: DeviceKeyAlgorithm): String? {
+        if (algorithm == DeviceKeyAlgorithm.P256) return storage.generateKey(address).getOrNull()
+        val publicKey = (storage as? PostQuantumKeyStorage)
+            ?.generatePostQuantumKey(address, algorithm)
+            ?.getOrNull()
+            ?: return null
+        if (DevicePublicKey.fromBase64(publicKey)?.algorithm == algorithm) return publicKey
+        if (address == null) storage.deletePendingKey(publicKey) else storage.deleteKey(address)
+        return null
+    }
+
     private fun DeviceSignature.rawBytes(): ByteArray =
         when (this) {
             is DeviceSignature.P256 -> prefixedHexBytes(r) + prefixedHexBytes(s)
@@ -95,3 +109,6 @@ class DeviceSignerModule : Module() {
         )
     }
 }
+
+private class GenerateKeyFailedException(cause: Throwable) :
+    CodedException("generateKey failed: $cause", cause)
