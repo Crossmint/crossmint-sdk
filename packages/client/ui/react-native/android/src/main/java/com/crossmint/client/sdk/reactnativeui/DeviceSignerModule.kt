@@ -1,6 +1,13 @@
 package com.crossmint.client.sdk.reactnativeui
 
+import android.util.Base64
+import com.crossmint.kotlin.devicesigner.DeviceSignerError
 import com.crossmint.kotlin.devicesigner.DeviceSignerStorageFactory
+import com.crossmint.kotlin.devicesigner.internal.DeviceKeyAlgorithm
+import com.crossmint.kotlin.devicesigner.internal.DevicePublicKey
+import com.crossmint.kotlin.devicesigner.internal.DeviceSignature
+import com.crossmint.kotlin.devicesigner.internal.PostQuantumKeyStorage
+import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.runBlocking
@@ -23,6 +30,10 @@ class DeviceSignerModule : Module() {
         DeviceSignerStorageFactory.create(context)
     }
 
+    private val postQuantumStorage
+        get() = storage as? PostQuantumKeyStorage
+            ?: throw IllegalStateException("Device signer storage cannot create ML-DSA keys")
+
     override fun definition() = ModuleDefinition {
         Name("CrossmintDeviceSigner")
 
@@ -30,8 +41,13 @@ class DeviceSignerModule : Module() {
             runBlocking { storage.isAvailable() }
         }
 
-        AsyncFunction("generateKey") { address: String? ->
-            runBlocking { storage.generateKey(address).getOrThrow() }
+        AsyncFunction("generateKey") { address: String?, algorithms: List<String> ->
+            runBlocking {
+                algorithms
+                    .mapNotNull(ALGORITHMS_BY_NAME::get)
+                    .firstNotNullOfOrNull { generateKey(address, it) }
+                    ?: throw GenerateKeyFailedException(DeviceSignerError.KeyGenerationFailed)
+            }
         }
 
         AsyncFunction("mapAddressToKey") { address: String, publicKeyBase64: String ->
@@ -51,6 +67,11 @@ class DeviceSignerModule : Module() {
             mapOf("r" to r, "s" to s)
         }
 
+        AsyncFunction("signature") { address: String, message: String ->
+            val signature = runBlocking { postQuantumStorage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrow() }
+            Base64.encodeToString(signature.rawBytes(), Base64.NO_WRAP)
+        }
+
         AsyncFunction("deleteKey") { address: String ->
             runBlocking { storage.deleteKey(address).getOrThrow() }
         }
@@ -59,4 +80,35 @@ class DeviceSignerModule : Module() {
             runBlocking { storage.deletePendingKey(publicKeyBase64).getOrThrow() }
         }
     }
+
+    private suspend fun generateKey(address: String?, algorithm: DeviceKeyAlgorithm): String? {
+        if (algorithm == DeviceKeyAlgorithm.P256) return storage.generateKey(address).getOrNull()
+        val publicKey = (storage as? PostQuantumKeyStorage)
+            ?.generatePostQuantumKey(address, algorithm)
+            ?.getOrNull()
+            ?: return null
+        if (DevicePublicKey.fromBase64(publicKey)?.algorithm == algorithm) return publicKey
+        if (address == null) storage.deletePendingKey(publicKey) else storage.deleteKey(address)
+        return null
+    }
+
+    private fun DeviceSignature.rawBytes(): ByteArray =
+        when (this) {
+            is DeviceSignature.P256 -> prefixedHexBytes(r) + prefixedHexBytes(s)
+            is DeviceSignature.MlDsa -> bytes
+        }
+
+    private fun prefixedHexBytes(hex: String): ByteArray =
+        hex.removePrefix("0x").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+    private companion object {
+        val ALGORITHMS_BY_NAME = mapOf(
+            "p256" to DeviceKeyAlgorithm.P256,
+            "mlDsa87" to DeviceKeyAlgorithm.ML_DSA_87,
+            "mlDsa65" to DeviceKeyAlgorithm.ML_DSA_65,
+        )
+    }
 }
+
+private class GenerateKeyFailedException(cause: Throwable) :
+    CodedException("generateKey failed: $cause", cause)

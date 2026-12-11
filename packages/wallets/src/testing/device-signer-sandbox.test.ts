@@ -27,8 +27,8 @@ describe("SandboxDeviceSignerKeyStorage", () => {
         const publicKey = publicKeyFromBase64(publicKeyBase64);
         const signature = { r: BigInt(r), s: BigInt(s) };
 
-        expect(P256.verify({ publicKey, payload: MESSAGE, signature, hash: false })).toBe(true);
-        expect(P256.verify({ publicKey, payload: `0x${"cd".repeat(32)}`, signature, hash: false })).toBe(false);
+        expect(P256.verify({ publicKey, payload: MESSAGE, signature, hash: true })).toBe(true);
+        expect(P256.verify({ publicKey, payload: `0x${"cd".repeat(32)}`, signature, hash: true })).toBe(false);
     });
 
     it("deletes a key so the address no longer resolves", async () => {

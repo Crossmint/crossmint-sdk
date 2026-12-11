@@ -25,10 +25,19 @@ public class DeviceSignerModule: Module {
             true
         }
 
-        // Generates a new P-256 key and persists it.
-        AsyncFunction("generateKey") { (address: String?) async throws -> String in
+        AsyncFunction("generateKey") { (address: String?, algorithms: [String]) async throws -> String in
             do {
-                return try await DeviceSignerModule.defaultStorage().generateKey(address: address)
+                return try await DeviceSignerModule.defaultStorage().generateKey(
+                    address: address,
+                    allowing: algorithms.compactMap { name -> DeviceKeyAlgorithm? in
+                        switch name {
+                        case "p256": .p256
+                        case "mlDsa87": .mlDSA87
+                        case "mlDsa65": .mlDSA65
+                        default: nil
+                        }
+                    }
+                ).publicKeyBase64
             } catch {
                 throw MessageException(name: "GenerateKeyFailed", message: "generateKey failed: \(error)")
             }
@@ -62,6 +71,16 @@ public class DeviceSignerModule: Module {
                 throw MessageException(name: error.code, message: error.message, code: error.code)
             } catch {
                 throw MessageException(name: "SignMessageFailed", message: "signMessage failed: \(error)")
+            }
+        }
+
+        AsyncFunction("signature") { (address: String, message: String) async throws -> String in
+            do {
+                return try await DeviceSignerModule.defaultStorage().sign(message: message, address: address).base64
+            } catch let error as DeviceSignerError {
+                throw MessageException(name: error.code, message: error.message, code: error.code)
+            } catch {
+                throw MessageException(name: "SignatureFailed", message: "signature failed: \(error)")
             }
         }
 

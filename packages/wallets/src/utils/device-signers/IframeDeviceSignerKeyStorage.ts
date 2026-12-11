@@ -101,6 +101,7 @@ export class IframeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         methodName: "deviceSignerKeyStorage.generateKey",
     })
     async generateKey(params: Parameters<DeviceSignerKeyStorage["generateKey"]>[0] = {}): Promise<string> {
+        this.requireP256(params.algorithms);
         // createDeviceSigner passes no policy, so the storage's own policy applies to wallet creation and recovery
         const { biometricPolicy, biometricExpirationTime } =
             params.biometricPolicy != null ? params : this.biometricOptions;
