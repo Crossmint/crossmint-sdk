@@ -92,6 +92,7 @@ describe("operation-poller", () => {
 
             expect(captured).toBeInstanceOf(TransactionConfirmationTimeoutError);
             expect(captured.message).toBe("Transaction confirmation timeout");
+            expect(captured.transactionId).toBe("txn-timeout");
             expect(mockApiClient.getTransaction.mock.calls.length).toBeGreaterThan(5);
         });
 
@@ -108,6 +109,7 @@ describe("operation-poller", () => {
             mockApiClient.getTransaction.mockResolvedValue({ id: "txn-short", status: "pending" } as any);
             const error = await settleError(pollTx("txn-short", { timeoutMs: 1_000 }));
             expect(error).toBeInstanceOf(TransactionConfirmationTimeoutError);
+            expect(error.transactionId).toBe("txn-short");
             expect(walletsLogger.info).toHaveBeenCalledWith("wallet.approve: waiting for transaction confirmation", {
                 transactionId: "txn-short",
                 timeoutMs: 1_000,
