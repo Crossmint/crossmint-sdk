@@ -219,5 +219,29 @@ describe("<CrossmintEmbeddedCheckout />", () => {
             expect(logger.error).not.toHaveBeenCalled();
             expect(authErrors()).toEqual([]);
         });
+
+        // Another order loads a new document with the same credentials: that document must ask too.
+        test("watches the new document when a prop other than the credentials changes the URL", () => {
+            vi.useFakeTimers();
+            const logger = { error: vi.fn() };
+            const checkout = (props: CrossmintEmbeddedCheckoutV3Props) => (
+                <LoggerContext.Provider value={logger as never}>
+                    <CrossmintEmbeddedCheckout {...props} />
+                </LoggerContext.Provider>
+            );
+            const { rerender } = render(checkout(BUYER));
+            fireEvent.load(iframe());
+            emit("auth:required", {});
+
+            rerender(checkout({ ...BUYER, orderId: "order-2" }));
+            expect(src().searchParams.get("authRevision")).toBeNull();
+            fireEvent.load(iframe());
+            act(() => vi.advanceTimersByTime(60_000));
+
+            expect(logger.error).toHaveBeenCalledExactlyOnceWith("react.iframeAuth.notRequested", {
+                component: "embeddedCheckout",
+                waitedMs: 10_000,
+            });
+        });
     });
 });

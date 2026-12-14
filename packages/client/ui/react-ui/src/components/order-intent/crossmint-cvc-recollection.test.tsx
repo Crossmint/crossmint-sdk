@@ -186,7 +186,7 @@ describe("<CrossmintCvcRecollection /> iframe that never asks for credentials", 
         vi.useRealTimers();
     });
 
-    test("calls onError with a retriable widget-unavailable once, 10 seconds after the iframe loads", () => {
+    test("calls onError with a terminal widget-unavailable once, 10 seconds after the iframe loads", () => {
         const onError = vi.fn();
         render(<CrossmintCvcRecollection {...PROPS} onError={onError} />);
         fireEvent.load(screen.getByTitle("CVC recollection"));
@@ -196,7 +196,7 @@ describe("<CrossmintCvcRecollection /> iframe that never asks for credentials", 
         act(() => vi.advanceTimersByTime(60_000));
 
         expect(onError).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({ retriable: true, reason: "widget-unavailable" })
+            expect.objectContaining({ retriable: false, reason: "widget-unavailable" })
         );
     });
 

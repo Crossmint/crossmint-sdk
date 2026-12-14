@@ -56,6 +56,10 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
     });
     // The URL asks for auth:set only when a credential exists.
     const hasCredential = Boolean(auth.jwt || auth.clientSecret);
+    const src = embeddedCheckoutService.iframe.getUrl(memoizedProps.current, {
+        auth: IFRAME_AUTH_URL_FLAG.value,
+        authRevision,
+    });
     const logger = useContext(LoggerContext);
     const authWatch = useRef<AuthRequiredWatch | null>(null);
     const trustCheckoutWindow = useTrustCheckoutWindow();
@@ -83,7 +87,7 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
         return provideIframeAuth(iframeClient, () => latestAuth.current);
     }, [iframeClient]);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: authRevision reloads the iframe, and the new document must ask again.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a new src (new credentials, a new order, any new prop) loads a new document, and that document must ask again.
     useEffect(() => {
         if (iframeClient == null || !hasCredential) {
             return;
@@ -96,7 +100,7 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
                 authWatch.current = null;
             }
         };
-    }, [iframeClient, hasCredential, authRevision, logger]);
+    }, [iframeClient, hasCredential, src, logger]);
 
     useEffect(() => {
         if (iframeClient == null) {
@@ -127,10 +131,7 @@ export function EmbeddedCheckoutV3IFrame(props: CrossmintEmbeddedCheckoutV3Props
         <>
             <iframe
                 ref={ref}
-                src={embeddedCheckoutService.iframe.getUrl(memoizedProps.current, {
-                    auth: IFRAME_AUTH_URL_FLAG.value,
-                    authRevision,
-                })}
+                src={src}
                 onLoad={() => authWatch.current?.restartAfterLoad()}
                 id="crossmint-embedded-checkout.iframe"
                 role="crossmint-embedded-checkout.iframe"

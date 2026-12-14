@@ -157,9 +157,10 @@ const CvcConnection = forwardRef<
                   client,
                   component: "cvcRecollection",
                   logger: latestLogger.current,
+                  // Not retriable: a page that never asked shows no form, so the buyer has nothing to resubmit.
                   onMissing: () =>
                       latestProps.current.onError?.({
-                          retriable: true,
+                          retriable: false,
                           reason: "widget-unavailable",
                           message:
                               "The CVC recollection page did not ask for its credentials. It may not support message auth.",
