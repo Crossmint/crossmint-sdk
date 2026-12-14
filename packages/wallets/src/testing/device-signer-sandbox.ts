@@ -1,5 +1,6 @@
 import { P256 } from "ox";
 import { DeviceSignerKeyStorage } from "../utils/device-signers/DeviceSignerKeyStorage";
+import type { DeviceKeyAlgorithm } from "../utils/device-signers/device-keys";
 
 export type SandboxDeviceSignerFailure = "key-absent" | "key-unusable" | "storage-unreadable";
 
@@ -23,8 +24,12 @@ export class SandboxDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         }
     }
 
-    async generateKey({ address }: { address?: string } = {}): Promise<string> {
+    async generateKey({
+        address,
+        algorithms,
+    }: { address?: string; algorithms?: DeviceKeyAlgorithm[] } = {}): Promise<string> {
         this.assertStorageReadable();
+        this.requireP256(algorithms);
         const privateKey = P256.randomPrivateKey();
         const publicKey = P256.getPublicKey({ privateKey });
 
@@ -83,7 +88,7 @@ export class SandboxDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
             ? (message as `0x${string}`)
             : (`0x${Buffer.from(message, "base64").toString("hex")}` as `0x${string}`);
 
-        const { r, s } = P256.sign({ payload: messageHex, hash: false, privateKey });
+        const { r, s } = P256.sign({ payload: messageHex, hash: true, privateKey });
         return {
             r: `0x${r.toString(16).padStart(64, "0")}`,
             s: `0x${s.toString(16).padStart(64, "0")}`,

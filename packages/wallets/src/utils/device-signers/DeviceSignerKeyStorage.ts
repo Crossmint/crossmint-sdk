@@ -1,6 +1,12 @@
+import { type DeviceKeyAlgorithm, joinP256Signature } from "./device-keys";
+
 /**
- * Abstract storage interface for managing P-256 (secp256r1) device signer key pairs.
+ * Abstract storage interface for managing device signer key pairs.
  * Implementations handle key generation, persistence, retrieval, signing, and deletion.
+ *
+ * Every storage can create P-256 keys. A storage can also create ML-DSA-87 and ML-DSA-65 keys when the device
+ * supports them. Public keys, messages, and signatures are base64 strings. The length of a public key tells you its
+ * algorithm: 65 bytes for P-256, 2592 bytes for ML-DSA-87, and 1952 bytes for ML-DSA-65.
  */
 
 export type BiometricPolicy = "always" | "session" | "none";
@@ -21,23 +27,31 @@ export abstract class DeviceSignerKeyStorage {
     constructor(protected readonly apiKey: string) {}
 
     /**
-     * Generate a new P-256 key pair and persist it.
+     * Generate a new key pair and persist it.
      * @param params - Key generation parameters.
      * @param params.address - Optional wallet address to associate the key with. If omitted, the key
      *                         should be stored under a temporary identifier until {@link mapAddressToKey} is called.
-     * @returns The uncompressed public key encoded as a base64 string.
+     * @param params.algorithms - The algorithms that you accept, most preferred first. The storage creates a key with
+     *                            the first algorithm in the list that the device supports. If omitted, the storage
+     *                            creates a P-256 key. A storage that creates only P-256 keys rejects a list that does
+     *                            not contain `"p256"`.
+     * @returns The public key, base64-encoded: 65 bytes for P-256 (`0x04`, then x, then y), 2592 bytes for ML-DSA-87,
+     *          or 1952 bytes for ML-DSA-65.
      */
     abstract generateKey(params: {
         address?: string;
+        algorithms?: DeviceKeyAlgorithm[];
         biometricPolicy?: Exclude<BiometricPolicy, "session">;
     }): Promise<string>;
     abstract generateKey(params: {
         address?: string;
+        algorithms?: DeviceKeyAlgorithm[];
         biometricPolicy: "session";
         biometricExpirationTime: number;
     }): Promise<string>;
     abstract generateKey(params: {
         address?: string;
+        algorithms?: DeviceKeyAlgorithm[];
         biometricPolicy?: BiometricPolicy;
         biometricExpirationTime?: number;
     }): Promise<string>;
@@ -53,19 +67,20 @@ export abstract class DeviceSignerKeyStorage {
     /**
      * Retrieve the public key for a given wallet address.
      * @param address - The wallet address whose public key to look up.
-     * @returns The base64-encoded public key, or `null` if no key is found for the address.
+     * @returns The base64-encoded public key (P-256, ML-DSA-87, or ML-DSA-65), or `null` if no key is found for the address.
      */
     abstract getKey(address: string): Promise<string | null>;
 
     /**
      * Check if a key with the given public key exists on this device.
-     * @param publicKeyBase64 - The base64-encoded public key to look for.
+     * @param publicKeyBase64 - The base64-encoded public key to look for, P-256, ML-DSA-87, or ML-DSA-65.
      * @returns `true` if the key exists on the device, `false` otherwise.
      */
     abstract hasKey(publicKeyBase64: string): Promise<boolean>;
 
     /**
-     * Sign a message using the private key associated with the given wallet address.
+     * Sign a message using the P-256 private key associated with the given wallet address.
+     * An ML-DSA key cannot sign with this method, because its signature has no `r` and `s`. Use {@link signature}.
      * @param address - The wallet address whose private key to sign with.
      * @param message - The message string to sign.
      * @returns The ECDSA signature split into its `r` and `s` components, each as a hex string.
@@ -73,10 +88,39 @@ export abstract class DeviceSignerKeyStorage {
     abstract signMessage(address: string, message: string): Promise<{ r: string; s: string }>;
 
     /**
+     * Sign a base64-encoded message using the key associated with the given wallet address, and get the raw signature.
+     * A P-256 key signs the SHA-256 hash of the message and gives 64 bytes: r, then s.
+     * An ML-DSA key signs the message bytes as they are, with an empty context. It gives 4627 bytes for ML-DSA-87 and
+     * 3309 bytes for ML-DSA-65.
+     * The default implementation joins the `r` and `s` that {@link signMessage} returns. Each must be `0x` and 64 hex
+     * digits.
+     * @param address - The wallet address whose private key to sign with.
+     * @param message - The message to sign, base64-encoded.
+     * @returns The raw signature, base64-encoded.
+     */
+    async signature(address: string, message: string): Promise<string> {
+        const { r, s } = await this.signMessage(address, message);
+        return joinP256Signature(r, s);
+    }
+
+    /**
      * Delete the key pair associated with the given wallet address.
      * @param address - The wallet address whose key pair to remove.
      */
     abstract deleteKey(address: string): Promise<void>;
+
+    /**
+     * Throw an error when `algorithms` does not contain `"p256"`. Call this first in {@link generateKey} when the
+     * storage creates only P-256 keys.
+     * @param algorithms - The algorithms that the caller accepts. If omitted, the caller accepts P-256.
+     */
+    protected requireP256(algorithms: DeviceKeyAlgorithm[] | undefined): void {
+        if (algorithms != null && !algorithms.includes("p256")) {
+            throw new Error(
+                `This device signer key storage creates only P-256 keys, but the request accepts only [${algorithms.join(", ")}]`
+            );
+        }
+    }
 
     /**
      * Start any slow setup (e.g. loading an iframe) so later calls don't wait for it. Called when a wallet

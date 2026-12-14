@@ -1,15 +1,16 @@
 import { requireNativeModule } from "expo";
 import * as Device from "expo-device";
-import { DeviceSignerKeyStorage } from "@crossmint/wallets-sdk";
+import { type DeviceKeyAlgorithm, DeviceSignerKeyStorage } from "@crossmint/wallets-sdk";
 import * as signerLocatorStore from "./signerLocatorStore";
 
 interface CrossmintDeviceSignerModule {
     isAvailable(): Promise<boolean>;
-    generateKey(address: string | null): Promise<string>;
+    generateKey(address: string | null, algorithms: DeviceKeyAlgorithm[]): Promise<string>;
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void>;
     getKey(address: string): Promise<string | null>;
     hasKey(publicKeyBase64: string): Promise<boolean>;
     signMessage(address: string, message: string): Promise<{ r: string; s: string }>;
+    signature(address: string, message: string): Promise<string>;
     deleteKey(address: string): Promise<void>;
     deletePendingKey(publicKeyBase64: string): Promise<void>;
 }
@@ -37,8 +38,8 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         super("");
     }
 
-    generateKey(params: { address?: string }): Promise<string> {
-        return getNativeModule().generateKey(params.address ?? null);
+    generateKey(params: { address?: string; algorithms?: DeviceKeyAlgorithm[] }): Promise<string> {
+        return getNativeModule().generateKey(params.address ?? null, params.algorithms ?? ["p256"]);
     }
 
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void> {
@@ -55,6 +56,10 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
 
     signMessage(address: string, message: string): Promise<{ r: string; s: string }> {
         return getNativeModule().signMessage(address, message);
+    }
+
+    signature(address: string, message: string): Promise<string> {
+        return getNativeModule().signature(address, message);
     }
 
     deleteKey(address: string): Promise<void> {
