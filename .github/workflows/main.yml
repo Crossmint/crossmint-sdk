@@ -57,7 +57,7 @@ jobs:
                   chainguard-identity: ${{ vars.CHAINGUARD_IDENTITY }}
 
             - name: Setup Node.js 24 for OIDC trusted publishing
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: "24"
                   registry-url: "https://registry.npmjs.org"
@@ -67,7 +67,7 @@ jobs:
 
             - name: Create Release Pull Request or Publish
               id: changesets
-              uses: changesets/action@e0145edc7d9d8679003495b11f87bd8ef63c0cba # v1.5.3
+              uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
               with:
                   commit: ${{ github.ref_name == 'beta' && 'Release beta packages' || 'Release packages' }}
                   title: ${{ github.ref_name == 'beta' && 'Release beta packages' || 'Release packages' }}
