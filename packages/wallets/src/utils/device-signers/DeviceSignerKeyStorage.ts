@@ -141,7 +141,8 @@ export abstract class DeviceSignerKeyStorage {
      * Keep the locator in storage that is separate from the key.
      * The default implementation does not save the locator.
      * @param address - The wallet address.
-     * @param signerLocator - The device signer locator, in the format `device:<publicKeyBase64>`.
+     * @param signerLocator - The device signer locator: `device:<publicKeyBase64>` for a P-256 key, or
+     *                        `device:<base64 of the SHA-256 hash of the public key>` for an ML-DSA-87 key.
      */
     async saveSignerLocator(_address: string, _signerLocator: string): Promise<void> {}
 

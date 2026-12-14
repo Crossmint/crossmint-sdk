@@ -45,8 +45,10 @@ test.describe("Device Signer — SDK", { tag: "@critical" }, () => {
 
         expect(desc.type).toBe("device");
         expect(desc.locator).toMatch(/^device:/);
-        expect(desc.publicKey?.x).toMatch(/^0x[a-fA-F0-9]{64}$/);
-        expect(desc.publicKey?.y).toMatch(/^0x[a-fA-F0-9]{64}$/);
+        expect(desc.publicKey).toEqual({
+            x: expect.stringMatching(/^0x[a-fA-F0-9]{64}$/),
+            y: expect.stringMatching(/^0x[a-fA-F0-9]{64}$/),
+        });
         expect(desc.name).toBe("E2E Test Device");
     });
 
