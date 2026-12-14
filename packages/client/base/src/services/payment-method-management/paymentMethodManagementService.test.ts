@@ -33,6 +33,32 @@ describe("paymentMethodManagementService.getUrl", () => {
         expect(JSON.parse(params.get("allowedPaymentMethodTypes") ?? "null")).toEqual(["bank-account-us"]);
     });
 
+    it.each([
+        {
+            name: "without the option, the jwt stays in the URL",
+            jwt: "jwt-token",
+            options: undefined,
+            expected: { jwt: "jwt-token", auth: null },
+        },
+        {
+            name: "with auth message, the URL has the flag and no jwt",
+            jwt: "jwt-token",
+            options: { auth: "message" },
+            expected: { jwt: null, auth: "message" },
+        },
+        {
+            name: "with auth message and no jwt, the URL has no flag",
+            jwt: "",
+            options: { auth: "message" },
+            expected: { jwt: null, auth: null },
+        },
+    ] as const)("$name", ({ jwt, options, expected }) => {
+        const params = new URL(makeService().iframe.getUrl({ jwt, locale: "fr-CA" }, options)).searchParams;
+
+        expect({ jwt: params.get("jwt"), auth: params.get("auth") }).toEqual(expected);
+        expect(params.get("locale")).toBe("fr-CA");
+    });
+
     it("preserves a multi-entry allowedPaymentMethodTypes array through the query param", () => {
         const service = makeService();
 
