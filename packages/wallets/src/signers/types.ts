@@ -313,12 +313,15 @@ export type BaseSignResult = {
     signature: string;
 };
 
-export type DeviceSignResult = {
-    signature: {
-        r: string;
-        s: string;
-    };
-};
+/** A device signer's signature: `r` and `s` for a P-256 key, or `0x` and the hex of the raw signature for an ML-DSA key. */
+export type DeviceSignResult =
+    | {
+          signature: {
+              r: string;
+              s: string;
+          };
+      }
+    | { signature: `0x${string}` };
 
 export type PasskeySignResult = {
     signature: {

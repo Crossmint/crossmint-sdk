@@ -10,6 +10,7 @@ import type { ExternalWalletInternalSignerConfig, InternalSignerConfig, SignerAd
 import { StellarExternalWalletSigner } from "./stellar-external-wallet";
 import { DeviceSigner } from "./device";
 import type { DeviceSignerKeyStorage } from "../utils/device-signers/DeviceSignerKeyStorage";
+import { findLocalDeviceKey } from "../utils/device-signers/device-keys";
 import { WalletCreationError } from "@/utils/errors";
 
 export function assembleSigner<C extends Chain>(
@@ -59,12 +60,7 @@ export async function tryAssembleLocalDeviceSigner<C extends Chain>(
     address: string,
     deviceSignerKeyStorage: DeviceSignerKeyStorage
 ): Promise<SignerAdapter | null> {
-    if (!locator.startsWith("device:")) {
-        return null;
-    }
-    const publicKeyBase64 = locator.replace("device:", "");
-    const hasKey = await deviceSignerKeyStorage.hasKey(publicKeyBase64);
-    if (!hasKey) {
+    if ((await findLocalDeviceKey(deviceSignerKeyStorage, locator, address)) == null) {
         return null;
     }
     return assembleSigner(

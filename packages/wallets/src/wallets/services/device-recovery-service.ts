@@ -16,6 +16,7 @@ import {
 } from "../../signers/types";
 import { DeviceSignerNotSupportedError, SignerLimitExceededError, WalletNotAvailableError } from "../../utils/errors";
 import { createDeviceSigner } from "@/utils/device-signers";
+import { deviceKeyLocator, findLocalDeviceKey, parseDeviceLocator } from "@/utils/device-signers/device-keys";
 import type { DeviceSignerKeyStorage } from "@/utils/device-signers/DeviceSignerKeyStorage";
 import { walletsLogger } from "../../logger";
 import type { Signer as APISigner } from "../../api";
@@ -229,11 +230,13 @@ export class DeviceRecoveryService<C extends Chain> {
                 this.#signerManager.setActiveSigner(matchedSigner);
                 this.#status = "resolved";
                 const staleRemoval = await this.#replaceSavedSignerLocator(matchedSigner.locator(), approvingMembers);
-                const publicKeyBase64 = matchedSigner.locator().replace("device:", "");
-                try {
-                    await deviceSignerKeyStorage.mapAddressToKey(this.#walletAddress, publicKeyBase64);
-                } catch (error) {
-                    walletsLogger.warn("wallet.recover.mapAddressToKey.error", { error });
+                const locatorId = parseDeviceLocator(matchedSigner.locator());
+                if (locatorId?.kind === "publicKey") {
+                    try {
+                        await deviceSignerKeyStorage.mapAddressToKey(this.#walletAddress, locatorId.publicKeyBase64);
+                    } catch (error) {
+                        walletsLogger.warn("wallet.recover.mapAddressToKey.error", { error });
+                    }
                 }
                 return staleRemoval;
             }
@@ -576,7 +579,7 @@ export class DeviceRecoveryService<C extends Chain> {
 
         const existingKey = await deviceSignerKeyStorage.getKey(this.#walletAddress);
         if (existingKey != null) {
-            config.locator = `device:${existingKey}`;
+            config.locator = deviceKeyLocator(existingKey);
             this.#status = "unknown";
             return;
         }
@@ -588,9 +591,12 @@ export class DeviceRecoveryService<C extends Chain> {
                 : await this.#signers();
         const deviceSigners = existingSigners.filter((s) => s.locator.startsWith("device:"));
         for (const walletSigner of deviceSigners) {
-            const publicKeyBase64 = walletSigner.locator.replace("device:", "");
-            const hasKey = await deviceSignerKeyStorage.hasKey(publicKeyBase64);
-            if (hasKey) {
+            const publicKeyBase64 = await findLocalDeviceKey(
+                deviceSignerKeyStorage,
+                walletSigner.locator,
+                this.#walletAddress
+            );
+            if (publicKeyBase64 != null) {
                 await deviceSignerKeyStorage.mapAddressToKey(this.#walletAddress, publicKeyBase64);
                 config.locator = walletSigner.locator;
                 this.#status = "unknown";

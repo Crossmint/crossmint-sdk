@@ -1,12 +1,23 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { Wallet } from "../wallet";
 import { createDeviceSigner } from "../../utils/device-signers/createDeviceSigner";
 import { SandboxDeviceSignerKeyStorage } from "../../testing/device-signer-sandbox";
+import { tryAssembleLocalDeviceSigner } from "../../signers";
 import { createMockApiClient, createMockSigner } from "./test-helpers";
 import type { ApiClient } from "../../api";
 
 const WALLET_ADDRESS = "0x1234567890123456789012345678901234567890";
 const MESSAGE = `0x${"cd".repeat(32)}`;
+const OTHER_ADDRESS = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
+const PAYLOAD_HASH_BASE64 = Buffer.alloc(32, 7).toString("base64");
+
+async function storageWithMlDsa87Key() {
+    const storage = new SandboxDeviceSignerKeyStorage("sk_test", undefined, { createsMlDsa87: true });
+    const publicKey = await storage.generateKey({ address: WALLET_ADDRESS, algorithms: ["mlDsa87", "p256"] });
+    const locator = `device:${createHash("sha256").update(Buffer.from(publicKey, "base64")).digest("base64")}`;
+    return { storage, locator };
+}
 
 function makeDeviceWallet(storage: SandboxDeviceSignerKeyStorage) {
     return new Wallet(
@@ -129,5 +140,35 @@ describe("device signer sandbox — SDK integration (no network, no real frame)"
         const newSigner = createMockSigner("external-wallet", "base-sepolia");
 
         await expect(wallet.addSigner(newSigner)).rejects.toThrow(/supports at most \d+ combined/);
+    });
+
+    describe("with an ML-DSA-87 device key", () => {
+        it("selects the signer under the key's hash locator and signs with 0x and the hex of the raw signature", async () => {
+            const { storage, locator } = await storageWithMlDsa87Key();
+            const wallet = makeDeviceWallet(storage);
+
+            await wallet.useSigner({ type: "device" });
+            const result = await wallet.signer?.signMessage(PAYLOAD_HASH_BASE64);
+
+            expect(wallet.signer?.locator()).toBe(locator);
+            expect(result?.signature).toMatch(/^0x[0-9a-f]{9254}$/);
+        });
+
+        it("finds the local key for the hash locator through the key mapped to the wallet", async () => {
+            const { storage, locator } = await storageWithMlDsa87Key();
+
+            const signer = await tryAssembleLocalDeviceSigner("stellar", locator, WALLET_ADDRESS, storage);
+
+            expect(signer?.locator()).toBe(locator);
+        });
+
+        it("finds no local key for the hash locator when the wallet maps another key", async () => {
+            const { storage, locator } = await storageWithMlDsa87Key();
+            await storage.generateKey({ address: OTHER_ADDRESS });
+
+            const signer = await tryAssembleLocalDeviceSigner("stellar", locator, OTHER_ADDRESS, storage);
+
+            expect(signer).toBeNull();
+        });
     });
 });
