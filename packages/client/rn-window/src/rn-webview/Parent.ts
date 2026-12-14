@@ -39,6 +39,14 @@ export interface WebViewParentOptions<IncomingEvents extends EventMap, OutgoingE
      * mounts it and completes the handshake first, so the owner can create the WebView on first use.
      */
     mountWebView?: () => Promise<void>;
+    /**
+     * The origin of the page that may receive this parent's messages, in the form `window.location.origin` reports:
+     * `http` or `https`, lower case, no path, no default port. When set, each message injected into the WebView is
+     * delivered only while the page is on that origin, and the constructor throws for a value in any other form.
+     * It filters messages sent to the page only; messages from the page are not checked against it. When not set,
+     * a message reaches whatever page the WebView shows.
+     */
+    targetOrigin?: string;
 }
 
 export class WebViewParent<IncomingEvents extends EventMap, OutgoingEvents extends EventMap> extends HandshakeParent<

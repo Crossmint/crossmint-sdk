@@ -84,6 +84,9 @@ describe("WebViewParent message injection", () => {
             "http://localhost:3000",
             "https://example.com:8443",
             "http://[::1]:8080",
+            // A fully qualified host name keeps its trailing dot in `window.location.origin`.
+            "https://checkout.example.com.",
+            "https://checkout.example.com.:8443",
         ])("accepts the origin %s", (targetOrigin) => {
             expect(sendPing(targetOrigin)).toContain(`window.location.origin === ${JSON.stringify(targetOrigin)}`);
         });
@@ -94,6 +97,8 @@ describe("WebViewParent message injection", () => {
             ["a path", "https://www.crossmint.com/embed"],
             ["a query", "https://www.crossmint.com?x=1"],
             ["a non-http scheme", "ftp://www.crossmint.com"],
+            ["a host that is only a dot", "https://."],
+            ["two trailing dots", "https://www.crossmint.com.."],
             ["an upper case host", "https://WWW.crossmint.com"],
             ["the https default port", "https://www.crossmint.com:443"],
             ["the http default port", "http://www.crossmint.com:80"],

@@ -155,7 +155,8 @@ export class RNWebViewTransport<OutgoingEvents extends EventMap = EventMap> impl
 
 // React Native's URL polyfill does not implement `origin` on every version, so match the serialized origin.
 // `window.location.origin` is lower case and omits the default port; any other spelling would never match.
-const PAGE_ORIGIN_PATTERN = /^(https?):\/\/(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::([1-9]\d{0,4}))?$/;
+// It keeps the trailing dot of a fully qualified host name (`https://example.com.`), so the pattern allows one.
+const PAGE_ORIGIN_PATTERN = /^(https?):\/\/(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*\.?|\[[0-9a-f:.]+\])(?::([1-9]\d{0,4}))?$/;
 const DEFAULT_PORT_BY_SCHEME: Record<string, string> = { http: "80", https: "443" };
 
 function assertPageOrigin(origin: string): void {
