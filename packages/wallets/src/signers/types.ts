@@ -45,6 +45,15 @@ export type ExternalWalletRegistrationConfig = {
     address: string;
 };
 
+/** A Stellar signer whose ML-DSA-65 key the client holds; `createMlDsa65Signer` builds one from a local key. */
+export type MlDsa65SignerConfig = {
+    type: "ml-dsa-65";
+    /** The public key, base64 of its 1,952 bytes. */
+    publicKey: string;
+    /** Gets the base64 approval payload; returns the base64 ML-DSA-65 signature of its bytes, empty context. */
+    onSign: (payload: string) => Promise<string>;
+};
+
 ////////////////////////////////////////////////////////////
 // Signer configs
 ////////////////////////////////////////////////////////////
@@ -173,7 +182,10 @@ const QUORUM_MEMBER_TYPES = ["email", "phone", "external-wallet", "server", "pas
 
 export type QuorumMemberType = (typeof QUORUM_MEMBER_TYPES)[number];
 
-export type QuorumMemberLocator = Exclude<SignerLocator, QuorumLocator | DeviceSignerLocator | ApiKeySignerLocator>;
+export type QuorumMemberLocator = Exclude<
+    SignerLocator,
+    QuorumLocator | DeviceSignerLocator | ApiKeySignerLocator | MlDsa65SignerLocator
+>;
 
 export function isQuorumMemberLocator(locator: string): locator is QuorumMemberLocator {
     const { type, value } = parseSignerLocator(locator);
@@ -289,6 +301,10 @@ export type ExternalWalletInternalSignerConfig<C extends Chain> = ExternalWallet
     locator: ExternalWalletSignerLocator;
 };
 
+export type MlDsa65InternalSignerConfig = MlDsa65SignerConfig & {
+    locator: MlDsa65SignerLocator;
+};
+
 export type ServerInternalSignerConfig = {
     type: "server";
     /** The derived chain-specific private key bytes */
@@ -304,7 +320,8 @@ export type InternalSignerConfig<C extends Chain> =
     | ApiKeyInternalSignerConfig
     | ExternalWalletInternalSignerConfig<C>
     | DeviceInternalSignerConfig
-    | ServerInternalSignerConfig;
+    | ServerInternalSignerConfig
+    | MlDsa65InternalSignerConfig;
 
 ////////////////////////////////////////////////////////////
 // Signers
@@ -338,7 +355,13 @@ export type DeviceSignerConfig = {
 export type SignerConfigForChain<C extends Chain> = C extends SolanaChain
     ? EmailSignerConfig | PhoneSignerConfig | PasskeySignerConfig | BaseSignerConfig<C> | DeviceSignerConfig
     : C extends StellarChain
-      ? EmailSignerConfig | PhoneSignerConfig | PasskeySignerConfig | BaseSignerConfig<C> | DeviceSignerConfig
+      ?
+            | EmailSignerConfig
+            | PhoneSignerConfig
+            | PasskeySignerConfig
+            | BaseSignerConfig<C>
+            | DeviceSignerConfig
+            | MlDsa65SignerConfig
       : EmailSignerConfig | PhoneSignerConfig | PasskeySignerConfig | BaseSignerConfig<C> | DeviceSignerConfig;
 
 /** A passkey member, given by its registered credential: the SDK creates no passkey for a member. */
@@ -386,6 +409,8 @@ export type DeviceSignerLocator = `device:${string}`;
 export type ExternalWalletSignerLocator = `external-wallet:${string}`;
 export type ApiKeySignerLocator = "api-key" | `api-key:${string}`;
 export type ServerSignerLocator = `server:${string}`;
+/** `ml-dsa-65:` and the lowercase hex sha256 of the public key, the 32 bytes the wallet contract keys the signer by. */
+export type MlDsa65SignerLocator = `ml-dsa-65:${string}`;
 
 export type SignerLocator =
     | EmailSignerLocator
@@ -395,6 +420,7 @@ export type SignerLocator =
     | ExternalWalletSignerLocator
     | ApiKeySignerLocator
     | ServerSignerLocator
+    | MlDsa65SignerLocator
     | QuorumLocator;
 
 ////////////////////////////////////////////////////////////
@@ -408,6 +434,7 @@ type SignResultMap = {
     server: BaseSignResult;
     passkey: PasskeySignResult;
     device: DeviceSignResult;
+    "ml-dsa-65": BaseSignResult;
 };
 
 export interface SignerAdapter<T extends keyof SignResultMap = keyof SignResultMap> {

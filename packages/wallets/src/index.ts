@@ -141,6 +141,8 @@ export type {
     ApiKeySignerLocator,
     SolanaExternalWalletSignerConfig,
     StellarExternalWalletSignerConfig,
+    MlDsa65SignerConfig,
+    MlDsa65SignerLocator,
     ExportableSignerAdapter,
     ExportSignerTEEConnection,
 } from "./signers/types";
@@ -148,6 +150,9 @@ export type {
 // Server signer
 export { createServerSigner } from "./utils/server-signers";
 export type { CreateServerSignerParams, ServerSigner } from "./utils/server-signers";
+
+// ML-DSA-65 signer
+export { createMlDsa65Signer } from "./utils/create-ml-dsa-65-signer";
 
 // Device Signer Key Storage Interface
 export { DeviceSignerKeyStorage, IframeDeviceSignerKeyStorage, createDeviceSigner } from "./utils/device-signers";

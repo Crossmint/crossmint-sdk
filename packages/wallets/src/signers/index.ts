@@ -8,9 +8,10 @@ import { SolanaApiKeySigner } from "./solana-api-key";
 import type { Chain, EVMChain, SolanaChain, StellarChain } from "../chains/chains";
 import type { ExternalWalletInternalSignerConfig, InternalSignerConfig, SignerAdapter, SignerLocator } from "./types";
 import { StellarExternalWalletSigner } from "./stellar-external-wallet";
+import { StellarMlDsa65Signer } from "./stellar-ml-dsa-65";
 import { DeviceSigner } from "./device";
 import type { DeviceSignerKeyStorage } from "../utils/device-signers/DeviceSignerKeyStorage";
-import { WalletCreationError } from "@/utils/errors";
+import { InvalidSignerError, WalletCreationError } from "@/utils/errors";
 
 export function assembleSigner<C extends Chain>(
     chain: C,
@@ -41,6 +42,12 @@ export function assembleSigner<C extends Chain>(
 
         case "server":
             return assembleServerSigner(chain, config);
+
+        case "ml-dsa-65":
+            if (chain !== "stellar") {
+                throw new InvalidSignerError("ML-DSA-65 signers are supported on Stellar only");
+            }
+            return new StellarMlDsa65Signer(config);
 
         case "passkey":
             return new PasskeySigner(config);

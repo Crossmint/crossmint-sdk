@@ -27,7 +27,7 @@ export interface SignerDescriptorContext<C extends Chain> {
 }
 
 export interface SignerDescriptor<C extends Chain = Chain> {
-    readonly type: "email" | "phone" | "passkey" | "device" | "api-key" | "server" | "external-wallet";
+    readonly type: "email" | "phone" | "passkey" | "device" | "api-key" | "server" | "external-wallet" | "ml-dsa-65";
     validateConfig(config: SignerConfigForChain<C>): void;
     buildInternalConfig(
         config: SignerConfigForChain<C> | ApiSourcedServerSignerConfig,
