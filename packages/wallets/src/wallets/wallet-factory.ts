@@ -43,7 +43,13 @@ import { getSignerLocator } from "../utils/signer-locator";
 import { createPasskeyCredential } from "../signers/passkey";
 import { deriveServerSignerDetails, deriveServerSignerCandidates } from "../signers/server";
 import type { DeviceSignerKeyStorage } from "@/utils/device-signers/DeviceSignerKeyStorage";
-import { createDeviceSigner } from "@/utils/device-signers";
+import {
+    type DeviceKey,
+    type DeviceKeyAlgorithm,
+    deviceKeyApiPublicKey,
+    deviceKeyLocator,
+    parseDeviceKey,
+} from "@/utils/device-signers/device-keys";
 
 const SIGNER_MISMATCH_ERROR =
     "When 'signers' is provided to a method that may fetch an existing wallet, each specified signer must exist in that wallet's configuration.";
@@ -71,6 +77,8 @@ type BuiltSigner = { signer: string } | RegisterSignerParams | { signer: Passkey
  * the `adminSigner` field.
  */
 type RecoveryRequestConfig = { adminSigner: ResolvedRecoverySigner } | { recoveryMethods: ResolvedRecoverySigner[] };
+
+const STELLAR_DEVICE_KEY_ALGORITHMS: DeviceKeyAlgorithm[] = ["mlDsa87", "p256"];
 
 /** Mirrors `RecoverySignerConfigFor`: a device key lives on one device, so it can never recover a wallet. */
 function canBeRecoveryMethod(type: string): boolean {
@@ -192,7 +200,7 @@ export class WalletFactory {
         const signersToRegister = didAutoInjectDeviceSigner
             ? [...explicitSigners, { type: "device" } as SignerConfigForChain<C>]
             : explicitSigners;
-        const builtSigners = await this.registerSigners(
+        const { builtSigners, generatedDeviceKey } = await this.registerSigners(
             signersToRegister,
             validatedArgs.chain,
             validatedArgs.options?.deviceSignerKeyStorage,
@@ -236,7 +244,29 @@ export class WalletFactory {
             address: walletResponse.address,
         });
 
+        const deviceSignerKeyStorage = validatedArgs.options?.deviceSignerKeyStorage;
+        if (generatedDeviceKey != null && deviceSignerKeyStorage != null) {
+            await this.mapGeneratedDeviceKey(walletResponse, generatedDeviceKey, deviceSignerKeyStorage);
+        }
+
         return await this.createWalletInstance(walletResponse, validatedArgs);
+    }
+
+    private async mapGeneratedDeviceKey(
+        walletResponse: GetWalletSuccessResponse,
+        deviceKey: DeviceKey,
+        deviceSignerKeyStorage: DeviceSignerKeyStorage
+    ): Promise<void> {
+        const locator = deviceKeyLocator(deviceKey.publicKeyBase64);
+        const delegatedSigners = (walletResponse.config as SmartWalletConfig).delegatedSigners ?? [];
+        if (!delegatedSigners.some((signer) => signer.locator === locator)) {
+            return;
+        }
+        try {
+            await deviceSignerKeyStorage.mapAddressToKey(walletResponse.address, deviceKey.publicKeyBase64);
+        } catch (error) {
+            walletsLogger.warn("walletFactory.createWallet.mapAddressToKey.error", { error });
+        }
     }
 
     /** Creates the smart wallet, retrying once without the auto-injected device signer if the provider rejects it. */
@@ -720,20 +750,38 @@ export class WalletFactory {
         chain?: C,
         deviceSignerKeyStorage?: DeviceSignerKeyStorage,
         passkeyProvider?: PasskeyProvider
-    ): Promise<Array<BuiltSigner>> {
-        const registered: Array<BuiltSigner> = [];
+    ): Promise<{ builtSigners: Array<BuiltSigner>; generatedDeviceKey: DeviceKey | null }> {
+        const builtSigners: Array<BuiltSigner> = [];
+        let generatedDeviceKey: DeviceKey | null = null;
         // Sequential: creating a passkey or a device key can prompt the user, and the platform rejects a second
         // prompt (browser WebAuthn, native passkey and biometric dialogs) while one is open.
         for (const signer of signersList ?? []) {
-            registered.push(await this.registerSigner(signer, chain, deviceSignerKeyStorage, passkeyProvider));
+            if (signer.type === "device" && signer.publicKey == null && signer.locator == null) {
+                if (deviceSignerKeyStorage == null) {
+                    throw new WalletCreationError("Device signer key storage is required for device signers");
+                }
+                generatedDeviceKey = parseDeviceKey(
+                    await deviceSignerKeyStorage.generateKey(
+                        chain === "stellar" ? { algorithms: STELLAR_DEVICE_KEY_ALGORITHMS } : {}
+                    )
+                );
+                builtSigners.push({
+                    signer: {
+                        type: "device",
+                        publicKey: deviceKeyApiPublicKey(generatedDeviceKey),
+                        name: deviceSignerKeyStorage.getDeviceName(),
+                    },
+                });
+                continue;
+            }
+            builtSigners.push(await this.registerSigner(signer, chain, passkeyProvider));
         }
-        return registered;
+        return { builtSigners, generatedDeviceKey };
     }
 
     private async registerSigner<C extends Chain>(
         signer: SignerConfigForChain<C> | ExternalWalletRegistrationConfig | QuorumSignerConfig<C>,
         chain?: C,
-        deviceSignerKeyStorage?: DeviceSignerKeyStorage,
         passkeyProvider?: PasskeyProvider
     ): Promise<BuiltSigner> {
         if (signer.type === "quorum") {
@@ -749,7 +797,6 @@ export class WalletFactory {
             return { signer };
         }
         if (signer.type === "device") {
-            // If the device signer already has a locator or public key (e.g., created via createDeviceSigner helper), use it directly
             if (signer.publicKey != null) {
                 return {
                     signer: {
@@ -759,20 +806,7 @@ export class WalletFactory {
                     },
                 };
             }
-            if (signer.locator != null) {
-                return { signer: signer.locator };
-            }
-            if (deviceSignerKeyStorage == null) {
-                throw new WalletCreationError("Device signer key storage is required for device signers");
-            }
-            const deviceSigner = await createDeviceSigner(deviceSignerKeyStorage);
-            return {
-                signer: {
-                    type: "device" as const,
-                    publicKey: deviceSigner.publicKey,
-                    name: deviceSigner.name,
-                },
-            };
+            return { signer: signer.locator as string };
         }
         if (signer.type === "server" && chain != null) {
             const { derivedAddress } = deriveServerSignerDetails(

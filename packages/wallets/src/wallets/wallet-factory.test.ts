@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from "vitest";
 import { WalletFactory } from "./wallet-factory";
 import {
@@ -13,6 +14,8 @@ import type { ApiClient, GetWalletSuccessResponse } from "../api";
 import type { WalletArgsFor, WalletCreateArgs } from "./types";
 import { APIKeyEnvironmentPrefix } from "@crossmint/common-sdk-base";
 import { deriveServerSignerDetails } from "../signers/server";
+import { SandboxDeviceSignerKeyStorage } from "../testing/device-signer-sandbox";
+import { createDeviceSigner } from "../utils/device-signers";
 import {
     QUORUM_SERVER_MEMBER_SECRET,
     createQuorumApiEntry,
@@ -468,6 +471,123 @@ describe("WalletFactory - OnCreateConfig Support", () => {
                     }),
                 })
             );
+        });
+    });
+
+    describe("createWallet with a device key from the key storage", () => {
+        const WALLET_ADDRESS = "0x1234567890123456789012345678901234567890";
+
+        function locatorTheApiGives(publicKey: string | { x: string; y: string }): string {
+            if (typeof publicKey === "string") {
+                return `device:${createHash("sha256")
+                    .update(Buffer.from(publicKey.slice(2), "hex"))
+                    .digest("base64")}`;
+            }
+            const key = Buffer.from(`04${publicKey.x.slice(2)}${publicKey.y.slice(2)}`, "hex");
+            return `device:${key.toString("base64")}`;
+        }
+
+        function createWalletEchoingDeviceSigners(chainType: "evm" | "solana" | "stellar") {
+            return async (params: Parameters<ApiClient["createWallet"]>[0]) => {
+                const requested = (params.config as { delegatedSigners?: Array<{ signer: unknown }> }).delegatedSigners;
+                const delegatedSigners = (requested ?? []).map(({ signer }) => {
+                    const device = signer as { publicKey: string | { x: string; y: string }; name: string };
+                    return { type: "device", locator: locatorTheApiGives(device.publicKey), ...device };
+                });
+                return {
+                    chainType,
+                    type: "smart",
+                    address: WALLET_ADDRESS,
+                    owner: "test-owner",
+                    config: {
+                        adminSigner: {
+                            type: "external-wallet",
+                            address: WALLET_ADDRESS,
+                            locator: `external-wallet:${WALLET_ADDRESS}`,
+                        },
+                        delegatedSigners,
+                    },
+                    createdAt: Date.now(),
+                } as unknown as GetWalletSuccessResponse;
+            };
+        }
+
+        it.each([
+            {
+                chain: "stellar",
+                chainType: "stellar",
+                key: "an ML-DSA-87 key as 0x hex",
+                publicKey: expect.stringMatching(/^0x[0-9a-f]{5184}$/),
+            },
+            {
+                chain: "base-sepolia",
+                chainType: "evm",
+                key: "a P-256 key as x and y",
+                publicKey: { x: expect.any(String), y: expect.any(String) },
+            },
+            {
+                chain: "solana",
+                chainType: "solana",
+                key: "a P-256 key as x and y",
+                publicKey: { x: expect.any(String), y: expect.any(String) },
+            },
+        ] as const)(
+            "on $chain sends $key when the storage can create ML-DSA-87 keys, and maps the key to the new wallet",
+            async ({ chain, chainType, publicKey }) => {
+                mockApiClient.createWallet.mockImplementation(createWalletEchoingDeviceSigners(chainType));
+                const storage = new SandboxDeviceSignerKeyStorage("sk_test", undefined, { createsMlDsa87: true });
+
+                await walletFactory.createWallet({
+                    chain,
+                    recovery: { type: "external-wallet", address: WALLET_ADDRESS },
+                    options: { deviceSignerKeyStorage: storage },
+                } as WalletCreateArgs<typeof chain>);
+
+                const sent = mockApiClient.createWallet.mock.calls[0]?.[0].config as {
+                    delegatedSigners: Array<{ signer: { publicKey: string | { x: string; y: string } } }>;
+                };
+                const sentPublicKey = sent.delegatedSigners[0].signer.publicKey;
+                expect(sentPublicKey).toEqual(publicKey);
+                expect(await storage.getKey(WALLET_ADDRESS)).not.toBeNull();
+                expect((await createDeviceSigner(storage, WALLET_ADDRESS)).locator).toBe(
+                    locatorTheApiGives(sentPublicKey)
+                );
+            }
+        );
+
+        it("on stellar sends a P-256 key when the storage creates only P-256 keys", async () => {
+            mockApiClient.createWallet.mockImplementation(createWalletEchoingDeviceSigners("stellar"));
+            const storage = new SandboxDeviceSignerKeyStorage("sk_test");
+
+            await walletFactory.createWallet({
+                chain: "stellar",
+                recovery: { type: "external-wallet", address: WALLET_ADDRESS },
+                options: { deviceSignerKeyStorage: storage },
+            } as WalletCreateArgs<"stellar">);
+
+            const sent = mockApiClient.createWallet.mock.calls[0]?.[0].config as {
+                delegatedSigners: Array<{ signer: { publicKey: unknown } }>;
+            };
+            expect(sent.delegatedSigners[0].signer.publicKey).toEqual({ x: expect.any(String), y: expect.any(String) });
+        });
+
+        it("does not map the key when the wallet is created without the device signer", async () => {
+            mockApiClient.createWallet
+                .mockResolvedValueOnce({
+                    error: true,
+                    message: "Device signers are not currently supported for this Solana wallet.",
+                    code: "DEVICE_SIGNER_NOT_SUPPORTED",
+                } as never)
+                .mockImplementationOnce(createWalletEchoingDeviceSigners("solana"));
+            const storage = new SandboxDeviceSignerKeyStorage("sk_test");
+
+            await walletFactory.createWallet({
+                chain: "solana",
+                recovery: { type: "external-wallet", address: WALLET_ADDRESS },
+                options: { deviceSignerKeyStorage: storage },
+            } as WalletCreateArgs<"solana">);
+
+            expect(await storage.getKey(WALLET_ADDRESS)).toBeNull();
         });
     });
 
