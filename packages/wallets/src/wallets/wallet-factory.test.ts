@@ -571,6 +571,58 @@ describe("WalletFactory - OnCreateConfig Support", () => {
             expect(sent.delegatedSigners[0].signer.publicKey).toEqual({ x: expect.any(String), y: expect.any(String) });
         });
 
+        describe("when the wallet does not accept the ML-DSA-87 key", () => {
+            const KEY_TYPE_NOT_SUPPORTED = {
+                error: true,
+                message: "This wallet does not accept ML-DSA-87 device signers.",
+                code: "DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED",
+            };
+
+            it("creates the wallet again with a P-256 key and maps that key to the new wallet", async () => {
+                mockApiClient.createWallet
+                    .mockResolvedValueOnce(KEY_TYPE_NOT_SUPPORTED as never)
+                    .mockImplementationOnce(createWalletEchoingDeviceSigners("stellar"));
+                const storage = new SandboxDeviceSignerKeyStorage("sk_test", undefined, { createsMlDsa87: true });
+
+                await walletFactory.createWallet({
+                    chain: "stellar",
+                    recovery: { type: "external-wallet", address: WALLET_ADDRESS },
+                    options: { deviceSignerKeyStorage: storage },
+                } as WalletCreateArgs<"stellar">);
+
+                const sentKeys = mockApiClient.createWallet.mock.calls.map(
+                    ([params]) =>
+                        (params.config as { delegatedSigners: Array<{ signer: { publicKey: unknown } }> })
+                            .delegatedSigners[0].signer.publicKey
+                );
+                expect(sentKeys).toEqual([
+                    expect.stringMatching(/^0x[0-9a-f]{5184}$/),
+                    { x: expect.any(String), y: expect.any(String) },
+                ]);
+                const mappedKey = Buffer.from((await storage.getKey(WALLET_ADDRESS)) ?? "", "base64");
+                expect(mappedKey).toHaveLength(65);
+            });
+
+            it("fails with the API error when the P-256 retry fails too", async () => {
+                mockApiClient.createWallet.mockResolvedValue({
+                    error: true,
+                    message: "Internal error",
+                    code: "INTERNAL_ERROR",
+                } as never);
+                mockApiClient.createWallet.mockResolvedValueOnce(KEY_TYPE_NOT_SUPPORTED as never);
+                const storage = new SandboxDeviceSignerKeyStorage("sk_test", undefined, { createsMlDsa87: true });
+
+                await expect(
+                    walletFactory.createWallet({
+                        chain: "stellar",
+                        recovery: { type: "external-wallet", address: WALLET_ADDRESS },
+                        options: { deviceSignerKeyStorage: storage },
+                    } as WalletCreateArgs<"stellar">)
+                ).rejects.toThrow("Internal error");
+                expect(mockApiClient.createWallet).toHaveBeenCalledTimes(2);
+            });
+        });
+
         it("does not map the key when the wallet is created without the device signer", async () => {
             mockApiClient.createWallet
                 .mockResolvedValueOnce({

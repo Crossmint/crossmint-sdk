@@ -13,6 +13,7 @@ import type {
     RegisterSignerParams,
 } from "../api";
 import {
+    DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED_ERROR_CODE,
     DEVICE_SIGNER_NOT_SUPPORTED_ERROR_CODE,
     InvalidRecoveryConfigError,
     WalletCreationError,
@@ -200,7 +201,7 @@ export class WalletFactory {
         const signersToRegister = didAutoInjectDeviceSigner
             ? [...explicitSigners, { type: "device" } as SignerConfigForChain<C>]
             : explicitSigners;
-        const { builtSigners, generatedDeviceKey } = await this.registerSigners(
+        let { builtSigners, generatedDeviceKey } = await this.registerSigners(
             signersToRegister,
             validatedArgs.chain,
             validatedArgs.options?.deviceSignerKeyStorage,
@@ -220,12 +221,38 @@ export class WalletFactory {
         }
         const recoveryRequestConfig = this.buildRecoveryRequestConfig(validatedArgs, resolvedRecoverySigners);
 
-        const walletResponse = await this.createSmartWallet(
+        let walletResponse = await this.createSmartWallet(
             validatedArgs,
             recoveryRequestConfig,
             builtSigners,
             didAutoInjectDeviceSigner
         );
+
+        const deviceSignerKeyStorage = validatedArgs.options?.deviceSignerKeyStorage;
+        if (
+            "error" in walletResponse &&
+            (walletResponse as { code?: string }).code === DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED_ERROR_CODE &&
+            generatedDeviceKey != null &&
+            generatedDeviceKey.algorithm !== "p256" &&
+            deviceSignerKeyStorage != null
+        ) {
+            walletsLogger.info("walletFactory.createWallet.deviceSignerKeyTypeNotSupported.retryWithP256", {
+                chain: validatedArgs.chain,
+            });
+            const p256Key = parseDeviceKey(await deviceSignerKeyStorage.generateKey({}));
+            builtSigners = builtSigners.map((builtSigner) =>
+                this.isBuiltDeviceSigner(builtSigner)
+                    ? this.builtDeviceSigner(p256Key, deviceSignerKeyStorage)
+                    : builtSigner
+            );
+            generatedDeviceKey = p256Key;
+            walletResponse = await this.createSmartWallet(
+                validatedArgs,
+                recoveryRequestConfig,
+                builtSigners,
+                didAutoInjectDeviceSigner
+            );
+        }
 
         if ("error" in walletResponse) {
             walletsLogger.error("walletFactory.createWallet.error", {
@@ -244,7 +271,6 @@ export class WalletFactory {
             address: walletResponse.address,
         });
 
-        const deviceSignerKeyStorage = validatedArgs.options?.deviceSignerKeyStorage;
         if (generatedDeviceKey != null && deviceSignerKeyStorage != null) {
             await this.mapGeneratedDeviceKey(walletResponse, generatedDeviceKey, deviceSignerKeyStorage);
         }
@@ -765,18 +791,22 @@ export class WalletFactory {
                         chain === "stellar" ? { algorithms: STELLAR_DEVICE_KEY_ALGORITHMS } : {}
                     )
                 );
-                builtSigners.push({
-                    signer: {
-                        type: "device",
-                        publicKey: deviceKeyApiPublicKey(generatedDeviceKey),
-                        name: deviceSignerKeyStorage.getDeviceName(),
-                    },
-                });
+                builtSigners.push(this.builtDeviceSigner(generatedDeviceKey, deviceSignerKeyStorage));
                 continue;
             }
             builtSigners.push(await this.registerSigner(signer, chain, passkeyProvider));
         }
         return { builtSigners, generatedDeviceKey };
+    }
+
+    private builtDeviceSigner(deviceKey: DeviceKey, deviceSignerKeyStorage: DeviceSignerKeyStorage): BuiltSigner {
+        return {
+            signer: {
+                type: "device",
+                publicKey: deviceKeyApiPublicKey(deviceKey),
+                name: deviceSignerKeyStorage.getDeviceName(),
+            },
+        };
     }
 
     private async registerSigner<C extends Chain>(
