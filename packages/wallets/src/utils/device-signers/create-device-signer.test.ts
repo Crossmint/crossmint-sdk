@@ -49,6 +49,9 @@ describe("createDeviceSigner", () => {
 
         const signer = await createDeviceSigner(storage, ADDRESS);
 
-        expect(signer.publicKey).toEqual({ x: expect.stringMatching(/^0x[0-9a-f]{64}$/), y: expect.any(String) });
+        expect(signer.publicKey).toEqual({
+            x: expect.stringMatching(/^0x[0-9a-f]{64}$/),
+            y: expect.stringMatching(/^0x[0-9a-f]{64}$/),
+        });
     });
 });

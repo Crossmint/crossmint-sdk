@@ -116,7 +116,6 @@ describe("Heartbeat — wallets API contract (Real HTTP)", () => {
             },
         } as Parameters<typeof apiClient.createWallet>[0]);
 
-        // The SDK retries wallet creation with a P-256 device key on this code.
         expectErrorShape(rejected, "DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED");
     });
 

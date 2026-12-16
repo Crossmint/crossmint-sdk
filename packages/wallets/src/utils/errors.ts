@@ -98,7 +98,6 @@ export class UnknownSignerTypeError extends CrossmintSDKError {
  */
 export const DEVICE_SIGNER_NOT_SUPPORTED_ERROR_CODE = "DEVICE_SIGNER_NOT_SUPPORTED";
 
-/** Error code that the wallets API returns when a wallet does not accept the device signer key type. */
 export const DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED_ERROR_CODE = "DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED";
 
 export class DeviceSignerNotSupportedError extends CrossmintSDKError {

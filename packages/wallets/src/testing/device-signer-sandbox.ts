@@ -14,10 +14,6 @@ export class SandboxDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     private failure?: SandboxDeviceSignerFailure;
     private readonly createsMlDsa87: boolean;
 
-    /**
-     * @param createsMlDsa87 - When `true`, the storage creates an ML-DSA-87 key for a request that prefers it to
-     *                         P-256. Its keys and signatures are random bytes of the right length, not real ML-DSA.
-     */
     constructor(apiKey: string, failure?: SandboxDeviceSignerFailure, { createsMlDsa87 = false } = {}) {
         super(apiKey);
         this.failure = failure;
