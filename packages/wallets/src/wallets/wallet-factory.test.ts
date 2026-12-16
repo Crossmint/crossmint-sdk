@@ -603,6 +603,31 @@ describe("WalletFactory - OnCreateConfig Support", () => {
                 expect(mappedKey).toHaveLength(65);
             });
 
+            it("keeps a device signer the caller supplied and replaces only the generated key", async () => {
+                mockApiClient.createWallet
+                    .mockResolvedValueOnce(KEY_TYPE_NOT_SUPPORTED as never)
+                    .mockImplementationOnce(createWalletEchoingDeviceSigners("stellar"));
+                const supplied = await createDeviceSigner(new SandboxDeviceSignerKeyStorage("sk_test"));
+                const storage = new SandboxDeviceSignerKeyStorage("sk_test", undefined, { createsMlDsa87: true });
+
+                await walletFactory.createWallet({
+                    chain: "stellar",
+                    recovery: { type: "external-wallet", address: WALLET_ADDRESS },
+                    signers: [supplied, { type: "device" }],
+                    options: { deviceSignerKeyStorage: storage },
+                } as WalletCreateArgs<"stellar">);
+
+                const retried = (
+                    mockApiClient.createWallet.mock.calls[1]?.[0].config as {
+                        delegatedSigners: Array<{ signer: { publicKey: unknown } }>;
+                    }
+                ).delegatedSigners.map(({ signer }) => signer.publicKey);
+                expect(retried).toHaveLength(2);
+                expect(retried[0]).toEqual(supplied.publicKey);
+                expect(retried[1]).toEqual({ x: expect.any(String), y: expect.any(String) });
+                expect(retried[1]).not.toEqual(supplied.publicKey);
+            });
+
             it("fails with the API error when the P-256 retry fails too", async () => {
                 mockApiClient.createWallet.mockResolvedValue({
                     error: true,

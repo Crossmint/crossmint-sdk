@@ -239,9 +239,11 @@ export class WalletFactory {
             walletsLogger.info("walletFactory.createWallet.deviceSignerKeyTypeNotSupported.retryWithP256", {
                 chain: validatedArgs.chain,
             });
+            const rejectedPublicKey = deviceKeyApiPublicKey(generatedDeviceKey);
             const p256Key = parseDeviceKey(await deviceSignerKeyStorage.generateKey({}));
             builtSigners = builtSigners.map((builtSigner) =>
-                this.isBuiltDeviceSigner(builtSigner)
+                this.isBuiltDeviceSigner(builtSigner) &&
+                (builtSigner.signer as { publicKey?: unknown }).publicKey === rejectedPublicKey
                     ? this.builtDeviceSigner(p256Key, deviceSignerKeyStorage)
                     : builtSigner
             );
