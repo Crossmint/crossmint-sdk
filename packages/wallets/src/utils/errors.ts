@@ -98,6 +98,8 @@ export class UnknownSignerTypeError extends CrossmintSDKError {
  */
 export const DEVICE_SIGNER_NOT_SUPPORTED_ERROR_CODE = "DEVICE_SIGNER_NOT_SUPPORTED";
 
+export const DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED_ERROR_CODE = "DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED";
+
 export class DeviceSignerNotSupportedError extends CrossmintSDKError {
     constructor(message: string, details?: string) {
         super(message, WalletErrorCode.SIGNER_INVALID, details);

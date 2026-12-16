@@ -220,7 +220,8 @@ export type Signer =
       }
     | {
           type: "device";
-          publicKey: { x: string; y: string };
+          /** `{ x, y }` for a P-256 key, or `0x` and the hex of the key for an ML-DSA-87 key. */
+          publicKey: { x: string; y: string } | `0x${string}`;
           locator: string;
           status: SignerStatus;
           scopes?: Scope[];
@@ -310,7 +311,8 @@ export type WalletCreateArgs<C extends Chain> = WalletArgsFor<C> & {
  */
 export type DeviceSignerDescriptor = {
     type: "device";
-    publicKey: { x: string; y: string };
+    /** `{ x, y }` for a P-256 key, or `0x` and the hex of the key for an ML-DSA-87 key. */
+    publicKey: { x: string; y: string } | `0x${string}`;
     locator: DeviceSignerLocator;
     name?: string;
 };
