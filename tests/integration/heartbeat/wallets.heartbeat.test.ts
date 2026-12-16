@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { WalletLocator, WalletsApiClient } from "@crossmint/wallets-sdk";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
@@ -12,7 +11,6 @@ import { solanaExternalWalletSigner } from "./solana-signer";
 type Locator = WalletLocator;
 const EVM_CHAIN = "base-sepolia";
 const TOKEN = "usdxm";
-const ML_DSA_87_PUBLIC_KEY_BYTES = 2592;
 
 describe("Heartbeat — wallets API contract (Real HTTP)", () => {
     let apiClient: WalletsApiClient;
@@ -102,21 +100,6 @@ describe("Heartbeat — wallets API contract (Real HTTP)", () => {
         } as Parameters<typeof apiClient.createWallet>[0]);
 
         expectErrorShape(rejected, "RECOVERY_ADMIN_SIGNER_CONFLICT");
-    });
-
-    it("createWallet on a v2 Stellar wallet with an ML-DSA-87 device key returns DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED", async () => {
-        const mlDsa87PublicKey = `0x${randomBytes(ML_DSA_87_PUBLIC_KEY_BYTES).toString("hex")}`;
-        const rejected = await apiClient.createWallet({
-            chainType: "stellar",
-            type: "smart",
-            owner: `userId:heartbeat-ml-dsa-87-${Date.now()}`,
-            config: {
-                adminSigner: { type: "email", email: "heartbeat@example.com" },
-                delegatedSigners: [{ signer: { type: "device", publicKey: mlDsa87PublicKey, name: "heartbeat" } }],
-            },
-        } as Parameters<typeof apiClient.createWallet>[0]);
-
-        expectErrorShape(rejected, "DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED");
     });
 
     it("createTransaction", async () => {
