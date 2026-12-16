@@ -238,6 +238,8 @@ export class WalletFactory {
         ) {
             walletsLogger.info("walletFactory.createWallet.deviceSignerKeyTypeNotSupported.retryWithP256", {
                 chain: validatedArgs.chain,
+                keyType: generatedDeviceKey.algorithm,
+                fallbackReason: DEVICE_SIGNER_KEY_TYPE_NOT_SUPPORTED_ERROR_CODE,
             });
             const rejectedPublicKey = deviceKeyApiPublicKey(generatedDeviceKey);
             const p256Key = parseDeviceKey(await deviceSignerKeyStorage.generateKey({}));
@@ -793,6 +795,13 @@ export class WalletFactory {
                         chain === "stellar" ? { algorithms: STELLAR_DEVICE_KEY_ALGORITHMS } : {}
                     )
                 );
+                walletsLogger.info("walletFactory.createWallet.deviceSigner.prepared", {
+                    chain,
+                    keyType: generatedDeviceKey.algorithm,
+                    ...(chain === "stellar" && generatedDeviceKey.algorithm === "p256"
+                        ? { fallbackReason: "the device key storage did not create an ML-DSA-87 key" }
+                        : {}),
+                });
                 builtSigners.push(this.builtDeviceSigner(generatedDeviceKey, deviceSignerKeyStorage));
                 continue;
             }
