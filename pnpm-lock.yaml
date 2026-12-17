@@ -957,9 +957,6 @@ importers:
       '@crossmint/common-sdk-base':
         specifier: workspace:*
         version: link:../common/base
-      '@hey-api/client-fetch':
-        specifier: 0.8.1
-        version: 0.8.1
       '@noble/curves':
         specifier: 1.9.1
         version: 1.9.1
@@ -3212,10 +3209,6 @@ packages:
     resolution: {integrity: sha512-JyyN9Lo66kirbCMuMMRPtJxtKJoIsXKS569ebHGGRKbl8s4CtUfLnyKJxteA+vIKySocO4s1SkTkGS4xtG/yEA==, tarball: https://libraries.cgr.dev/javascript-upstream/@heroicons/react/-/react-2.1.1.tgz}
     peerDependencies:
       react: 19.3.0
-
-  '@hey-api/client-fetch@0.8.1':
-    resolution: {integrity: sha512-AaVNVLBl7N9Fun7QDnb00YDubAFjB9ICi5U6kmzcJSnnQTQGRMsuBBRupQV5ERdMMFt71zjSDym7Z+gLVe8m3A==, tarball: https://libraries.cgr.dev/javascript-upstream/@hey-api/client-fetch/-/client-fetch-0.8.1.tgz}
-    deprecated: Starting with v0.73.0, this package is bundled directly inside @hey-api/openapi-ts.
 
   '@hey-api/json-schema-ref-parser@1.0.6':
     resolution: {integrity: sha512-Sd9ddeG38HQd6yS9aMNP5b9ljl8EYy654u2mlDt/nIlSaW7MYsdgjM8gkl2ozsuts197zJ6/5EHXAfV9SF/0nw==, tarball: https://libraries.cgr.dev/javascript/@hey-api/json-schema-ref-parser/-/json-schema-ref-parser-1.0.6.tgz}
@@ -16435,8 +16428,6 @@ snapshots:
   '@heroicons/react@2.1.1(react@19.3.0)':
     dependencies:
       react: 19.3.0
-
-  '@hey-api/client-fetch@0.8.1': {}
 
   '@hey-api/json-schema-ref-parser@1.0.6':
     dependencies:
