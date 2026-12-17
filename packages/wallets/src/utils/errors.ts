@@ -423,9 +423,17 @@ export class TransactionNotAvailableError extends CrossmintSDKError {
     }
 }
 
+/**
+ * Confirmation polling timed out before the transaction reached a terminal state.
+ * The transaction is still pending and may still land on-chain — continue checking
+ * `transactionId` instead of submitting a new transaction.
+ */
 export class TransactionConfirmationTimeoutError extends CrossmintSDKError {
-    constructor(message: string, details?: string) {
+    readonly transactionId?: string;
+
+    constructor(message: string, transactionId?: string, details?: string) {
         super(message, WalletErrorCode.TRANSACTION_FAILED, details);
+        this.transactionId = transactionId;
     }
 }
 

@@ -80,7 +80,7 @@ export async function waitForTransactionOutcome(
 
     do {
         if (Date.now() - startTime > timeoutMs) {
-            const error = new TransactionConfirmationTimeoutError("Transaction confirmation timeout");
+            const error = new TransactionConfirmationTimeoutError("Transaction confirmation timeout", transactionId);
             throw error;
         }
 
