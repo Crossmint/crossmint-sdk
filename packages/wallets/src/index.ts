@@ -27,6 +27,7 @@ export {
     type QuorumRequestErrorReason,
     TransactionExpiredError,
     TransactionFailedError,
+    TransactionConfirmationTimeoutError,
     QuorumApprovalRejectedError,
     ApprovalSigningTimeoutError,
     SignerOperationRejectedError,

@@ -11,5 +11,6 @@ export {
     EVMWallet,
     SolanaWallet,
     StellarWallet,
+    TransactionConfirmationTimeoutError,
     Wallet,
 } from "@crossmint/wallets-sdk";
