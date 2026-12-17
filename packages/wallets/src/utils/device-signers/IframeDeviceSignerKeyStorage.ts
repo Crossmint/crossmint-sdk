@@ -1,7 +1,7 @@
 import { getEnvironmentForKey, APIKeyEnvironmentPrefix, WithLoggerContext } from "@crossmint/common-sdk-base";
 import { WebAuthnP256 } from "ox";
 import { DeviceSignerKeyStorage, type DeviceSignerBiometricOptions } from "./DeviceSignerKeyStorage";
-import { type DeviceKeyAlgorithm, joinP256Signature } from "./device-keys";
+import { type DeviceKeyAlgorithm, deviceKeyLocator, joinP256Signature } from "./device-keys";
 import { walletsLogger } from "../../logger";
 import { hasPartitionedStorage } from "./storage-partitioning";
 import { InvalidWalletConfigError, UnsupportedBrowserError } from "../errors";
@@ -334,7 +334,9 @@ export class IframeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
 
                 if (data.action === "createCredential") {
                     const payload = data.payload as { name: string };
-                    const credential = await WebAuthnP256.createCredential({ name: payload.name });
+                    // the frame names the passkey after the device key, which is about 3.5 KB for ML-DSA-87
+                    const name = deviceKeyLocator(payload.name).slice("device:".length);
+                    const credential = await WebAuthnP256.createCredential({ name });
                     result = {
                         id: credential.id,
                         publicKey: {

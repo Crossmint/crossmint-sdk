@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IframeDeviceSignerKeyStorage } from "./IframeDeviceSignerKeyStorage";
+
+const createCredential = vi.hoisted(() => vi.fn());
+vi.mock("ox", async (importOriginal) => {
+    const ox = await importOriginal<typeof import("ox")>();
+    return { ...ox, WebAuthnP256: { ...ox.WebAuthnP256, createCredential } };
+});
 
 if (process.env.PREVIEW_CK_KEY == null) {
     throw new Error("PREVIEW_CK_KEY must be set to run this test suite.");
@@ -291,6 +298,48 @@ describe("IframeDeviceSignerKeyStorage — device key algorithms", () => {
             });
 
             await expect(promise).rejects.toThrow("accepts only [mlDsa87]");
+        });
+    });
+
+    describe("when the frame asks for a passkey named after the device key", () => {
+        async function passkeyNameFor(publicKeyBase64: string): Promise<string> {
+            createCredential.mockResolvedValue({ id: "credential-id", publicKey: { x: 1n, y: 2n } });
+            const storage = createStorage();
+            const iframePromise = nextIframe();
+            storage.preload();
+            const iframe = await iframePromise;
+            const postMessage = vi.fn();
+            Object.defineProperty(iframe, "contentWindow", { value: { postMessage }, configurable: true });
+
+            window.dispatchEvent(
+                new MessageEvent("message", {
+                    data: {
+                        type: "biometric-request",
+                        id: "bio_1",
+                        action: "createCredential",
+                        payload: { name: publicKeyBase64 },
+                    },
+                    origin: IFRAME_ORIGIN,
+                })
+            );
+
+            await vi.waitFor(() =>
+                expect(postMessage).toHaveBeenCalledWith(
+                    expect.objectContaining({ type: "biometric-response", id: "bio_1" }),
+                    IFRAME_ORIGIN
+                )
+            );
+            return createCredential.mock.lastCall?.[0].name;
+        }
+
+        it("names an ML-DSA-87 key's passkey after the SHA-256 hash of the key", async () => {
+            await expect(passkeyNameFor(ML_DSA_87_KEY)).resolves.toBe(
+                createHash("sha256").update(Buffer.from(ML_DSA_87_KEY, "base64")).digest("base64")
+            );
+        });
+
+        it("names a P-256 key's passkey after the key", async () => {
+            await expect(passkeyNameFor(P256_KEY)).resolves.toBe(P256_KEY);
         });
     });
 
