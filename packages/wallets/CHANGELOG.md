@@ -1,5 +1,19 @@
 # @crossmint/wallets-sdk
 
+## 1.27.0
+
+### Minor Changes
+
+- f989825: Device signer key storages can now create ML-DSA-87 and ML-DSA-65 keys, two post-quantum signature algorithms. ML-DSA-87 is the preferred one, and wallets still ask the storage for P-256 keys only.
+
+  `DeviceSignerKeyStorage.generateKey` takes an optional `algorithms` list, and the new `signature()` method gives a raw signature.
+
+  On React Native, the native device signer key storage supports these calls. Expo Go keeps P-256 keys.
+
+- 2f854a7: New Stellar wallets ask the device key storage for an ML-DSA-87 device signer key, and use a P-256 key when the device cannot create one.
+- b26cd2a: On web, new Stellar wallets now get an ML-DSA-87 device signer key, and a P-256 key when the browser cannot create one.
+- 516a7ad: Export `TransactionConfirmationTimeoutError` with `transactionId` so callers can catch it via `instanceof` and keep polling the pending transaction instead of submitting a duplicate retry.
+
 ## 1.26.0
 
 ### Minor Changes
