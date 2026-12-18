@@ -1,5 +1,26 @@
 # @crossmint/client-sdk-react-native-ui
 
+## 2.2.0
+
+### Minor Changes
+
+- f989825: Device signer key storages can now create ML-DSA-87 and ML-DSA-65 keys, two post-quantum signature algorithms. ML-DSA-87 is the preferred one, and wallets still ask the storage for P-256 keys only.
+
+  `DeviceSignerKeyStorage.generateKey` takes an optional `algorithms` list, and the new `signature()` method gives a raw signature.
+
+  On React Native, the native device signer key storage supports these calls. Expo Go keeps P-256 keys.
+
+- 516a7ad: Export `TransactionConfirmationTimeoutError` with `transactionId` so callers can catch it via `instanceof` and keep polling the pending transaction instead of submitting a duplicate retry.
+
+### Patch Changes
+
+- Updated dependencies [f989825]
+- Updated dependencies [2f854a7]
+- Updated dependencies [b26cd2a]
+- Updated dependencies [516a7ad]
+  - @crossmint/wallets-sdk@1.27.0
+  - @crossmint/client-sdk-react-base@2.6.8
+
 ## 2.1.16
 
 ### Patch Changes
