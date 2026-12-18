@@ -33,7 +33,8 @@ export interface OrderIntentVerificationProps {
     onVerificationComplete?: () => void;
     onVerificationError?: (error: unknown) => void;
     /**
-     * In a WebView, open `uri` (Mastercard) in ASWebAuthenticationSession or Custom Tabs so passkeys persist.
+     * In a WebView, open a Visa or Mastercard redirect `uri` in ASWebAuthenticationSession or Custom Tabs.
+     * Using the system browser preserves passkeys across verification attempts.
      * Do not close it from `onVerificationComplete`; return a promise: resolve on close, reject if it cannot open.
      */
     openRedirect?: (uri: string) => void | Promise<unknown>;
