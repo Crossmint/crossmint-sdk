@@ -179,6 +179,11 @@ export function Permissions({
                             }}
                         >
                             <Text style={{ fontSize: 12, fontWeight: "600" }}>{signerLabel(s)}</Text>
+                            {s.type === "device" && s.publicKey != null && (
+                                <Text testID="signer-key-type-label" style={{ fontSize: 10, marginTop: 1 }}>
+                                    Key type: {typeof s.publicKey === "string" ? "ML-DSA-87" : "P-256"}
+                                </Text>
+                            )}
                             <Text style={{ fontSize: 10, color: "#6B7280", marginTop: 1 }}>{locator}</Text>
                         </TouchableOpacity>
                     );
