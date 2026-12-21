@@ -1,5 +1,13 @@
 # @crossmint/client-sdk-react-native-ui
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies [be1bf7e]
+  - @crossmint/wallets-sdk@1.27.1
+  - @crossmint/client-sdk-react-base@2.6.9
+
 ## 2.2.0
 
 ### Minor Changes
