@@ -1,5 +1,11 @@
 # @crossmint/wallets-quickstart-devkit
 
+## 0.2.96
+
+### Patch Changes
+
+- @crossmint/client-sdk-react-ui@5.7.1
+
 ## 0.2.95
 
 ### Patch Changes

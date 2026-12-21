@@ -1,5 +1,11 @@
 # @crossmint/wallets-sdk
 
+## 1.27.1
+
+### Patch Changes
+
+- be1bf7e: Remove unused deprecated `@hey-api/client-fetch` runtime dependency and switch OpenAPI code generation to type-only output.
+
 ## 1.27.0
 
 ### Minor Changes

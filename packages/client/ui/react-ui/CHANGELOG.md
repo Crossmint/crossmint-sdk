@@ -1,5 +1,13 @@
 # @crossmint/client-sdk-react-ui
 
+## 5.7.1
+
+### Patch Changes
+
+- Updated dependencies [be1bf7e]
+  - @crossmint/wallets-sdk@1.27.1
+  - @crossmint/client-sdk-react-base@2.6.9
+
 ## 5.7.0
 
 ### Minor Changes

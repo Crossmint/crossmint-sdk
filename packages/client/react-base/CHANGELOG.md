@@ -1,5 +1,12 @@
 # @crossmint/client-sdk-react-base
 
+## 2.6.9
+
+### Patch Changes
+
+- Updated dependencies [be1bf7e]
+  - @crossmint/wallets-sdk@1.27.1
+
 ## 2.6.8
 
 ### Patch Changes
