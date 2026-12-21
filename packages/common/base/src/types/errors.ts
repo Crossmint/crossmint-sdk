@@ -75,6 +75,7 @@ export const WalletErrorCode = {
     TRANSACTION_FAILED: "wallet:transaction-failed",
     ENVIRONMENT_INVALID: "wallet:environment-invalid",
     RECIPIENT_ADDRESS_INVALID: "wallet:recipient-address-invalid",
+    DEVICE_KEYSTORE_UNAVAILABLE: "wallet:device-keystore-unavailable",
 };
 export type WalletErrorCode = (typeof WalletErrorCode)[keyof typeof WalletErrorCode];
 

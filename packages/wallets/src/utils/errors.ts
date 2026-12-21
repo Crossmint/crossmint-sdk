@@ -120,6 +120,23 @@ export class DeviceSignerAwaitingApprovalError extends CrossmintSDKError {
     }
 }
 
+/**
+ * The device's secure hardware refused to sign with a device signer key that it still holds.
+ *
+ * The key is kept and stays valid: this is usually a fault in the device's keystore that a restart
+ * clears. Ask the user to restart the device and try again. Do not delete the key or replace the
+ * device signer because of this error. `details` carries the native keystore diagnostics.
+ */
+export class DeviceKeystoreUnavailableError extends CrossmintSDKError {
+    constructor(details?: string) {
+        super(
+            "This device's secure hardware could not sign with the device signer key. The key is kept. Restart the device and try again.",
+            WalletErrorCode.DEVICE_KEYSTORE_UNAVAILABLE,
+            details
+        );
+    }
+}
+
 export const SIGNER_LIMIT_EXCEEDED_ERROR_CODE = "SIGNER_LIMIT_EXCEEDED";
 
 /** The SDK throws this error when a new signer would put the wallet over its signer limit. */
