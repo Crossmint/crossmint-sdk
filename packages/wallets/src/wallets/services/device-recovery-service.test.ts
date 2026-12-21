@@ -10,12 +10,9 @@ import {
 } from "../../signers/types";
 import { createDeviceSigner } from "@/utils/device-signers";
 import {
-    DeviceKeyUnusableError,
-    DeviceKeyUserAuthenticationRequiredError,
     DeviceSignerNotSupportedError,
     RecoveryMethodRequiredError,
     SignerLimitExceededError,
-    TransientDeviceKeystoreFailureError,
 } from "../../utils/errors";
 import type { ApiClient } from "../../api";
 import type { RecoverySignerConfigForChain } from "../../signers/types";
@@ -813,7 +810,7 @@ describe("DeviceRecoveryService with quorum recovery methods", () => {
     describe("recoverAfterDeviceKeyUnusable", () => {
         it("deletes the local key, clears the active signer, and registers a new device signer", async () => {
             const storage = makeStorage({
-                getKey: vi.fn().mockResolvedValue("deadPublicKey"),
+                getKey: vi.fn().mockResolvedValue(null),
                 getSavedSignerLocator: vi.fn().mockResolvedValue("device:deadPublicKey"),
             });
             const activeDevice = makeSigner("device", "device:deadPublicKey", "success");
@@ -837,9 +834,10 @@ describe("DeviceRecoveryService with quorum recovery methods", () => {
             expect(service.needsRecovery).toBe(false);
         });
 
-        it("still recovers when deleteKey fails for an already-missing alias", async () => {
+        it("still recovers when deleteKey fails but the key is already absent", async () => {
             const storage = makeStorage({
                 deleteKey: vi.fn().mockRejectedValue(new Error("Key not found")),
+                getKey: vi.fn().mockResolvedValue(null),
             });
             const { service, addSigner } = setup({ storage });
 
@@ -849,23 +847,47 @@ describe("DeviceRecoveryService with quorum recovery methods", () => {
             expect(mockedCreateDeviceSigner).toHaveBeenCalled();
             expect(addSigner).toHaveBeenCalled();
         });
-    });
 
-    describe("markNeedsRecoveryAfterDeviceKeyUnusable", () => {
-        it("flags recovery only for DeviceKeyUnusableError and keeps the key otherwise", () => {
-            const { service, storage } = setup();
+        it("refuses to recover when deleteKey fails and the broken key remains", async () => {
+            const storage = makeStorage({
+                deleteKey: vi.fn().mockRejectedValue(new Error("Keystore busy")),
+                getKey: vi.fn().mockResolvedValue("deadPublicKey"),
+            });
+            const { service, addSigner } = setup({ storage });
 
-            service.markNeedsRecoveryAfterDeviceKeyUnusable(new TransientDeviceKeystoreFailureError());
+            await expect(service.recoverAfterDeviceKeyUnusable()).rejects.toThrow(
+                "Could not delete the permanently unusable device key"
+            );
+            expect(mockedCreateDeviceSigner).not.toHaveBeenCalled();
+            expect(addSigner).not.toHaveBeenCalled();
+        });
+
+        it("does not delete again when an approved device signer is already resolved", async () => {
+            const storage = makeStorage({
+                getKey: vi.fn().mockResolvedValue("freshPublicKey"),
+            });
+            const activeDevice = makeSigner("device", "device:freshPublicKey", "success");
+            const { service, addSigner } = setup({
+                storage,
+                signerManager: {
+                    activeSigner: activeDevice,
+                    getSignerState: vi.fn().mockResolvedValue({
+                        ...NULL_STATE,
+                        signer: { status: "success" },
+                    }),
+                },
+            });
+            // Seed resolved state via a successful recover first.
+            await service.recover();
             expect(service.needsRecovery).toBe(false);
-            expect(storage?.deleteKey).not.toHaveBeenCalled();
+            storage.deleteKey.mockClear();
+            mockedCreateDeviceSigner.mockClear();
+            addSigner.mockClear();
 
-            service.markNeedsRecoveryAfterDeviceKeyUnusable(new DeviceKeyUserAuthenticationRequiredError());
-            expect(service.needsRecovery).toBe(false);
-            expect(storage?.deleteKey).not.toHaveBeenCalled();
+            await service.recoverAfterDeviceKeyUnusable();
 
-            service.markNeedsRecoveryAfterDeviceKeyUnusable(new DeviceKeyUnusableError());
-            expect(service.needsRecovery).toBe(true);
-            expect(storage?.deleteKey).not.toHaveBeenCalled();
+            expect(storage.deleteKey).not.toHaveBeenCalled();
+            expect(mockedCreateDeviceSigner).not.toHaveBeenCalled();
         });
     });
 });

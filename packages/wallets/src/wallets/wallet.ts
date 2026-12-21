@@ -1851,12 +1851,12 @@ export class Wallet<C extends Chain> {
     public async recoverAfterDeviceKeyUnusable(options?: RecoverOptions): Promise<RecoverResult> {
         const { approvingMembers } = this.approvingMembersParam(undefined, options?.approvingMembers);
         const given = approvingMembers?.length ? approvingMembers : undefined;
-        while (this.#recovering != null) {
-            await this.#recovering.catch(() => undefined);
+        // Share an in-flight recovery so a second caller cannot delete the replacement key.
+        if (this.#recovering == null) {
+            this.#recovering = this.#deviceRecovery.recoverAfterDeviceKeyUnusable(given).finally(() => {
+                this.#recovering = null;
+            });
         }
-        this.#recovering = this.#deviceRecovery.recoverAfterDeviceKeyUnusable(given).finally(() => {
-            this.#recovering = null;
-        });
         return await this.#recovering;
     }
 
