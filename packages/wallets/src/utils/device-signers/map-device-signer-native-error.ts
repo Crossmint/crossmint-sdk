@@ -114,7 +114,8 @@ function parseMetaJson(raw: string): DeviceSignerErrorMeta {
                 ? parsed.keystoreErrorCode
                 : undefined;
         const retryPolicy =
-            typeof parsed.retryPolicy === "string" && RETRY_POLICIES.has(parsed.retryPolicy as DeviceKeystoreRetryPolicy)
+            typeof parsed.retryPolicy === "string" &&
+            RETRY_POLICIES.has(parsed.retryPolicy as DeviceKeystoreRetryPolicy)
                 ? (parsed.retryPolicy as DeviceKeystoreRetryPolicy)
                 : undefined;
         const reason =

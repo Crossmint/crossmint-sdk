@@ -28,8 +28,7 @@ describe("mapDeviceSignerNativeError", () => {
     test("maps permanently unusable keys as safe to delete", () => {
         const mapped = mapDeviceSignerNativeError({
             code: DEVICE_SIGNER_NATIVE_ERROR_CODES.DEVICE_KEY_UNUSABLE,
-            message:
-                'Android Keystore key is permanently unusable | meta={"keystoreErrorCode":7,"reason":"corrupted"}',
+            message: 'Android Keystore key is permanently unusable | meta={"keystoreErrorCode":7,"reason":"corrupted"}',
         });
 
         expect(mapped).toBeInstanceOf(DeviceKeyUnusableError);
@@ -82,8 +81,6 @@ describe("shouldDeleteDeviceKeyForError", () => {
         expect(shouldDeleteDeviceKeyForError(new DeviceKeyUnusableError())).toBe(true);
         expect(shouldDeleteDeviceKeyForError(new TransientDeviceKeystoreFailureError())).toBe(false);
         expect(shouldDeleteDeviceKeyForError(new DeviceKeyUserAuthenticationRequiredError())).toBe(false);
-        expect(shouldDeleteDeviceKeyForError(new Error("InvalidKeyException: Keystore operation failed"))).toBe(
-            false
-        );
+        expect(shouldDeleteDeviceKeyForError(new Error("InvalidKeyException: Keystore operation failed"))).toBe(false);
     });
 });

@@ -22,8 +22,7 @@ describe("rethrowNativeDeviceSignerError", () => {
         expect(() =>
             rethrowNativeDeviceSignerError({
                 code: DEVICE_SIGNER_NATIVE_ERROR_CODES.DEVICE_KEY_UNUSABLE,
-                message:
-                    'Android Keystore key is permanently unusable | meta={"reason":"permanently_invalidated"}',
+                message: 'Android Keystore key is permanently unusable | meta={"reason":"permanently_invalidated"}',
             })
         ).toThrow(DeviceKeyUnusableError);
     });
