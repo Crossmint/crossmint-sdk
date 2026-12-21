@@ -10,6 +10,7 @@ import com.crossmint.kotlin.devicesigner.internal.PostQuantumKeyStorage
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -18,6 +19,10 @@ import kotlinx.coroutines.runBlocking
  * Delegates to [com.crossmint.kotlin.devicesigner.KeystoreKeyStorage] via
  * [DeviceSignerStorageFactory], which uses Android Keystore backed by StrongBox
  * (API 28+) or the TEE.
+ *
+ * Signing failures are classified (transient / permanently unusable / user-auth
+ * required) and surfaced as stable [CodedException] codes so JS can recover safely
+ * without deleting keys on transient HAL wedges (WAL-14564 / kotlin-sdk#294).
  *
  * Registered as "CrossmintDeviceSigner" and consumed on the JS side by
  * NativeDeviceSignerKeyStorage from @crossmint/client-sdk-react-native-ui.
@@ -33,6 +38,8 @@ class DeviceSignerModule : Module() {
     private val postQuantumStorage
         get() = storage as? PostQuantumKeyStorage
             ?: throw IllegalStateException("Device signer storage cannot create ML-DSA keys")
+
+    private val signingRetry = KeystoreSigningRetry()
 
     override fun definition() = ModuleDefinition {
         Name("CrossmintDeviceSigner")
@@ -63,13 +70,20 @@ class DeviceSignerModule : Module() {
         }
 
         AsyncFunction("signMessage") { address: String, message: String ->
-            val (r, s) = runBlocking { storage.signMessage(address, message).getOrThrow() }
-            mapOf("r" to r, "s" to s)
+            runBlocking {
+                val (r, s) = runSigning { storage.signMessage(address, message).getOrThrow() }
+                mapOf("r" to r, "s" to s)
+            }
         }
 
         AsyncFunction("signature") { address: String, message: String ->
-            val signature = runBlocking { postQuantumStorage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrow() }
-            Base64.encodeToString(signature.rawBytes(), Base64.NO_WRAP)
+            runBlocking {
+                val signature =
+                    runSigning {
+                        postQuantumStorage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrow()
+                    }
+                Base64.encodeToString(signature.rawBytes(), Base64.NO_WRAP)
+            }
         }
 
         AsyncFunction("deleteKey") { address: String ->
@@ -80,6 +94,15 @@ class DeviceSignerModule : Module() {
             runBlocking { storage.deletePendingKey(publicKeyBase64).getOrThrow() }
         }
     }
+
+    private suspend fun <T> runSigning(block: suspend () -> T): T =
+        try {
+            signingRetry.run { block() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw e.toDeviceSignerCodedException()
+        }
 
     private suspend fun generateKey(address: String?, algorithm: DeviceKeyAlgorithm): String? {
         if (algorithm == DeviceKeyAlgorithm.P256) return storage.generateKey(address).getOrNull()

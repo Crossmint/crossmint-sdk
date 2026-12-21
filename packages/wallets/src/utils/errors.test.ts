@@ -6,6 +6,8 @@ import {
     CollateralFundsInTransitError,
     CollateralWithdrawalIntegrityError,
     CollateralWithdrawalUnavailableError,
+    DeviceKeyUnusableError,
+    DeviceKeyUserAuthenticationRequiredError,
     DuplicateRecoverySignerError,
     JWTDecryptionError,
     JWTExpiredError,
@@ -20,6 +22,7 @@ import {
     RecoverySignerConflictError,
     RecoverySignerLimitExceededError,
     RecoveryMethodRequiredError,
+    shouldDeleteDeviceKeyForError,
     SignerRequiredError,
     TransactionCancelledError,
     TransactionExpiredError,
@@ -30,6 +33,7 @@ import {
     throwIfRequestExpired,
     TransactionNotCreatedError,
     transactionNotCreatedError,
+    TransientDeviceKeystoreFailureError,
 } from "./errors";
 import { createExpiredRequest, TRANSACTION_EXPIRED_API_MESSAGE } from "../wallets/__tests__/test-helpers";
 
@@ -345,6 +349,32 @@ describe("QuorumSelectionAmbiguousError", () => {
         for (const locator of quorumLocators) {
             expect(error.message).toContain(locator);
         }
+    });
+});
+
+describe("device Keystore typed errors", () => {
+    test("TransientDeviceKeystoreFailureError uses the transient wallet error code", () => {
+        const error = new TransientDeviceKeystoreFailureError("transient", {
+            keystoreErrorCode: 4,
+            retryPolicy: "after_next_reboot",
+        });
+        expect(error.code).toBe(CrossmintErrors.TRANSIENT_DEVICE_KEYSTORE_FAILURE);
+        expect(error.keystoreErrorCode).toBe(4);
+        expect(error.retryPolicy).toBe("after_next_reboot");
+        expect(shouldDeleteDeviceKeyForError(error)).toBe(false);
+    });
+
+    test("DeviceKeyUnusableError uses the unusable wallet error code", () => {
+        const error = new DeviceKeyUnusableError("gone", { reason: "corrupted", keystoreErrorCode: 7 });
+        expect(error.code).toBe(CrossmintErrors.DEVICE_KEY_UNUSABLE);
+        expect(error.reason).toBe("corrupted");
+        expect(shouldDeleteDeviceKeyForError(error)).toBe(true);
+    });
+
+    test("DeviceKeyUserAuthenticationRequiredError uses the auth-required wallet error code", () => {
+        const error = new DeviceKeyUserAuthenticationRequiredError();
+        expect(error.code).toBe(CrossmintErrors.DEVICE_KEY_USER_AUTHENTICATION_REQUIRED);
+        expect(shouldDeleteDeviceKeyForError(error)).toBe(false);
     });
 });
 

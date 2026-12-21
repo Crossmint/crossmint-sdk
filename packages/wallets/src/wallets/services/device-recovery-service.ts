@@ -14,7 +14,15 @@ import {
     type SignerConfigForChain,
     type SignerLocator,
 } from "../../signers/types";
-import { DeviceSignerNotSupportedError, SignerLimitExceededError, WalletNotAvailableError } from "../../utils/errors";
+import {
+    DeviceKeyUnusableError,
+    DeviceSignerNotSupportedError,
+    shouldDeleteDeviceKeyForError,
+    SignerLimitExceededError,
+    TransientDeviceKeystoreFailureError,
+    DeviceKeyUserAuthenticationRequiredError,
+    WalletNotAvailableError,
+} from "../../utils/errors";
 import { createDeviceSigner } from "@/utils/device-signers";
 import { deviceKeyLocator, findLocalDeviceKey, parseDeviceLocator } from "@/utils/device-signers/device-keys";
 import type { DeviceSignerKeyStorage } from "@/utils/device-signers/DeviceSignerKeyStorage";
@@ -107,6 +115,58 @@ export class DeviceRecoveryService<C extends Chain> {
         if (this.#status === "needs-recovery") {
             this.#status = "unknown";
         }
+    }
+
+    /**
+     * Recover after a confirmed permanently unusable Android Keystore key
+     * ([DeviceKeyUnusableError]). Deletes the local key, clears the active device signer, then runs
+     * the normal recovery flow to create and register a new device signer.
+     *
+     * Do **not** call this for [TransientDeviceKeystoreFailureError] or
+     * [DeviceKeyUserAuthenticationRequiredError] — those must keep the existing key.
+     */
+    async recoverAfterDeviceKeyUnusable(approvingMembers?: string[]): Promise<RecoverResult> {
+        const deviceSignerKeyStorage = this.#options?.deviceSignerKeyStorage;
+        if (deviceSignerKeyStorage == null) {
+            throw new Error("Device signer key storage is required to recover after an unusable device key");
+        }
+
+        walletsLogger.info("wallet.recoverAfterDeviceKeyUnusable.start");
+        this.#signerManager.setActiveSigner(undefined);
+        this.#status = "needs-recovery";
+
+        try {
+            await deviceSignerKeyStorage.deleteKey(this.#walletAddress);
+        } catch (error) {
+            walletsLogger.warn("wallet.recoverAfterDeviceKeyUnusable.deleteKey.error", { error });
+        }
+
+        return await this.recover(approvingMembers);
+    }
+
+    /**
+     * Marks the wallet as needing recovery after a confirmed [DeviceKeyUnusableError] without
+     * deleting the key. Prefer [recoverAfterDeviceKeyUnusable] when the app is ready to recreate
+     * the device signer. No-ops for transient or user-auth Keystore failures.
+     */
+    markNeedsRecoveryAfterDeviceKeyUnusable(error: unknown): void {
+        if (!shouldDeleteDeviceKeyForError(error)) {
+            if (
+                error instanceof TransientDeviceKeystoreFailureError ||
+                error instanceof DeviceKeyUserAuthenticationRequiredError
+            ) {
+                walletsLogger.info("wallet.deviceKeystore.keepKey", {
+                    code: error.code,
+                    reason: "transient_or_user_auth",
+                });
+            }
+            return;
+        }
+        walletsLogger.warn("wallet.deviceKeyUnusable.markNeedsRecovery", {
+            reason: error instanceof DeviceKeyUnusableError ? error.reason : undefined,
+            keystoreErrorCode: error instanceof DeviceKeyUnusableError ? error.keystoreErrorCode : undefined,
+        });
+        this.#status = "needs-recovery";
     }
 
     /**

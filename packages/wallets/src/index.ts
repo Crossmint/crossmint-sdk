@@ -15,6 +15,11 @@ export {
     RecoverySignerLimitExceededError,
     SignerLimitExceededError,
     DeviceSignerAwaitingApprovalError,
+    DEVICE_SIGNER_NATIVE_ERROR_CODES,
+    TransientDeviceKeystoreFailureError,
+    DeviceKeyUnusableError,
+    DeviceKeyUserAuthenticationRequiredError,
+    shouldDeleteDeviceKeyForError,
     RecoveryMethodRequiredError,
     SignerRequiredError,
     WalletNotAvailableError,
@@ -25,6 +30,9 @@ export {
     QuorumApprovingMembersRequiredError,
     QuorumRequestError,
     type QuorumRequestErrorReason,
+    type DeviceSignerNativeErrorCode,
+    type DeviceKeystoreRetryPolicy,
+    type DeviceKeyUnusableReason,
     TransactionExpiredError,
     TransactionFailedError,
     TransactionConfirmationTimeoutError,
@@ -151,7 +159,13 @@ export { createServerSigner } from "./utils/server-signers";
 export type { CreateServerSignerParams, ServerSigner } from "./utils/server-signers";
 
 // Device Signer Key Storage Interface
-export { DeviceSignerKeyStorage, IframeDeviceSignerKeyStorage, createDeviceSigner } from "./utils/device-signers";
+export {
+    DeviceSignerKeyStorage,
+    IframeDeviceSignerKeyStorage,
+    createDeviceSigner,
+    mapDeviceSignerNativeError,
+    rethrowMappedDeviceSignerNativeError,
+} from "./utils/device-signers";
 export type {
     BiometricPolicy,
     BiometricRequestHandler,

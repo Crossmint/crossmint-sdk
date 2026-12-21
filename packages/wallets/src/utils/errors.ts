@@ -120,6 +120,94 @@ export class DeviceSignerAwaitingApprovalError extends CrossmintSDKError {
     }
 }
 
+/**
+ * Stable Expo / native error codes for Android Keystore device-signer failures.
+ * Keep in sync with the RN `DeviceSignerModule` bridge and kotlin-sdk#294.
+ */
+export const DEVICE_SIGNER_NATIVE_ERROR_CODES = {
+    TRANSIENT_DEVICE_KEYSTORE_FAILURE: "TRANSIENT_DEVICE_KEYSTORE_FAILURE",
+    DEVICE_KEY_UNUSABLE: "DEVICE_KEY_UNUSABLE",
+    DEVICE_KEY_USER_AUTHENTICATION_REQUIRED: "DEVICE_KEY_USER_AUTHENTICATION_REQUIRED",
+} as const;
+
+export type DeviceSignerNativeErrorCode =
+    (typeof DEVICE_SIGNER_NATIVE_ERROR_CODES)[keyof typeof DEVICE_SIGNER_NATIVE_ERROR_CODES];
+
+/** Retry guidance for [TransientDeviceKeystoreFailureError], mirroring Android Keystore policy. */
+export type DeviceKeystoreRetryPolicy =
+    | "never"
+    | "exponential_backoff"
+    | "when_connectivity_available"
+    | "after_next_reboot"
+    | "unknown";
+
+/** Why [DeviceKeyUnusableError] concluded the local key cannot be recovered in place. */
+export type DeviceKeyUnusableReason =
+    | "permanently_invalidated"
+    | "corrupted"
+    | "does_not_exist"
+    | "unrecoverable"
+    | "permanent_system_failure"
+    | "unknown";
+
+/**
+ * Android Keystore reported a transient Keystore/HAL failure while using the device key.
+ *
+ * Keep the key and retry later; a reboot may clear a wedged HAL. Do **not** delete the key or
+ * trigger device-signer recovery based on this error alone (WAL-14564).
+ */
+export class TransientDeviceKeystoreFailureError extends CrossmintSDKError {
+    readonly keystoreErrorCode?: number;
+    readonly retryPolicy?: DeviceKeystoreRetryPolicy;
+
+    constructor(
+        message = "Android Keystore operation failed transiently; retry without deleting the key",
+        options?: { keystoreErrorCode?: number; retryPolicy?: DeviceKeystoreRetryPolicy; details?: string }
+    ) {
+        super(message, WalletErrorCode.TRANSIENT_DEVICE_KEYSTORE_FAILURE, options?.details);
+        this.keystoreErrorCode = options?.keystoreErrorCode;
+        this.retryPolicy = options?.retryPolicy;
+    }
+}
+
+/**
+ * The local Android Keystore device key is permanently unusable.
+ *
+ * Callers may delete the local key and run device-signer recovery (for example
+ * `wallet.recoverAfterDeviceKeyUnusable()`). Do not treat transient Keystore failures as this error.
+ */
+export class DeviceKeyUnusableError extends CrossmintSDKError {
+    readonly keystoreErrorCode?: number;
+    readonly reason?: DeviceKeyUnusableReason;
+
+    constructor(
+        message = "Android Keystore key is permanently unusable",
+        options?: { keystoreErrorCode?: number; reason?: DeviceKeyUnusableReason; details?: string }
+    ) {
+        super(message, WalletErrorCode.DEVICE_KEY_UNUSABLE, options?.details);
+        this.keystoreErrorCode = options?.keystoreErrorCode;
+        this.reason = options?.reason;
+    }
+}
+
+/**
+ * The device key cannot be used until the user authenticates (for example by unlocking the
+ * device). The key itself remains valid and must not be deleted.
+ */
+export class DeviceKeyUserAuthenticationRequiredError extends CrossmintSDKError {
+    constructor(
+        message = "Device unlock or user authentication is required to use the keystore key",
+        details?: string
+    ) {
+        super(message, WalletErrorCode.DEVICE_KEY_USER_AUTHENTICATION_REQUIRED, details);
+    }
+}
+
+/** True only for confirmed permanent key invalidation — safe to delete the local key and recover. */
+export function shouldDeleteDeviceKeyForError(error: unknown): boolean {
+    return error instanceof DeviceKeyUnusableError;
+}
+
 export const SIGNER_LIMIT_EXCEEDED_ERROR_CODE = "SIGNER_LIMIT_EXCEEDED";
 
 /** The SDK throws this error when a new signer would put the wallet over its signer limit. */
@@ -720,6 +808,9 @@ export type WalletError =
     | UnknownSignerTypeError
     | DeviceSignerNotSupportedError
     | DeviceSignerAwaitingApprovalError
+    | TransientDeviceKeystoreFailureError
+    | DeviceKeyUnusableError
+    | DeviceKeyUserAuthenticationRequiredError
     | SignerLimitExceededError
     | QuorumSelectionAmbiguousError
     | QuorumApprovingMembersRequiredError

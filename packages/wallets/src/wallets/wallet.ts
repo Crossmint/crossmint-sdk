@@ -1835,6 +1835,32 @@ export class Wallet<C extends Chain> {
     }
 
     /**
+     * Recover after a confirmed permanently unusable Android Keystore key (`DeviceKeyUnusableError`).
+     * Deletes the local device key and registers a new device signer. Do not call this for transient
+     * Keystore failures or user-authentication-required errors — those must keep the existing key.
+     *
+     * @see Crossmint/crossmint-kotlin-sdk#294 / WAL-14564
+     */
+    @WithLoggerContext({
+        logger: walletsLogger,
+        methodName: "wallet.recoverAfterDeviceKeyUnusable",
+        buildContext(thisArg: Wallet<Chain>) {
+            return { chain: thisArg.chain, address: thisArg.address };
+        },
+    })
+    public async recoverAfterDeviceKeyUnusable(options?: RecoverOptions): Promise<RecoverResult> {
+        const { approvingMembers } = this.approvingMembersParam(undefined, options?.approvingMembers);
+        const given = approvingMembers?.length ? approvingMembers : undefined;
+        while (this.#recovering != null) {
+            await this.#recovering.catch(() => undefined);
+        }
+        this.#recovering = this.#deviceRecovery.recoverAfterDeviceKeyUnusable(given).finally(() => {
+            this.#recovering = null;
+        });
+        return await this.#recovering;
+    }
+
+    /**
      * List the signers for this wallet.
      * Returns full signer objects with status.
      * For EVM wallets, only signers with an approval (pending or completed) for the wallet's chain are included.

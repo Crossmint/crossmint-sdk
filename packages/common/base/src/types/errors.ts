@@ -75,6 +75,12 @@ export const WalletErrorCode = {
     TRANSACTION_FAILED: "wallet:transaction-failed",
     ENVIRONMENT_INVALID: "wallet:environment-invalid",
     RECIPIENT_ADDRESS_INVALID: "wallet:recipient-address-invalid",
+    /** Local Android Keystore device key is permanently unusable; recovery may delete and recreate it. */
+    DEVICE_KEY_UNUSABLE: "wallet:device-key-unusable",
+    /** Transient Android Keystore/HAL failure; keep the key and retry (reboot may help). */
+    TRANSIENT_DEVICE_KEYSTORE_FAILURE: "wallet:transient-device-keystore-failure",
+    /** Device key needs unlock/user authentication; the key itself remains valid. */
+    DEVICE_KEY_USER_AUTHENTICATION_REQUIRED: "wallet:device-key-user-authentication-required",
 };
 export type WalletErrorCode = (typeof WalletErrorCode)[keyof typeof WalletErrorCode];
 

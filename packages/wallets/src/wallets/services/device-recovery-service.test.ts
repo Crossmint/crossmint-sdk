@@ -10,9 +10,12 @@ import {
 } from "../../signers/types";
 import { createDeviceSigner } from "@/utils/device-signers";
 import {
+    DeviceKeyUnusableError,
+    DeviceKeyUserAuthenticationRequiredError,
     DeviceSignerNotSupportedError,
     RecoveryMethodRequiredError,
     SignerLimitExceededError,
+    TransientDeviceKeystoreFailureError,
 } from "../../utils/errors";
 import type { ApiClient } from "../../api";
 import type { RecoverySignerConfigForChain } from "../../signers/types";
@@ -804,6 +807,65 @@ describe("DeviceRecoveryService with quorum recovery methods", () => {
 
             // A send running meanwhile reads this signer: it must never be the recovery method.
             expect(activeDuringApproval).toBe(pendingDevice);
+        });
+    });
+
+    describe("recoverAfterDeviceKeyUnusable", () => {
+        it("deletes the local key, clears the active signer, and registers a new device signer", async () => {
+            const storage = makeStorage({
+                getKey: vi.fn().mockResolvedValue("deadPublicKey"),
+                getSavedSignerLocator: vi.fn().mockResolvedValue("device:deadPublicKey"),
+            });
+            const activeDevice = makeSigner("device", "device:deadPublicKey", "success");
+            const { service, signerManager, addSigner } = setup({
+                storage,
+                signerManager: {
+                    activeSigner: activeDevice,
+                    getSignerState: vi.fn().mockResolvedValue({
+                        ...NULL_STATE,
+                        signer: { status: "success" },
+                    }),
+                },
+            });
+
+            await service.recoverAfterDeviceKeyUnusable();
+
+            expect(storage.deleteKey).toHaveBeenCalledWith(WALLET_ADDRESS);
+            expect(signerManager.setActiveSigner).toHaveBeenCalledWith(undefined);
+            expect(mockedCreateDeviceSigner).toHaveBeenCalled();
+            expect(addSigner).toHaveBeenCalled();
+            expect(service.needsRecovery).toBe(false);
+        });
+
+        it("still recovers when deleteKey fails for an already-missing alias", async () => {
+            const storage = makeStorage({
+                deleteKey: vi.fn().mockRejectedValue(new Error("Key not found")),
+            });
+            const { service, addSigner } = setup({ storage });
+
+            await service.recoverAfterDeviceKeyUnusable();
+
+            expect(storage.deleteKey).toHaveBeenCalledWith(WALLET_ADDRESS);
+            expect(mockedCreateDeviceSigner).toHaveBeenCalled();
+            expect(addSigner).toHaveBeenCalled();
+        });
+    });
+
+    describe("markNeedsRecoveryAfterDeviceKeyUnusable", () => {
+        it("flags recovery only for DeviceKeyUnusableError and keeps the key otherwise", () => {
+            const { service, storage } = setup();
+
+            service.markNeedsRecoveryAfterDeviceKeyUnusable(new TransientDeviceKeystoreFailureError());
+            expect(service.needsRecovery).toBe(false);
+            expect(storage?.deleteKey).not.toHaveBeenCalled();
+
+            service.markNeedsRecoveryAfterDeviceKeyUnusable(new DeviceKeyUserAuthenticationRequiredError());
+            expect(service.needsRecovery).toBe(false);
+            expect(storage?.deleteKey).not.toHaveBeenCalled();
+
+            service.markNeedsRecoveryAfterDeviceKeyUnusable(new DeviceKeyUnusableError());
+            expect(service.needsRecovery).toBe(true);
+            expect(storage?.deleteKey).not.toHaveBeenCalled();
         });
     });
 });

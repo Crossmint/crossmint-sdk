@@ -1,6 +1,7 @@
 import { requireNativeModule } from "expo";
 import * as Device from "expo-device";
 import { type DeviceKeyAlgorithm, DeviceSignerKeyStorage } from "@crossmint/wallets-sdk";
+import { rethrowNativeDeviceSignerError } from "./map-native-device-signer-error";
 import * as signerLocatorStore from "./signerLocatorStore";
 
 interface CrossmintDeviceSignerModule {
@@ -33,6 +34,14 @@ function getNativeModule(): CrossmintDeviceSignerModule {
     return _nativeModule;
 }
 
+async function withMappedSigningErrors<T>(operation: () => Promise<T>): Promise<T> {
+    try {
+        return await operation();
+    } catch (error) {
+        rethrowNativeDeviceSignerError(error);
+    }
+}
+
 export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     constructor() {
         super("");
@@ -55,11 +64,11 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     }
 
     signMessage(address: string, message: string): Promise<{ r: string; s: string }> {
-        return getNativeModule().signMessage(address, message);
+        return withMappedSigningErrors(() => getNativeModule().signMessage(address, message));
     }
 
     signature(address: string, message: string): Promise<string> {
-        return getNativeModule().signature(address, message);
+        return withMappedSigningErrors(() => getNativeModule().signature(address, message));
     }
 
     deleteKey(address: string): Promise<void> {
