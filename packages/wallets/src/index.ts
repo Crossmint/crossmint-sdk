@@ -27,6 +27,7 @@ export {
     type QuorumRequestErrorReason,
     TransactionExpiredError,
     TransactionFailedError,
+    TransactionConfirmationTimeoutError,
     QuorumApprovalRejectedError,
     ApprovalSigningTimeoutError,
     SignerOperationRejectedError,
@@ -57,6 +58,8 @@ export type {
     FundWalletResponse,
     GetBalanceResponse,
     GetTransactionResponse,
+    CancelTransactionResponse,
+    CancelTransactionSuccessResponse,
     ApproveTransactionParams,
 } from "./api/types";
 
@@ -150,4 +153,9 @@ export type { CreateServerSignerParams, ServerSigner } from "./utils/server-sign
 
 // Device Signer Key Storage Interface
 export { DeviceSignerKeyStorage, IframeDeviceSignerKeyStorage, createDeviceSigner } from "./utils/device-signers";
-export type { BiometricPolicy, BiometricRequestHandler, DeviceSignerBiometricOptions } from "./utils/device-signers";
+export type {
+    BiometricPolicy,
+    BiometricRequestHandler,
+    DeviceKeyAlgorithm,
+    DeviceSignerBiometricOptions,
+} from "./utils/device-signers";

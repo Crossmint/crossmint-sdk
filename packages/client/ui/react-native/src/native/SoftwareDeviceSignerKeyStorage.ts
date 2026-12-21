@@ -168,6 +168,7 @@ export class SoftwareDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
 
     async generateKey(params: Parameters<DeviceSignerKeyStorage["generateKey"]>[0] = {}): Promise<string> {
         assertNoBiometrics(params);
+        this.requireP256(params.algorithms);
         const privateKey = generatePrivateKey();
         const publicKeyBytes = p256.getPublicKey(privateKey, false); // uncompressed
         const publicKeyBase64 = bytesToBase64(publicKeyBytes);

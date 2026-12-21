@@ -22,7 +22,7 @@ describe("NativeDeviceSignerKeyStorage", () => {
         test("creates keys without biometrics by default", async () => {
             await new NativeDeviceSignerKeyStorage().generateKey({ address: ADDRESS });
 
-            expect(nativeModule.generateKey).toHaveBeenCalledWith(ADDRESS, "none", null);
+            expect(nativeModule.generateKey).toHaveBeenCalledWith(ADDRESS, ["p256"], "none", null);
         });
 
         test("creates keys with the storage's biometric policy", async () => {
@@ -33,7 +33,7 @@ describe("NativeDeviceSignerKeyStorage", () => {
 
             await storage.generateKey({});
 
-            expect(nativeModule.generateKey).toHaveBeenCalledWith(null, "session", 60);
+            expect(nativeModule.generateKey).toHaveBeenCalledWith(null, ["p256"], "session", 60);
         });
 
         test("prefers the policy passed to generateKey over the storage's policy", async () => {
@@ -41,7 +41,15 @@ describe("NativeDeviceSignerKeyStorage", () => {
 
             await storage.generateKey({ address: ADDRESS, biometricPolicy: "none" });
 
-            expect(nativeModule.generateKey).toHaveBeenCalledWith(ADDRESS, "none", null);
+            expect(nativeModule.generateKey).toHaveBeenCalledWith(ADDRESS, ["p256"], "none", null);
+        });
+
+        test("passes the allowed algorithms with the biometric policy", async () => {
+            const storage = new NativeDeviceSignerKeyStorage({ biometricPolicy: "always" });
+
+            await storage.generateKey({ address: ADDRESS, algorithms: ["mlDsa87", "p256"] });
+
+            expect(nativeModule.generateKey).toHaveBeenCalledWith(ADDRESS, ["mlDsa87", "p256"], "always", null);
         });
 
         test("uses a policy set after construction", async () => {
@@ -50,12 +58,12 @@ describe("NativeDeviceSignerKeyStorage", () => {
             storage.setBiometricOptions({ biometricPolicy: "always" });
             await storage.generateKey({ address: ADDRESS });
 
-            expect(nativeModule.generateKey).toHaveBeenCalledWith(ADDRESS, "always", null);
+            expect(nativeModule.generateKey).toHaveBeenCalledWith(ADDRESS, ["p256"], "always", null);
         });
     });
 
     describe("when the session policy has no valid expiration time", () => {
-        test.each([0, -5, Number.NaN, Number.POSITIVE_INFINITY, undefined])(
+        test.each([0, -5, 1.5, 301, Number.NaN, Number.POSITIVE_INFINITY, undefined])(
             "rejects %s seconds before creating a key",
             async (biometricExpirationTime) => {
                 const options = { biometricPolicy: "session", biometricExpirationTime } as never;

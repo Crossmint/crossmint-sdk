@@ -18,6 +18,7 @@ import type {
     CreateTransactionResponse,
     ApproveTransactionParams,
     ApproveTransactionResponse,
+    CancelTransactionResponse,
     GetTransactionResponse,
     CreateSignatureParams,
     CreateSignatureResponse,
@@ -136,6 +137,14 @@ class ApiClient extends CrossmintApiClient {
 
     async getTransaction(walletLocator: WalletLocator, transactionId: string): Promise<GetTransactionResponse> {
         const response = await this.get(`${this.apiPrefix}/${walletLocator}/transactions/${transactionId}`, {
+            headers: this.headers,
+        });
+        return response.json();
+    }
+
+    async cancelTransaction(walletLocator: WalletLocator, transactionId: string): Promise<CancelTransactionResponse> {
+        const response = await this.patch(`${this.apiPrefix}/${walletLocator}/transactions/${transactionId}`, {
+            body: JSON.stringify({ status: "cancelled" }),
             headers: this.headers,
         });
         return response.json();

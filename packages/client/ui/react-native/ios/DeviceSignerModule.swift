@@ -25,12 +25,23 @@ public class DeviceSignerModule: Module {
             true
         }
 
-        // Generates a new P-256 key with the given biometric policy and persists it.
+        // Generates a key of the first allowed algorithm the device supports, with the given biometric policy.
         AsyncFunction("generateKey") {
-            (address: String?, biometricPolicy: String, biometricExpirationTime: Double?) async throws -> String in
+            (address: String?, algorithms: [String], biometricPolicy: String, biometricExpirationTime: Double?)
+                async throws -> String in
             let policy = try DeviceSignerModule.biometricPolicy(biometricPolicy, expirationTime: biometricExpirationTime)
             do {
-                return try await DeviceSignerModule.defaultStorage(biometricPolicy: policy).generateKey(address: address)
+                return try await DeviceSignerModule.defaultStorage(biometricPolicy: policy).generateKey(
+                    address: address,
+                    allowing: algorithms.compactMap { name -> DeviceKeyAlgorithm? in
+                        switch name {
+                        case "p256": .p256
+                        case "mlDsa87": .mlDSA87
+                        case "mlDsa65": .mlDSA65
+                        default: nil
+                        }
+                    }
+                ).publicKeyBase64
             } catch let error as DeviceSignerError {
                 throw MessageException(name: error.code, message: error.message, code: error.code)
             } catch {
@@ -69,6 +80,16 @@ public class DeviceSignerModule: Module {
                 throw MessageException(name: error.code, message: error.message, code: error.code)
             } catch {
                 throw MessageException(name: "SignMessageFailed", message: "signMessage failed: \(error)")
+            }
+        }
+
+        AsyncFunction("signature") { (address: String, message: String) async throws -> String in
+            do {
+                return try await DeviceSignerModule.defaultStorage().sign(message: message, address: address).base64
+            } catch let error as DeviceSignerError {
+                throw MessageException(name: error.code, message: error.message, code: error.code)
+            } catch {
+                throw MessageException(name: "SignatureFailed", message: "signature failed: \(error)")
             }
         }
 
@@ -119,7 +140,7 @@ public class DeviceSignerModule: Module {
                     code: "ERR_INVALID_BIOMETRIC_POLICY"
                 )
             }
-            return .session(duration: expirationTime)
+            return .session(biometricExpirationTime: expirationTime)
         default:
             throw MessageException(
                 name: "ERR_INVALID_BIOMETRIC_POLICY",

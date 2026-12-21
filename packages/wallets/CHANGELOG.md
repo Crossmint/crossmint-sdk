@@ -1,5 +1,67 @@
 # @crossmint/wallets-sdk
 
+## 1.27.1
+
+### Patch Changes
+
+- be1bf7e: Remove unused deprecated `@hey-api/client-fetch` runtime dependency and switch OpenAPI code generation to type-only output.
+
+## 1.27.0
+
+### Minor Changes
+
+- f989825: Device signer key storages can now create ML-DSA-87 and ML-DSA-65 keys, two post-quantum signature algorithms. ML-DSA-87 is the preferred one, and wallets still ask the storage for P-256 keys only.
+
+  `DeviceSignerKeyStorage.generateKey` takes an optional `algorithms` list, and the new `signature()` method gives a raw signature.
+
+  On React Native, the native device signer key storage supports these calls. Expo Go keeps P-256 keys.
+
+- 2f854a7: New Stellar wallets ask the device key storage for an ML-DSA-87 device signer key, and use a P-256 key when the device cannot create one.
+- b26cd2a: On web, new Stellar wallets now get an ML-DSA-87 device signer key, and a P-256 key when the browser cannot create one.
+- 516a7ad: Export `TransactionConfirmationTimeoutError` with `transactionId` so callers can catch it via `instanceof` and keep polling the pending transaction instead of submitting a duplicate retry.
+
+## 1.26.0
+
+### Minor Changes
+
+- 732cecb: Add `wallet.cancel(transactionId)` to cancel transactions awaiting approval via `PATCH /2025-06-09/wallets/{walletLocator}/transactions/{transactionId}`.
+
+### Patch Changes
+
+- cc6549c: Remove the deprecated Chiliz chain (`chiliz`) from the SDK.
+
+  The chain name is removed from `EVMBlockchain` and from the `BLOCKCHAIN_TO_COPY_NAME` and `BLOCKCHAIN_TO_CHAIN_ID` maps
+  in `@crossmint/common-sdk-base`. `chiliz` and `chiliz-spicy-testnet` are gone from the wallets OpenAPI spec in
+  `@crossmint/wallets-sdk`.
+
+  Migration: use a supported chain. Code that passes `chiliz` no longer compiles. At runtime, common display-name and
+  chain-ID lookups return `undefined`.
+
+- Updated dependencies [cc6549c]
+  - @crossmint/common-sdk-base@0.13.8
+  - @crossmint/common-sdk-auth@1.1.44
+
+## 1.25.3
+
+### Patch Changes
+
+- e0655ed: Remove the deprecated Mantle chain (`mantle`, `mantle-sepolia`) from the SDK.
+
+  The chain names are removed from `EVMBlockchain`, `EVMBlockchainTestnet` and from the
+  `BLOCKCHAIN_TO_COPY_NAME` and `BLOCKCHAIN_TO_CHAIN_ID` maps in `@crossmint/common-sdk-base`.
+  `@crossmint/wallets-sdk` no longer lists Mantle as a smart-wallet chain, and it is gone from the wallets OpenAPI spec.
+
+  Migration: use a supported chain. Code that passes `mantle` or `mantle-sepolia` no longer compiles. At runtime,
+  wallet-chain validation throws an `InvalidChainError`, and common display-name and chain-ID lookups return `undefined`.
+
+- 482db5a: Email and phone signers with a custom `onAuthRequired` OTP screen: a wrong OTP no longer cancels the signature. `verifyOtp` still throws `OtpValidationError`, and the signature stays pending so the user can retry with the right code. A code rejected as unauthorized (HTTP 401, for example because the user's Crossmint JWT expired) still fails the signature right away. If the user gives up (the app calls `reject`, or `onAuthRequired` returns without a correct code), the signature fails with that `OtpValidationError`.
+- Updated dependencies [e0655ed]
+- Updated dependencies [8abf100]
+  - @crossmint/common-sdk-base@0.13.7
+  - @crossmint/client-sdk-window@1.2.1
+  - @crossmint/client-signers@0.3.2
+  - @crossmint/common-sdk-auth@1.1.43
+
 ## 1.25.2
 
 ### Patch Changes

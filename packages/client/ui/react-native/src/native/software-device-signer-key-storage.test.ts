@@ -71,6 +71,24 @@ describe("SoftwareDeviceSignerKeyStorage", () => {
         });
     });
 
+    describe("when the request lists the key algorithms it accepts", () => {
+        test("creates a P-256 key when P-256 is in the list", async () => {
+            const publicKey = await storage.generateKey({
+                address: ADDRESS,
+                algorithms: ["mlDsa87", "mlDsa65", "p256"],
+            });
+
+            expect(base64ToBytes(publicKey)).toHaveLength(65);
+        });
+
+        test("rejects a list without P-256 and stores no key", async () => {
+            await expect(storage.generateKey({ address: ADDRESS, algorithms: ["mlDsa87", "mlDsa65"] })).rejects.toThrow(
+                /creates only P-256 keys/
+            );
+            expect(await storage.getKey(ADDRESS)).toBeNull();
+        });
+    });
+
     describe("when a key is generated without an address", () => {
         test("keeps it pending until it is mapped", async () => {
             const publicKey = await storage.generateKey({});

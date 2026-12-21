@@ -2,6 +2,7 @@ import { requireNativeModule } from "expo";
 import * as Device from "expo-device";
 import {
     type BiometricPolicy,
+    type DeviceKeyAlgorithm,
     type DeviceSignerBiometricOptions,
     DeviceSignerKeyStorage,
     InvalidWalletConfigError,
@@ -12,6 +13,7 @@ interface CrossmintDeviceSignerModule {
     isAvailable(): Promise<boolean>;
     generateKey(
         address: string | null,
+        algorithms: DeviceKeyAlgorithm[],
         biometricPolicy: BiometricPolicy,
         biometricExpirationTime: number | null
     ): Promise<string>;
@@ -23,6 +25,7 @@ interface CrossmintDeviceSignerModule {
         biometricExpirationTime: number | null
     ): Promise<boolean>;
     signMessage(address: string, message: string): Promise<{ r: string; s: string }>;
+    signature(address: string, message: string): Promise<string>;
     deleteKey(address: string): Promise<void>;
     deletePendingKey(publicKeyBase64: string): Promise<void>;
 }
@@ -70,6 +73,7 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         assertValidBiometricOptions(options);
         return getNativeModule().generateKey(
             params.address ?? null,
+            params.algorithms ?? ["p256"],
             options.biometricPolicy ?? "none",
             options.biometricExpirationTime ?? null
         );
@@ -94,6 +98,10 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
 
     signMessage(address: string, message: string): Promise<{ r: string; s: string }> {
         return getNativeModule().signMessage(address, message);
+    }
+
+    signature(address: string, message: string): Promise<string> {
+        return getNativeModule().signature(address, message);
     }
 
     deleteKey(address: string): Promise<void> {
@@ -130,13 +138,16 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     }
 }
 
+const MAX_BIOMETRIC_SESSION_SECONDS = 300;
+
 function assertValidBiometricOptions(options: { biometricPolicy?: BiometricPolicy; biometricExpirationTime?: number }) {
+    const seconds = options.biometricExpirationTime ?? 0;
     if (
         options.biometricPolicy === "session" &&
-        !(Number.isFinite(options.biometricExpirationTime) && (options.biometricExpirationTime ?? 0) > 0)
+        !(Number.isInteger(seconds) && seconds > 0 && seconds <= MAX_BIOMETRIC_SESSION_SECONDS)
     ) {
         throw new InvalidWalletConfigError(
-            'biometricExpirationTime must be a positive number of seconds when biometricPolicy is "session"'
+            `biometricExpirationTime must be a whole number of seconds from 1 to ${MAX_BIOMETRIC_SESSION_SECONDS} when biometricPolicy is "session"`
         );
     }
 }

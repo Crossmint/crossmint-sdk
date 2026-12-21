@@ -41,7 +41,6 @@ const TESTNET_AA_CHAINS = [
     Blockchain.CURTIS,
     Blockchain.ETHEREUM_SEPOLIA,
     Blockchain.FLOW_TESTNET,
-    Blockchain.MANTLE_SEPOLIA,
     Blockchain.OPTIMISM_SEPOLIA,
     Blockchain.POLYGON_AMOY,
     Blockchain.ROBINHOOD_CHAIN_TESTNET,
@@ -61,7 +60,6 @@ const PRODUCTION_AA_CHAINS = [
     Blockchain.CELO,
     Blockchain.ETHEREUM,
     Blockchain.FLOW,
-    Blockchain.MANTLE,
     Blockchain.OPTIMISM,
     Blockchain.POLYGON,
     Blockchain.ROBINHOOD_CHAIN,
@@ -131,8 +129,6 @@ export function toViemChain(chain: EVMSmartWalletChain): ViemChain {
         case Blockchain.TEMPO_TESTNET:
             return tempoTestnet;
         case Blockchain.APECHAIN:
-        case Blockchain.MANTLE:
-        case Blockchain.MANTLE_SEPOLIA:
         case Blockchain.CURTIS:
             throw new Error(
                 `Chain ${chain} is not yet supported in toViemChain function. Please add the appropriate viem chain definition.`
@@ -164,7 +160,6 @@ const MAINNET_TO_TESTNET_MAP: Partial<Record<EVMSmartWalletMainnet, EVMSmartWall
     [Blockchain.CELO]: Blockchain.CELO_SEPOLIA,
     [Blockchain.ETHEREUM]: Blockchain.ETHEREUM_SEPOLIA,
     [Blockchain.FLOW]: Blockchain.FLOW_TESTNET,
-    [Blockchain.MANTLE]: Blockchain.MANTLE_SEPOLIA,
     [Blockchain.OPTIMISM]: Blockchain.OPTIMISM_SEPOLIA,
     [Blockchain.POLYGON]: Blockchain.POLYGON_AMOY,
     [Blockchain.ROBINHOOD_CHAIN]: Blockchain.ROBINHOOD_CHAIN_TESTNET,

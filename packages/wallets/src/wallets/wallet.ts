@@ -7,6 +7,7 @@ import type {
     RegisterSignerParams,
     RegisterRecoveryMethodParams,
     RegisterRecoveryMethodResponse,
+    CancelTransactionSuccessResponse,
     GetTransactionSuccessResponse,
     GetTransactionsResponse,
     GetWalletSuccessResponse,
@@ -667,6 +668,22 @@ export class Wallet<C extends Chain> {
         if ("error" in response) {
             throw new Error(
                 `Failed to get transaction: ${JSON.stringify((response as { message?: unknown }).message)}`
+            );
+        }
+        return response;
+    }
+
+    /**
+     * Cancel a transaction that is awaiting approval
+     * @param transactionId The ID of the transaction to cancel
+     * @returns The cancelled transaction
+     * @throws {Error} If the transaction cannot be cancelled
+     */
+    public async cancel(transactionId: string): Promise<CancelTransactionSuccessResponse> {
+        const response = await this.#apiClient.cancelTransaction(this.walletLocator, transactionId);
+        if ("error" in response) {
+            throw new Error(
+                `Failed to cancel transaction: ${JSON.stringify((response as { message?: unknown }).message)}`
             );
         }
         return response;

@@ -253,10 +253,8 @@
                                 "curtis",
                                 "base-sepolia",
                                 "bsc-testnet",
-                                "chiliz-spicy-testnet",
                                 "ethereum-sepolia",
                                 "hypersonic-testnet",
-                                "mantle-sepolia",
                                 "optimism-sepolia",
                                 "polygon-amoy",
                                 "crossmint-private-testnet-ethereum",
@@ -279,9 +277,7 @@
                                 "zora",
                                 "arbitrumnova",
                                 "apechain",
-                                "mantle",
                                 "skale-nebula",
-                                "chiliz",
                                 "avalanche",
                                 "shape",
                                 "abstract",
@@ -429,10 +425,8 @@
                                 "curtis",
                                 "base-sepolia",
                                 "bsc-testnet",
-                                "chiliz-spicy-testnet",
                                 "ethereum-sepolia",
                                 "hypersonic-testnet",
-                                "mantle-sepolia",
                                 "optimism-sepolia",
                                 "polygon-amoy",
                                 "crossmint-private-testnet-ethereum",
@@ -455,9 +449,7 @@
                                 "zora",
                                 "arbitrumnova",
                                 "apechain",
-                                "mantle",
                                 "skale-nebula",
-                                "chiliz",
                                 "avalanche",
                                 "shape",
                                 "abstract",
@@ -817,6 +809,90 @@
                     },
                     "404": {
                         "description": "Returns an error if the wallet or transaction is not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "WalletsV2025Controller-updateMeTransaction-2",
+                "summary": "Cancel Transaction For Authenticated User",
+                "description": "Cancels a transaction that is still awaiting approval by setting its status to `cancelled`. The transaction is kept and its status is returned by the transaction endpoints. Approvals submitted afterwards are rejected. Cancelling an already-cancelled transaction returns it unchanged.\n\n**API scope required**: `wallets:transactions.create`. Cancelling a signer change also requires `wallets.create`, the scope that requests it, and cancelling a card registration or revocation requires `wallets:cards.create` or `wallets:cards.delete`.",
+                "parameters": [
+                    {
+                        "name": "X-API-KEY",
+                        "in": "header",
+                        "description": "API key required for authentication",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "walletLocator",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateTransactionV2025DTOClass"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The transaction was cancelled.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletsTransactionV2025ResponseDTOClass"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Returns an error if the requested status is not `cancelled`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns an error if the wallet or transaction is not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Returns an error if the transaction is no longer awaiting approval",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1186,7 +1262,6 @@
                                 "base",
                                 "bsc",
                                 "flow",
-                                "mantle",
                                 "optimism",
                                 "polygon",
                                 "shape",
@@ -1200,7 +1275,6 @@
                                 "curtis",
                                 "ethereum-sepolia",
                                 "flow-testnet",
-                                "mantle-sepolia",
                                 "optimism-sepolia",
                                 "polygon-amoy",
                                 "zora-sepolia",
@@ -1966,6 +2040,91 @@
                         }
                     }
                 }
+            },
+            "patch": {
+                "operationId": "WalletsV2025Controller-updateTransaction-2",
+                "summary": "Cancel Transaction",
+                "description": "Cancels a transaction that is still awaiting approval by setting its status to `cancelled`. The transaction is kept and its status is returned by the transaction endpoints. Approvals submitted afterwards are rejected. Cancelling an already-cancelled transaction returns it unchanged.\n\n**API scope required**: `wallets:transactions.create`. Cancelling a signer change also requires `wallets.create`, the scope that requests it, and cancelling a card registration or revocation requires `wallets:cards.create` or `wallets:cards.delete`.",
+                "parameters": [
+                    {
+                        "name": "X-API-KEY",
+                        "in": "header",
+                        "description": "API key required for authentication",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "walletLocator",
+                        "required": true,
+                        "in": "path",
+                        "description": "A wallet locator can be of the format:\n- `<walletAddress>`\n- `email:<email>:<chainType>[:<walletType>][:alias:<alias>]` (walletType defaults to 'smart')\n- `userId:<userId>:<chainType>[:<walletType>][:alias:<alias>]` (white label user example)\n- `phoneNumber:<phoneNumber>:<chainType>[:<walletType>][:alias:<alias>]`\n- `twitter:<handle>:<chainType>[:<walletType>][:alias:<alias>]`\n- `x:<handle>:<chainType>[:<walletType>][:alias:<alias>]`\n- `me:<chainType>[:<walletType>][:alias:<alias>]` (Use when calling from the client side with a client API key)\n- `chainType[:<walletType>]:alias:<alias>`",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateTransactionV2025DTOClass"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The transaction was cancelled.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletsTransactionV2025ResponseDTOClass"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Returns an error if the requested status is not `cancelled`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns an error if the wallet or transaction is not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Returns an error if the transaction is no longer awaiting approval",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletV1Alpha2ErrorDTO"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/2025-06-09/wallets/{walletLocator}/transactions": {
@@ -2398,7 +2557,6 @@
                                 "base",
                                 "bsc",
                                 "flow",
-                                "mantle",
                                 "optimism",
                                 "polygon",
                                 "shape",
@@ -2412,7 +2570,6 @@
                                 "curtis",
                                 "ethereum-sepolia",
                                 "flow-testnet",
-                                "mantle-sepolia",
                                 "optimism-sepolia",
                                 "polygon-amoy",
                                 "zora-sepolia",
@@ -2668,8 +2825,6 @@
                                 "ethereum-sepolia",
                                 "flow",
                                 "flow-testnet",
-                                "mantle",
-                                "mantle-sepolia",
                                 "mode",
                                 "mode-sepolia",
                                 "optimism",
@@ -2851,8 +3006,6 @@
                                 "ethereum-sepolia",
                                 "flow",
                                 "flow-testnet",
-                                "mantle",
-                                "mantle-sepolia",
                                 "mode",
                                 "mode-sepolia",
                                 "optimism",
@@ -5997,10 +6150,8 @@
                                                                                         "curtis",
                                                                                         "base-sepolia",
                                                                                         "bsc-testnet",
-                                                                                        "chiliz-spicy-testnet",
                                                                                         "ethereum-sepolia",
                                                                                         "hypersonic-testnet",
-                                                                                        "mantle-sepolia",
                                                                                         "optimism-sepolia",
                                                                                         "polygon-amoy",
                                                                                         "crossmint-private-testnet-ethereum",
@@ -6023,9 +6174,7 @@
                                                                                         "zora",
                                                                                         "arbitrumnova",
                                                                                         "apechain",
-                                                                                        "mantle",
                                                                                         "skale-nebula",
-                                                                                        "chiliz",
                                                                                         "avalanche",
                                                                                         "shape",
                                                                                         "abstract",
@@ -16112,10 +16261,8 @@
                                                                             "curtis",
                                                                             "base-sepolia",
                                                                             "bsc-testnet",
-                                                                            "chiliz-spicy-testnet",
                                                                             "ethereum-sepolia",
                                                                             "hypersonic-testnet",
-                                                                            "mantle-sepolia",
                                                                             "optimism-sepolia",
                                                                             "polygon-amoy",
                                                                             "crossmint-private-testnet-ethereum",
@@ -16138,9 +16285,7 @@
                                                                             "zora",
                                                                             "arbitrumnova",
                                                                             "apechain",
-                                                                            "mantle",
                                                                             "skale-nebula",
-                                                                            "chiliz",
                                                                             "avalanche",
                                                                             "shape",
                                                                             "abstract",
@@ -24265,29 +24410,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["chiliz-spicy-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["ethereum-sepolia"]
                                             },
                                             "currency": {
@@ -24312,29 +24434,6 @@
                                             "method": {
                                                 "type": "string",
                                                 "enum": ["hypersonic-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["mantle-sepolia"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -24817,53 +24916,7 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["mantle"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["skale-nebula"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["chiliz"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -25650,29 +25703,6 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["chiliz-spicy-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["ethereum-sepolia"]
                                             },
                                             "currency": {
@@ -25697,29 +25727,6 @@
                                             "method": {
                                                 "type": "string",
                                                 "enum": ["hypersonic-testnet"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["mantle-sepolia"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -26202,53 +26209,7 @@
                                             },
                                             "method": {
                                                 "type": "string",
-                                                "enum": ["mantle"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
                                                 "enum": ["skale-nebula"]
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "payerAddress": {
-                                                "description": "An EVM wallet address.",
-                                                "type": "string"
-                                            }
-                                        },
-                                        "required": ["method", "currency"]
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "receiptEmail": {
-                                                "description": "Email that the receipt will be sent to.",
-                                                "type": "string",
-                                                "format": "email",
-                                                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                                            },
-                                            "method": {
-                                                "type": "string",
-                                                "enum": ["chiliz"]
                                             },
                                             "currency": {
                                                 "type": "string"
@@ -26757,10 +26718,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -26783,9 +26742,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -26878,10 +26835,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -26904,9 +26859,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -27343,7 +27296,6 @@
                                     "base",
                                     "bsc",
                                     "flow",
-                                    "mantle",
                                     "optimism",
                                     "polygon",
                                     "shape",
@@ -27357,7 +27309,6 @@
                                     "curtis",
                                     "ethereum-sepolia",
                                     "flow-testnet",
-                                    "mantle-sepolia",
                                     "optimism-sepolia",
                                     "polygon-amoy",
                                     "zora-sepolia",
@@ -28448,10 +28399,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -28474,9 +28423,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -41290,10 +41237,8 @@
                                                     "curtis",
                                                     "base-sepolia",
                                                     "bsc-testnet",
-                                                    "chiliz-spicy-testnet",
                                                     "ethereum-sepolia",
                                                     "hypersonic-testnet",
-                                                    "mantle-sepolia",
                                                     "optimism-sepolia",
                                                     "polygon-amoy",
                                                     "crossmint-private-testnet-ethereum",
@@ -41316,9 +41261,7 @@
                                                     "zora",
                                                     "arbitrumnova",
                                                     "apechain",
-                                                    "mantle",
                                                     "skale-nebula",
-                                                    "chiliz",
                                                     "avalanche",
                                                     "shape",
                                                     "abstract",
@@ -50863,10 +50806,8 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
-                                                        "mantle-sepolia",
                                                         "optimism-sepolia",
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
@@ -50889,9 +50830,7 @@
                                                         "zora",
                                                         "arbitrumnova",
                                                         "apechain",
-                                                        "mantle",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -50947,10 +50886,8 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
-                                                        "mantle-sepolia",
                                                         "optimism-sepolia",
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
@@ -50973,9 +50910,7 @@
                                                         "zora",
                                                         "arbitrumnova",
                                                         "apechain",
-                                                        "mantle",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -51058,10 +50993,8 @@
                                                                 "curtis",
                                                                 "base-sepolia",
                                                                 "bsc-testnet",
-                                                                "chiliz-spicy-testnet",
                                                                 "ethereum-sepolia",
                                                                 "hypersonic-testnet",
-                                                                "mantle-sepolia",
                                                                 "optimism-sepolia",
                                                                 "polygon-amoy",
                                                                 "crossmint-private-testnet-ethereum",
@@ -51084,9 +51017,7 @@
                                                                 "zora",
                                                                 "arbitrumnova",
                                                                 "apechain",
-                                                                "mantle",
                                                                 "skale-nebula",
-                                                                "chiliz",
                                                                 "avalanche",
                                                                 "shape",
                                                                 "abstract",
@@ -51341,10 +51272,8 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
-                                                        "mantle-sepolia",
                                                         "optimism-sepolia",
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
@@ -51367,9 +51296,7 @@
                                                         "zora",
                                                         "arbitrumnova",
                                                         "apechain",
-                                                        "mantle",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -51425,10 +51352,8 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
-                                                        "mantle-sepolia",
                                                         "optimism-sepolia",
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
@@ -51451,9 +51376,7 @@
                                                         "zora",
                                                         "arbitrumnova",
                                                         "apechain",
-                                                        "mantle",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -51536,10 +51459,8 @@
                                                                 "curtis",
                                                                 "base-sepolia",
                                                                 "bsc-testnet",
-                                                                "chiliz-spicy-testnet",
                                                                 "ethereum-sepolia",
                                                                 "hypersonic-testnet",
-                                                                "mantle-sepolia",
                                                                 "optimism-sepolia",
                                                                 "polygon-amoy",
                                                                 "crossmint-private-testnet-ethereum",
@@ -51562,9 +51483,7 @@
                                                                 "zora",
                                                                 "arbitrumnova",
                                                                 "apechain",
-                                                                "mantle",
                                                                 "skale-nebula",
-                                                                "chiliz",
                                                                 "avalanche",
                                                                 "shape",
                                                                 "abstract",
@@ -52066,10 +51985,8 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
-                                                        "mantle-sepolia",
                                                         "optimism-sepolia",
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
@@ -52092,9 +52009,7 @@
                                                         "zora",
                                                         "arbitrumnova",
                                                         "apechain",
-                                                        "mantle",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -52181,10 +52096,8 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
-                                                        "mantle-sepolia",
                                                         "optimism-sepolia",
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
@@ -52207,9 +52120,7 @@
                                                         "zora",
                                                         "arbitrumnova",
                                                         "apechain",
-                                                        "mantle",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -55878,10 +55789,8 @@
                                                         "curtis",
                                                         "base-sepolia",
                                                         "bsc-testnet",
-                                                        "chiliz-spicy-testnet",
                                                         "ethereum-sepolia",
                                                         "hypersonic-testnet",
-                                                        "mantle-sepolia",
                                                         "optimism-sepolia",
                                                         "polygon-amoy",
                                                         "crossmint-private-testnet-ethereum",
@@ -55904,9 +55813,7 @@
                                                         "zora",
                                                         "arbitrumnova",
                                                         "apechain",
-                                                        "mantle",
                                                         "skale-nebula",
-                                                        "chiliz",
                                                         "avalanche",
                                                         "shape",
                                                         "abstract",
@@ -63350,10 +63257,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -63376,9 +63281,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -63460,10 +63363,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -63486,9 +63387,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -66963,10 +66862,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -66989,9 +66886,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -74859,10 +74754,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -74885,9 +74778,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -76802,10 +76693,8 @@
                                             "curtis",
                                             "base-sepolia",
                                             "bsc-testnet",
-                                            "chiliz-spicy-testnet",
                                             "ethereum-sepolia",
                                             "hypersonic-testnet",
-                                            "mantle-sepolia",
                                             "optimism-sepolia",
                                             "polygon-amoy",
                                             "crossmint-private-testnet-ethereum",
@@ -76828,9 +76717,7 @@
                                             "zora",
                                             "arbitrumnova",
                                             "apechain",
-                                            "mantle",
                                             "skale-nebula",
-                                            "chiliz",
                                             "avalanche",
                                             "shape",
                                             "abstract",
@@ -77701,6 +77588,17 @@
                         "title": "Solana smart wallet transaction response"
                     }
                 ]
+            },
+            "UpdateTransactionV2025DTOClass": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "enum": ["cancelled"],
+                        "description": "The new status. Only `cancelled` is accepted, on a transaction awaiting approval.",
+                        "type": "string"
+                    }
+                },
+                "required": ["status"]
             },
             "WalletV1Alpha2ErrorDTO": {
                 "type": "object",
@@ -85136,8 +85034,6 @@
                                     "ethereum-sepolia",
                                     "flow",
                                     "flow-testnet",
-                                    "mantle",
-                                    "mantle-sepolia",
                                     "mode",
                                     "mode-sepolia",
                                     "optimism",
@@ -88235,8 +88131,6 @@
                                                     "bsc-testnet",
                                                     "celo",
                                                     "celo-sepolia",
-                                                    "chiliz",
-                                                    "chiliz-spicy-testnet",
                                                     "crossmint-private-testnet-ethereum",
                                                     "crossmint-private-testnet-polygon",
                                                     "curtis",
@@ -88250,8 +88144,6 @@
                                                     "hypersonic-testnet",
                                                     "lightlink",
                                                     "lightlink-pegasus",
-                                                    "mantle",
-                                                    "mantle-sepolia",
                                                     "mode",
                                                     "mode-sepolia",
                                                     "optimism",
@@ -90080,8 +89972,6 @@
                                                     "ethereum-sepolia",
                                                     "flow",
                                                     "flow-testnet",
-                                                    "mantle",
-                                                    "mantle-sepolia",
                                                     "mode",
                                                     "mode-sepolia",
                                                     "optimism",

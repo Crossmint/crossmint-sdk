@@ -1,6 +1,6 @@
 {
     "name": "@crossmint/wallets-sdk",
-    "version": "1.25.2",
+    "version": "1.27.1",
     "repository": "https://github.com/Crossmint/crossmint-sdk",
     "license": "Apache-2.0",
     "author": "Paella Labs Inc",
@@ -30,7 +30,6 @@
         "@crossmint/client-signers-cryptography": "workspace:*",
         "@crossmint/common-sdk-auth": "workspace:*",
         "@crossmint/common-sdk-base": "workspace:*",
-        "@hey-api/client-fetch": "0.8.1",
         "@noble/curves": "1.9.1",
         "@noble/hashes": "1.8.0",
         "@solana/web3.js": "1.98.1",

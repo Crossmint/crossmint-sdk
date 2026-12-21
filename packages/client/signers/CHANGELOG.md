@@ -1,5 +1,11 @@
 # @crossmint/client-signers
 
+## 0.3.2
+
+### Patch Changes
+
+- 8abf100: Upgrade zod from 3.22.4 to 4.6.7 (GHSA-mrhx-c7xc-m3w5).
+
 ## 0.3.1
 
 ### Patch Changes

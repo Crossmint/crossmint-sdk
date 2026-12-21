@@ -1,6 +1,7 @@
 import { getEnvironmentForKey, APIKeyEnvironmentPrefix, WithLoggerContext } from "@crossmint/common-sdk-base";
 import { WebAuthnP256 } from "ox";
 import { DeviceSignerKeyStorage, type DeviceSignerBiometricOptions } from "./DeviceSignerKeyStorage";
+import { type DeviceKeyAlgorithm, deviceKeyLocator, joinP256Signature } from "./device-keys";
 import { walletsLogger } from "../../logger";
 import { hasPartitionedStorage } from "./storage-partitioning";
 import { InvalidWalletConfigError, UnsupportedBrowserError } from "../errors";
@@ -17,6 +18,22 @@ const INDEXEDDB_FATAL_CODE = "indexeddb-fatal";
 
 const SIGNER_LOCATOR_STORAGE_PREFIX = "crossmint:device-signer-locator:";
 const APPROVING_MEMBERS_STORAGE_PREFIX = "crossmint:device-recovery-approving-members:";
+
+const FRAME_KEY_ALGORITHMS = {
+    p256: "p256",
+    mlDsa87: "ml-dsa-87",
+    mlDsa65: "ml-dsa-65",
+} as const satisfies Record<DeviceKeyAlgorithm, string>;
+
+type FrameKeyAlgorithm = (typeof FRAME_KEY_ALGORITHMS)[DeviceKeyAlgorithm];
+
+const SDK_KEY_ALGORITHMS: Record<FrameKeyAlgorithm, DeviceKeyAlgorithm> = {
+    p256: "p256",
+    "ml-dsa-87": "mlDsa87",
+    "ml-dsa-65": "mlDsa65",
+};
+
+type FrameSignature = { r: string; s: string } | { signature: string };
 
 type IframeRpcResponse =
     | { type: "response"; id: string; result: unknown }
@@ -104,11 +121,20 @@ export class IframeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         // createDeviceSigner passes no policy, so the storage's own policy applies to wallet creation and recovery
         const { biometricPolicy, biometricExpirationTime } =
             params.biometricPolicy != null ? params : this.biometricOptions;
-        const result = await this.rpc<{ publicKeyBase64: string }>("generateKey", {
+        const preferred = params.algorithms?.[0];
+        const result = await this.rpc<{ publicKeyBase64: string; algorithm?: FrameKeyAlgorithm }>("generateKey", {
             address: params.address,
             biometricPolicy,
             biometricExpirationTime,
+            algorithm: preferred == null ? undefined : FRAME_KEY_ALGORITHMS[preferred],
         });
+        // an older frame ignores the requested algorithm and omits it in the response, and it only makes P-256 keys
+        const algorithm = SDK_KEY_ALGORITHMS[result.algorithm ?? "p256"];
+        if (params.algorithms != null && !params.algorithms.includes(algorithm)) {
+            throw new Error(
+                `The device signer frame created a ${result.algorithm ?? "p256"} key, but the request accepts only [${params.algorithms.join(", ")}]`
+            );
+        }
         return result.publicKeyBase64;
     }
 
@@ -143,7 +169,20 @@ export class IframeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
         methodName: "deviceSignerKeyStorage.signMessage",
     })
     async signMessage(address: string, message: string): Promise<{ r: string; s: string }> {
-        return await this.rpc<{ r: string; s: string }>("signMessage", { address, message });
+        const result = await this.rpc<FrameSignature>("signMessage", { address, message });
+        if ("signature" in result) {
+            throw new Error("The device signer key is an ML-DSA key, which must sign with signature()");
+        }
+        return result;
+    }
+
+    @WithLoggerContext({
+        logger: walletsLogger,
+        methodName: "deviceSignerKeyStorage.signature",
+    })
+    async signature(address: string, message: string): Promise<string> {
+        const result = await this.rpc<FrameSignature>("signMessage", { address, message });
+        return "signature" in result ? result.signature : joinP256Signature(result.r, result.s);
     }
 
     @WithLoggerContext({
@@ -295,7 +334,9 @@ export class IframeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
 
                 if (data.action === "createCredential") {
                     const payload = data.payload as { name: string };
-                    const credential = await WebAuthnP256.createCredential({ name: payload.name });
+                    // the frame names the passkey after the device key, which is about 3.5 KB for ML-DSA-87
+                    const name = deviceKeyLocator(payload.name).slice("device:".length);
+                    const credential = await WebAuthnP256.createCredential({ name });
                     result = {
                         id: credential.id,
                         publicKey: {

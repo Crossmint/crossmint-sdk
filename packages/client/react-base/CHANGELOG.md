@@ -1,5 +1,49 @@
 # @crossmint/client-sdk-react-base
 
+## 2.6.9
+
+### Patch Changes
+
+- Updated dependencies [be1bf7e]
+  - @crossmint/wallets-sdk@1.27.1
+
+## 2.6.8
+
+### Patch Changes
+
+- Updated dependencies [f989825]
+- Updated dependencies [2f854a7]
+- Updated dependencies [b26cd2a]
+- Updated dependencies [516a7ad]
+  - @crossmint/wallets-sdk@1.27.0
+
+## 2.6.7
+
+### Patch Changes
+
+- Updated dependencies [cc6549c]
+- Updated dependencies [732cecb]
+  - @crossmint/common-sdk-base@0.13.8
+  - @crossmint/wallets-sdk@1.26.0
+  - @crossmint/client-sdk-auth@1.3.46
+  - @crossmint/client-sdk-base@5.4.2
+  - @crossmint/common-sdk-auth@1.1.44
+
+## 2.6.6
+
+### Patch Changes
+
+- Updated dependencies [e0655ed]
+- Updated dependencies [482db5a]
+- Updated dependencies [8abf100]
+  - @crossmint/common-sdk-base@0.13.7
+  - @crossmint/wallets-sdk@1.25.3
+  - @crossmint/client-sdk-base@5.4.1
+  - @crossmint/client-sdk-window@1.2.1
+  - @crossmint/client-signers@0.3.2
+  - @crossmint/client-sdk-auth@1.3.45
+  - @crossmint/common-sdk-auth@1.1.43
+
 ## 2.6.5
 
 ### Patch Changes
