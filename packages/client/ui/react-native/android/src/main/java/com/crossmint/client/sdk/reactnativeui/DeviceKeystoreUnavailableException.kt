@@ -29,19 +29,21 @@ internal class DeviceKeystoreUnavailableException(
 internal fun keystoreUnavailableOrNull(error: Throwable): DeviceKeystoreUnavailableException? {
     val chain = generateSequence(error) { it.cause?.takeIf { cause -> cause !== it } }.take(MAX_CAUSE_DEPTH).toList()
     if (chain.none { it is GeneralSecurityException || it is ProviderException }) return null
-    val keystoreError =
+    val keystoreDetails =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            chain.filterIsInstance<KeyStoreException>().firstOrNull()
+            chain.filterIsInstance<KeyStoreException>().firstOrNull()?.let {
+                listOf(
+                    "keystoreErrorCode=${it.numericErrorCode}",
+                    "transient=${it.isTransientFailure}",
+                    "retryPolicy=${retryPolicyName(it.retryPolicy)}",
+                )
+            }
         } else {
             null
         }
     val details =
-        listOfNotNull(
-            keystoreError?.let { "keystoreErrorCode=${it.numericErrorCode}" },
-            keystoreError?.let { "transient=${it.isTransientFailure}" },
-            keystoreError?.let { "retryPolicy=${retryPolicyName(it.retryPolicy)}" },
-            "causes=${chain.joinToString(">") { it::class.java.simpleName }}",
-        ).joinToString(prefix = "Android Keystore unavailable (", separator = ", ", postfix = ")")
+        (keystoreDetails.orEmpty() + "causes=${chain.joinToString(">") { it::class.java.simpleName }}")
+            .joinToString(prefix = "Android Keystore unavailable (", separator = ", ", postfix = ")")
     return DeviceKeystoreUnavailableException(details, error)
 }
 
