@@ -1,5 +1,21 @@
 # @crossmint/client-sdk-react-native-ui
 
+## 2.3.0
+
+### Minor Changes
+
+- 2c57e32: Android device signers now throw `DeviceKeystoreUnavailableError` when the Android Keystore refuses to sign with a key that it still holds, instead of a generic native error. The key is kept: a restart usually fixes this, so ask the user to restart the device. The error's `details` carry the Keystore's error code and retry advice for diagnosis.
+
+### Patch Changes
+
+- Updated dependencies [2c57e32]
+  - @crossmint/common-sdk-base@0.14.0
+  - @crossmint/wallets-sdk@1.28.0
+  - @crossmint/client-sdk-auth@1.3.47
+  - @crossmint/client-sdk-base@5.4.3
+  - @crossmint/client-sdk-react-base@2.6.10
+  - @crossmint/common-sdk-auth@1.1.45
+
 ## 2.2.1
 
 ### Patch Changes

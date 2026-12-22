@@ -15,6 +15,7 @@ export {
     RecoverySignerLimitExceededError,
     SignerLimitExceededError,
     DeviceSignerAwaitingApprovalError,
+    DeviceKeystoreUnavailableError,
     RecoveryMethodRequiredError,
     SignerRequiredError,
     WalletNotAvailableError,

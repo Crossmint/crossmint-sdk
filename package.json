@@ -77,7 +77,7 @@
             "preact": "10.28.2",
             "qs": "6.15.2",
             "valibot": "1.2.0",
-            "protobufjs": "7.6.5",
+            "protobufjs": "7.6.6",
             "handlebars": "4.7.9",
             "playwright": "1.64.1",
             "minimatch@3": "3.1.4",

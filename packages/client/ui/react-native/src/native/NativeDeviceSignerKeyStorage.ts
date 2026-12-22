@@ -4,6 +4,7 @@ import {
     type BiometricPolicy,
     type DeviceKeyAlgorithm,
     type DeviceSignerBiometricOptions,
+    DeviceKeystoreUnavailableError,
     DeviceSignerKeyStorage,
     InvalidWalletConfigError,
 } from "@crossmint/wallets-sdk";
@@ -46,6 +47,21 @@ function getNativeModule(): CrossmintDeviceSignerModule {
         }
     }
     return _nativeModule;
+}
+
+/** The code the native module rejects with when the keystore refuses a key it still holds. */
+export const DEVICE_KEYSTORE_UNAVAILABLE_NATIVE_CODE = "ERR_DEVICE_KEYSTORE_UNAVAILABLE";
+
+/** Turns a native keystore refusal into `DeviceKeystoreUnavailableError`; other errors pass through unchanged. */
+export async function withKeystoreErrors<T>(operation: () => Promise<T>): Promise<T> {
+    try {
+        return await operation();
+    } catch (error) {
+        if ((error as { code?: unknown } | null)?.code === DEVICE_KEYSTORE_UNAVAILABLE_NATIVE_CODE) {
+            throw new DeviceKeystoreUnavailableError((error as Error).message);
+        }
+        throw error;
+    }
 }
 
 export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
@@ -97,11 +113,11 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     }
 
     signMessage(address: string, message: string): Promise<{ r: string; s: string }> {
-        return getNativeModule().signMessage(address, message);
+        return withKeystoreErrors(() => getNativeModule().signMessage(address, message));
     }
 
     signature(address: string, message: string): Promise<string> {
-        return getNativeModule().signature(address, message);
+        return withKeystoreErrors(() => getNativeModule().signature(address, message));
     }
 
     deleteKey(address: string): Promise<void> {

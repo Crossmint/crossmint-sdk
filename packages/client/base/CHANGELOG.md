@@ -1,5 +1,12 @@
 # @crossmint/client-sdk-base
 
+## 5.4.3
+
+### Patch Changes
+
+- Updated dependencies [2c57e32]
+  - @crossmint/common-sdk-base@0.14.0
+
 ## 5.4.2
 
 ### Patch Changes

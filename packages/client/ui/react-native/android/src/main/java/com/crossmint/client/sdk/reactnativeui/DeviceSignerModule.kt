@@ -11,6 +11,7 @@ import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlin.time.Duration.Companion.seconds
 
@@ -69,12 +70,14 @@ class DeviceSignerModule : Module() {
         }
 
         AsyncFunction("signMessage") Coroutine { address: String, message: String ->
-            val (r, s) = storage.signMessage(address, message).getOrThrowCoded()
+            val (r, s) = withKeystoreErrors { storage.signMessage(address, message).getOrThrowCoded() }
             mapOf("r" to r, "s" to s)
         }
 
         AsyncFunction("signature") Coroutine { address: String, message: String ->
-            val signature = storage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrowCoded()
+            val signature = withKeystoreErrors {
+                storage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrowCoded()
+            }
             Base64.encodeToString(signature.rawBytes(), Base64.NO_WRAP)
         }
 
@@ -86,6 +89,16 @@ class DeviceSignerModule : Module() {
             runBlocking { storage.deletePendingKey(publicKeyBase64).getOrThrow() }
         }
     }
+
+    // A Keystore failure keeps the key; JS must be able to tell it apart from a missing or broken key.
+    private inline fun <T> withKeystoreErrors(block: () -> T): T =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw keystoreUnavailableOrNull(e) ?: e
+        }
 
     // Biometric errors are thrown so the app can react; other failures fall through to the next algorithm.
     private suspend fun generateKey(
