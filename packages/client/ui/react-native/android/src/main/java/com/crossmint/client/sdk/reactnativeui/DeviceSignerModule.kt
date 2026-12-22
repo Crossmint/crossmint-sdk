@@ -10,6 +10,7 @@ import com.crossmint.kotlin.devicesigner.internal.PostQuantumKeyStorage
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -63,12 +64,14 @@ class DeviceSignerModule : Module() {
         }
 
         AsyncFunction("signMessage") { address: String, message: String ->
-            val (r, s) = runBlocking { storage.signMessage(address, message).getOrThrow() }
+            val (r, s) = withKeystoreErrors { runBlocking { storage.signMessage(address, message).getOrThrow() } }
             mapOf("r" to r, "s" to s)
         }
 
         AsyncFunction("signature") { address: String, message: String ->
-            val signature = runBlocking { postQuantumStorage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrow() }
+            val signature = withKeystoreErrors {
+                runBlocking { postQuantumStorage.sign(address, Base64.decode(message, Base64.DEFAULT)).getOrThrow() }
+            }
             Base64.encodeToString(signature.rawBytes(), Base64.NO_WRAP)
         }
 
@@ -80,6 +83,16 @@ class DeviceSignerModule : Module() {
             runBlocking { storage.deletePendingKey(publicKeyBase64).getOrThrow() }
         }
     }
+
+    // A Keystore failure keeps the key; JS must be able to tell it apart from a missing or broken key.
+    private inline fun <T> withKeystoreErrors(block: () -> T): T =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw keystoreUnavailableOrNull(e) ?: e
+        }
 
     private suspend fun generateKey(address: String?, algorithm: DeviceKeyAlgorithm): String? {
         if (algorithm == DeviceKeyAlgorithm.P256) return storage.generateKey(address).getOrNull()
