@@ -1,5 +1,12 @@
 # @crossmint/server-sdk-next-starter
 
+## 0.4.227
+
+### Patch Changes
+
+- @crossmint/client-sdk-react-ui@5.7.2
+- @crossmint/server-sdk@1.2.109
+
 ## 0.4.226
 
 ### Patch Changes

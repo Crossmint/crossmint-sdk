@@ -1,5 +1,13 @@
 # @crossmint/client-sdk-verifiable-credentials
 
+## 3.4.122
+
+### Patch Changes
+
+- Updated dependencies [2c57e32]
+  - @crossmint/common-sdk-base@0.14.0
+  - @crossmint/client-sdk-base@5.4.3
+
 ## 3.4.121
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # crossmint-auth-node
 
+## 1.1.120
+
+### Patch Changes
+
+- @crossmint/server-sdk@1.2.109
+
 ## 1.1.119
 
 ### Patch Changes

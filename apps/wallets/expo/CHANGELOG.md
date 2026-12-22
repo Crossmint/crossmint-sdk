@@ -1,5 +1,12 @@
 # @crossmint/wallets-playground-expo
 
+## 0.0.63
+
+### Patch Changes
+
+- Updated dependencies [2c57e32]
+  - @crossmint/client-sdk-react-native-ui@2.3.0
+
 ## 0.0.62
 
 ### Patch Changes
