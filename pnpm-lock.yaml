@@ -31,7 +31,7 @@ overrides:
   preact: 10.28.2
   qs: 6.15.2
   valibot: 1.2.0
-  protobufjs: 7.6.5
+  protobufjs: 7.6.6
   handlebars: 4.7.9
   playwright: 1.64.1
   minimatch@3: 3.1.4
@@ -10252,8 +10252,8 @@ packages:
   property-information@6.5.0:
     resolution: {integrity: sha512-WtGdtW18fyzBbKzqnQrhV8W2x0lUO5ld9rwDaFZmcXFzBht4BZgzOpa+ZfhW4cEvrkZydRtQ0Z2H2HS0uqH8ZQ==, tarball: https://libraries.cgr.dev/javascript/property-information/-/property-information-6.5.0.tgz}
 
-  protobufjs@7.6.5:
-    resolution: {integrity: sha512-/FPD0nUc9jH6rfFjji9IBqOz4pcSE3CsT1m7Ep6Mdb0LxSUMj8hgl6GomOvZzpNpAqqGaXA0P3VSrZLFzIhQrw==, tarball: https://libraries.cgr.dev/javascript-upstream/protobufjs/-/protobufjs-7.6.5.tgz}
+  protobufjs@7.6.6:
+    resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==, tarball: https://libraries.cgr.dev/javascript-upstream/protobufjs/-/protobufjs-7.6.6.tgz}
     engines: {node: '>=12.0.0'}
 
   proxy-addr@2.0.7:
@@ -16406,7 +16406,7 @@ snapshots:
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
       yargs: 17.7.2
 
   '@hcaptcha/react-hcaptcha@1.4.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
@@ -23395,7 +23395,7 @@ snapshots:
   centrifuge@5.7.4:
     dependencies:
       events: 3.3.0
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
   chai@5.3.3:
     dependencies:
@@ -28019,7 +28019,7 @@ snapshots:
 
   property-information@6.5.0: {}
 
-  protobufjs@7.6.5:
+  protobufjs@7.6.6:
     dependencies:
       '@protobufjs/aspromise': 1.1.2
       '@protobufjs/base64': 1.1.2
