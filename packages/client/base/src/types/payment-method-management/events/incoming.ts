@@ -1,3 +1,4 @@
+import { IFRAME_AUTH_EVENTS } from "@crossmint/client-sdk-window";
 import { z } from "zod";
 import {
     PAYMENT_METHOD_SUBMIT_FAILED_CODES,
@@ -43,6 +44,7 @@ const paymentMethodSubmitResultSchema = z.union([
 ]);
 
 export const paymentMethodManagementIncomingEvents = {
+    ...IFRAME_AUTH_EVENTS.fromChild,
     "ui:height.changed": z.object({
         height: z.number(),
     }),

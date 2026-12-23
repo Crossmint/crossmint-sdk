@@ -1,6 +1,8 @@
+import { IFRAME_AUTH_EVENTS } from "@crossmint/client-sdk-window";
 import { z } from "zod";
 
 export const embeddedCheckoutV3IncomingEvents = {
+    ...IFRAME_AUTH_EVENTS.fromChild,
     "ui:height.changed": z.object({
         height: z.number(),
     }),
