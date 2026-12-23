@@ -13,21 +13,22 @@ export type AuthRequiredWatch = {
 };
 
 /**
- * Reports an iframe loaded with `auth=message` that never sends `auth:required`. Such an iframe never gets its
+ * Reports an iframe loaded with `auth=message` that never sends `auth:required`. Usually such an iframe never gets its
  * credentials: the hosted page may not support message auth, or it did not load. It reports once, then stops; the
  * first `auth:required` stops it too.
+ *
+ * It is a diagnostic only. An ask sent before this listener existed is missed, while the page still gets its
+ * credentials from the send `provideIframeAuth` makes at once, so the report can fire for a page that works.
  */
 export function watchAuthRequired({
     client,
     component,
     logger,
-    onMissing,
 }: {
     client: Pick<IframeAuthChannel, "on" | "off">;
     /** Names the component in the log and the console message, for example `paymentMethodManagement`. */
     component: string;
     logger: Pick<SdkLogger, "error"> | null;
-    onMissing?: () => void;
 }): AuthRequiredWatch {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let listenerId: string | undefined;
@@ -47,7 +48,6 @@ export function watchAuthRequired({
             console.error(
                 `[Crossmint] The ${component} iframe did not ask for its credentials (auth:required) within ${ms / 1000} seconds. The hosted page may not support message auth (auth=message).`
             );
-            onMissing?.();
         }, ms);
     };
     listenerId = client.on("auth:required", stop);

@@ -178,6 +178,9 @@ describe("<CrossmintCvcRecollection />", () => {
 });
 
 describe("<CrossmintCvcRecollection /> iframe that never asks for credentials", () => {
+    const authErrors = () =>
+        vi.mocked(console.error).mock.calls.filter(([message]) => String(message).includes("auth:required"));
+
     beforeEach(() => {
         vi.useFakeTimers();
         vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -186,18 +189,18 @@ describe("<CrossmintCvcRecollection /> iframe that never asks for credentials", 
         vi.useRealTimers();
     });
 
-    test("calls onError with a terminal widget-unavailable once, 10 seconds after the iframe loads", () => {
+    test("logs once, 10 seconds after the iframe loads, and does not call onError", () => {
         const onError = vi.fn();
         render(<CrossmintCvcRecollection {...PROPS} onError={onError} />);
         fireEvent.load(screen.getByTitle("CVC recollection"));
 
         act(() => vi.advanceTimersByTime(9_999));
-        expect(onError).not.toHaveBeenCalled();
+        expect(authErrors()).toHaveLength(0);
         act(() => vi.advanceTimersByTime(60_000));
 
-        expect(onError).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({ retriable: false, reason: "widget-unavailable" })
-        );
+        expect(authErrors()).toHaveLength(1);
+        // The page may have asked before the listener existed and still got the JWT from the send at mount.
+        expect(onError).not.toHaveBeenCalled();
     });
 
     test("stays quiet once the iframe sends auth:required", () => {
@@ -208,6 +211,7 @@ describe("<CrossmintCvcRecollection /> iframe that never asks for credentials", 
         emit("auth:required", {});
         act(() => vi.advanceTimersByTime(60_000));
 
+        expect(authErrors()).toHaveLength(0);
         expect(onError).not.toHaveBeenCalled();
     });
 });

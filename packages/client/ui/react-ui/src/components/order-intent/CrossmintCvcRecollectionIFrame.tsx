@@ -152,20 +152,10 @@ const CvcConnection = forwardRef<
         });
         const stopAuth = provideIframeAuth(client, () => ({ jwt: latestProps.current.jwt }));
         // The URL asks for auth:set only when a JWT exists. A reload has already loaded its document.
+        // The watch only logs, as for PMM and checkout: a page whose ask came before this listener still gets the JWT
+        // from the send above, so a missing ask does not mean a missing form, and `onError` would end a working step.
         const watch = latestProps.current.jwt
-            ? watchAuthRequired({
-                  client,
-                  component: "cvcRecollection",
-                  logger: latestLogger.current,
-                  // Not retriable: a page that never asked shows no form, so the buyer has nothing to resubmit.
-                  onMissing: () =>
-                      latestProps.current.onError?.({
-                          retriable: false,
-                          reason: "widget-unavailable",
-                          message:
-                              "The CVC recollection page did not ask for its credentials. It may not support message auth.",
-                      }),
-              })
+            ? watchAuthRequired({ client, component: "cvcRecollection", logger: latestLogger.current })
             : null;
         if (reloads > 0) {
             watch?.restartAfterLoad();
