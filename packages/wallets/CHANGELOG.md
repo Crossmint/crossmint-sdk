@@ -1,5 +1,13 @@
 # @crossmint/wallets-sdk
 
+## 1.28.1
+
+### Patch Changes
+
+- Updated dependencies [6d138b1]
+  - @crossmint/client-sdk-window@1.3.0
+  - @crossmint/common-sdk-auth@1.1.46
+
 ## 1.28.0
 
 ### Minor Changes

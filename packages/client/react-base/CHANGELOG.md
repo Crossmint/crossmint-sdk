@@ -1,5 +1,17 @@
 # @crossmint/client-sdk-react-base
 
+## 2.6.11
+
+### Patch Changes
+
+- Updated dependencies [6d138b1]
+- Updated dependencies [0f38958]
+  - @crossmint/client-sdk-window@1.3.0
+  - @crossmint/client-sdk-base@5.5.0
+  - @crossmint/wallets-sdk@1.28.1
+  - @crossmint/client-sdk-auth@1.3.48
+  - @crossmint/common-sdk-auth@1.1.46
+
 ## 2.6.10
 
 ### Patch Changes
