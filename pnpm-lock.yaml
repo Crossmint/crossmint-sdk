@@ -713,8 +713,8 @@ importers:
   packages/client/ui/react-ui:
     dependencies:
       '@basis-theory/web-agentic':
-        specifier: 1.4.1
-        version: 1.4.1
+        specifier: 1.5.1
+        version: 1.5.1
       '@crossmint/client-sdk-base':
         specifier: workspace:*
         version: link:../../base
@@ -1559,8 +1559,8 @@ packages:
   '@base-org/account@2.4.0':
     resolution: {integrity: sha512-kXAJhOTHa4ISCJRo2SJtuSvHSwDFaO+DZkFrtT9aF7o8Ku+QMETV6q/2wNSR8NEAomR3XOANQ9pxPI/u1Z+wxw==, tarball: https://libraries.cgr.dev/javascript/@base-org/account/-/account-2.4.0.tgz}
 
-  '@basis-theory/web-agentic@1.4.1':
-    resolution: {integrity: sha512-okqcdmZaSskGEhzugUUkrvJazTLteFi3Z0akcoimelS6o2MdGdtYfIuUa6uVUkv9pv4wCHGUC/A86TwYaH+A+Q==, tarball: https://libraries.cgr.dev/javascript-upstream/@basis-theory/web-agentic/-/web-agentic-1.4.1.tgz}
+  '@basis-theory/web-agentic@1.5.1':
+    resolution: {integrity: sha512-/T0W+iyilu2+w6vdcn5z967xPf7gkkBfGOb8Ikk95lIjh3hxlxjLslrmRD4NSe1m8T8PnyhD7Bag5ftgI6uSnA==, tarball: https://libraries.cgr.dev/javascript-upstream/@basis-theory/web-agentic/-/web-agentic-1.5.1.tgz}
     engines: {node: '>=18'}
 
   '@bcoe/v8-coverage@0.2.3':
@@ -13119,7 +13119,7 @@ snapshots:
       - zod
     optional: true
 
-  '@basis-theory/web-agentic@1.4.1': {}
+  '@basis-theory/web-agentic@1.5.1': {}
 
   '@bcoe/v8-coverage@0.2.3': {}
 
