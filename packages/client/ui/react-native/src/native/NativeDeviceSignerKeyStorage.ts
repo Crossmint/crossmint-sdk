@@ -1,18 +1,30 @@
 import { requireNativeModule } from "expo";
 import * as Device from "expo-device";
 import {
+    type BiometricPolicy,
     type DeviceKeyAlgorithm,
+    type DeviceSignerBiometricOptions,
     DeviceKeystoreUnavailableError,
     DeviceSignerKeyStorage,
+    InvalidWalletConfigError,
 } from "@crossmint/wallets-sdk";
 import * as signerLocatorStore from "./signerLocatorStore";
 
 interface CrossmintDeviceSignerModule {
     isAvailable(): Promise<boolean>;
-    generateKey(address: string | null, algorithms: DeviceKeyAlgorithm[]): Promise<string>;
+    generateKey(
+        address: string | null,
+        algorithms: DeviceKeyAlgorithm[],
+        biometricPolicy: BiometricPolicy,
+        biometricExpirationTime: number | null
+    ): Promise<string>;
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void>;
     getKey(address: string): Promise<string | null>;
-    hasKey(publicKeyBase64: string): Promise<boolean>;
+    hasKey(
+        publicKeyBase64: string,
+        biometricPolicy: BiometricPolicy,
+        biometricExpirationTime: number | null
+    ): Promise<boolean>;
     signMessage(address: string, message: string): Promise<{ r: string; s: string }>;
     signature(address: string, message: string): Promise<string>;
     deleteKey(address: string): Promise<void>;
@@ -53,12 +65,34 @@ export async function withKeystoreErrors<T>(operation: () => Promise<T>): Promis
 }
 
 export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
-    constructor() {
+    private biometricOptions: DeviceSignerBiometricOptions = {};
+
+    /**
+     * @param biometricOptions - Biometric policy for the keys this storage creates. Default: `{ biometricPolicy: "none" }`.
+     */
+    constructor(biometricOptions: DeviceSignerBiometricOptions = {}) {
         super("");
+        this.setBiometricOptions(biometricOptions);
     }
 
-    generateKey(params: { address?: string; algorithms?: DeviceKeyAlgorithm[] }): Promise<string> {
-        return getNativeModule().generateKey(params.address ?? null, params.algorithms ?? ["p256"]);
+    /**
+     * Set the biometric policy for the keys this storage creates from now on. Keys that already exist keep theirs.
+     */
+    setBiometricOptions(biometricOptions: DeviceSignerBiometricOptions): void {
+        assertValidBiometricOptions(biometricOptions);
+        this.biometricOptions = biometricOptions;
+    }
+
+    async generateKey(params: Parameters<DeviceSignerKeyStorage["generateKey"]>[0] = {}): Promise<string> {
+        // createDeviceSigner passes no policy, so the storage's own policy applies to wallet creation and recovery
+        const options = params.biometricPolicy != null ? params : this.biometricOptions;
+        assertValidBiometricOptions(options);
+        return getNativeModule().generateKey(
+            params.address ?? null,
+            params.algorithms ?? ["p256"],
+            options.biometricPolicy ?? "none",
+            options.biometricExpirationTime ?? null
+        );
     }
 
     mapAddressToKey(address: string, publicKeyBase64: string): Promise<void> {
@@ -70,7 +104,12 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
     }
 
     hasKey(publicKeyBase64: string): Promise<boolean> {
-        return getNativeModule().hasKey(publicKeyBase64);
+        // iOS only matches a pending key created with the same policy as this storage.
+        return getNativeModule().hasKey(
+            publicKeyBase64,
+            this.biometricOptions.biometricPolicy ?? "none",
+            this.biometricOptions.biometricExpirationTime ?? null
+        );
     }
 
     signMessage(address: string, message: string): Promise<{ r: string; s: string }> {
@@ -112,5 +151,19 @@ export class NativeDeviceSignerKeyStorage extends DeviceSignerKeyStorage {
             return `${model} (${os})`;
         }
         return model ?? os ?? "Unknown Device";
+    }
+}
+
+const MAX_BIOMETRIC_SESSION_SECONDS = 300;
+
+function assertValidBiometricOptions(options: { biometricPolicy?: BiometricPolicy; biometricExpirationTime?: number }) {
+    const seconds = options.biometricExpirationTime ?? 0;
+    if (
+        options.biometricPolicy === "session" &&
+        !(Number.isInteger(seconds) && seconds > 0 && seconds <= MAX_BIOMETRIC_SESSION_SECONDS)
+    ) {
+        throw new InvalidWalletConfigError(
+            `biometricExpirationTime must be a whole number of seconds from 1 to ${MAX_BIOMETRIC_SESSION_SECONDS} when biometricPolicy is "session"`
+        );
     }
 }
