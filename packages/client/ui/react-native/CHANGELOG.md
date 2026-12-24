@@ -1,5 +1,18 @@
 # @crossmint/client-sdk-react-native-ui
 
+## 2.3.1
+
+### Patch Changes
+
+- Updated dependencies [0f38958]
+- Updated dependencies [849a215]
+  - @crossmint/client-sdk-base@5.5.0
+  - @crossmint/client-sdk-rn-window@0.4.2
+  - @crossmint/client-sdk-react-base@2.6.11
+  - @crossmint/wallets-sdk@1.28.1
+  - @crossmint/client-sdk-auth@1.3.48
+  - @crossmint/common-sdk-auth@1.1.46
+
 ## 2.3.0
 
 ### Minor Changes

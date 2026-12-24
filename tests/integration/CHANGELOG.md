@@ -1,5 +1,11 @@
 # @crossmint/integration-tests
 
+## 0.0.28
+
+### Patch Changes
+
+- @crossmint/wallets-sdk@1.28.1
+
 ## 0.0.27
 
 ### Patch Changes

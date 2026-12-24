@@ -1,5 +1,14 @@
 # @crossmint/client-sdk-nextjs-starter
 
+## 2.0.78
+
+### Patch Changes
+
+- Updated dependencies [0f38958]
+- Updated dependencies [0f38958]
+  - @crossmint/client-sdk-react-ui@5.8.0
+  - @crossmint/client-sdk-base@5.5.0
+
 ## 2.0.77
 
 ### Patch Changes

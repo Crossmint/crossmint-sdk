@@ -1,5 +1,16 @@
 # @crossmint/client-sdk-rn-window
 
+## 0.4.2
+
+### Patch Changes
+
+- 849a215: `WebViewParent` now reads its `targetOrigin` option. When it is set, each message the app injects into the WebView is delivered only if the page's `window.location.origin` equals that origin when the script runs. A page on another origin, for example after a redirect inside the WebView, receives nothing and no error is thrown. The constructor throws if `targetOrigin` is not an `http` or `https` origin in the form `window.location.origin` reports (lower case, no path, no default port).
+
+  Without `targetOrigin`, the injected script is unchanged.
+
+- Updated dependencies [6d138b1]
+  - @crossmint/client-sdk-window@1.3.0
+
 ## 0.4.1
 
 ### Patch Changes

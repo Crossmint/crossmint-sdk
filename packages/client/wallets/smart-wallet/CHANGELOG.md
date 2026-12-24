@@ -1,5 +1,12 @@
 # @crossmint/client-sdk-smart-wallet
 
+## 0.3.98
+
+### Patch Changes
+
+- Updated dependencies [0f38958]
+  - @crossmint/client-sdk-base@5.5.0
+
 ## 0.3.97
 
 ### Patch Changes
