@@ -9,6 +9,11 @@ export interface CrossmintHostedCheckoutV3Props {
     payment: HostedCheckoutV3Payment;
     appearance?: CrossmintHostedCheckoutV3Appearance;
     metadata?: JSONObject;
+    /**
+     * After the payment succeeds, hosted checkout goes to this URL with `?orderId=…` instead of showing the
+     * delivery and receipt screens. Add its origin or app scheme to the client API key allowlist.
+     */
+    redirectUrl?: string;
 }
 
 export interface CrossmintHostedCheckoutV3OrderProps {
@@ -20,6 +25,11 @@ export interface CrossmintHostedCheckoutV3OrderProps {
         crypto?: HostedCheckoutV3CryptoPayment;
     };
     appearance?: CrossmintHostedCheckoutV3Appearance;
+    /**
+     * After the payment succeeds, hosted checkout goes to this URL with `?orderId=…` instead of showing the
+     * delivery and receipt screens. Add its origin or app scheme to the client API key allowlist.
+     */
+    redirectUrl?: string;
 }
 
 export type CrossmintHostedCheckoutV3AllProps = CrossmintHostedCheckoutV3Props | CrossmintHostedCheckoutV3OrderProps;
