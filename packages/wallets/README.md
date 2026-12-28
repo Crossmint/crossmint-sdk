@@ -285,6 +285,29 @@ const result = await wallet.approve({
 | `passkey` | WebAuthn/FIDO2 biometric signer on EVM, Solana and Stellar. On Solana it can be a signer but not a recovery method. | Browser, React Native (set the `passkeys` prop on `CrossmintWalletProvider`) |
 | `external-wallet` | Bring-your-own key (MetaMask, KMS, etc). | All |
 
+## Tempo Account (Node.js only)
+
+`createTempoAccount` derives a plain secp256k1 account on Tempo from a secret in the server signer format, for services that need a key-based sender rather than a smart wallet. It returns a `viem/tempo` root account. Its address differs from every wallet signer of the same secret, and the wallet has no control over it.
+
+```ts
+import { createTempoAccount } from "@crossmint/wallets-sdk/tempo";
+
+const account = createTempoAccount({
+  secret: "<SECRET>",
+  projectId: "<PROJECT_ID>",
+  environment: "staging",
+});
+```
+
+Limits:
+- The key can't be rotated or recovered. Whoever holds the secret controls the account.
+- Keep only a small balance in it, and top it up from your wallet when needed.
+- Use a secret that is not a signer on any wallet. Anyone with a wallet's signer secret controls that wallet as well, so a leak would expose more than the small balance.
+- Never add this account's address as a signer or recovery method of a wallet.
+- It signs whatever it is given. Never let it sign a key authorization or EIP-7702 authorization that another party supplies, since that hands over control of the account.
+- The raw key bytes are zeroed after use, but the key string inside the returned account can't be wiped from memory.
+- It throws in a browser.
+
 ## React / React Native
 
 For React applications, use [`@crossmint/client-sdk-react-ui`](https://www.npmjs.com/package/@crossmint/client-sdk-react-ui) which provides wallet providers, hooks (`useWallet`, `useWalletOtpSigner`), and built-in UI for OTP and passkey flows.

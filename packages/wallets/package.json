@@ -10,6 +10,10 @@
         ".": {
             "import": "./dist/index.js",
             "require": "./dist/index.cjs"
+        },
+        "./tempo": {
+            "import": "./dist/tempo/index.js",
+            "require": "./dist/tempo/index.cjs"
         }
     },
     "main": "./dist/index.cjs",
