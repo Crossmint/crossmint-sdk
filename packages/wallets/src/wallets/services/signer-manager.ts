@@ -275,7 +275,7 @@ export class SignerManager<C extends Chain> {
         }
     ): Promise<SignerAdapter> {
         const signer = assembleSigner(this.#chain, internalConfig, this.#options?.deviceSignerKeyStorage);
-        const apiSigner = options?.apiSigners?.find((s) => s.locator === signer.locator());
+        const apiSigner = options?.apiSigners?.find((s) => isSameSignerLocator(s.locator, signer.locator()));
         if (options?.isAdminSigner) {
             // Admin signers are always approved for their wallet — skip the getSigner API call
             // which only works for delegated signers (returns 404/400 for admin signers).
@@ -556,7 +556,7 @@ export class SignerManager<C extends Chain> {
     /** The wallet's own entry for this key, with its status on this chain, or null when the key has none. */
     async registeredSigner(signerLocator: SignerLocator | string): Promise<WalletSigner | null> {
         const existingSigners = await this.#signers();
-        return existingSigners.find((s) => s.locator === signerLocator) ?? null;
+        return existingSigners.find((s) => isSameSignerLocator(s.locator, signerLocator)) ?? null;
     }
 
     async isSignerApproved(signerLocator: SignerLocator | string): Promise<boolean> {

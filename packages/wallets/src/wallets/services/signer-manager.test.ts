@@ -770,3 +770,23 @@ describe("SignerManager.memberStandsIn", () => {
         expect(makeManager().memberStandsIn).toBe(false);
     });
 });
+
+describe("registeredSigner locator matching", () => {
+    // The wallets API returns EVM addresses checksummed; a locator built locally or passed by the caller
+    // may be lowercase. These must resolve to the same signer, as isSameSignerLocator does elsewhere.
+    const checksummed = "external-wallet:0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed";
+    const lowercased = "external-wallet:0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed";
+    const walletSigner = {
+        type: "external-wallet",
+        address: "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+        locator: checksummed,
+        status: "active",
+    } as unknown as WalletSigner;
+
+    it("matches a registered signer when the queried address differs only in case", async () => {
+        const manager = makeManager({ signers: async () => [walletSigner] });
+
+        expect(await manager.registeredSigner(lowercased as SignerLocator)).toBe(walletSigner);
+        expect(await manager.signerIsRegistered(lowercased as SignerLocator)).toBe(true);
+    });
+});
